@@ -70,18 +70,10 @@ class GrantTokenCodec(
                 name = json.path("n").takeIf { it.isString }?.asString() ?: return null,
                 env = json.path("e").takeIf { it.isString }?.asString() ?: return null,
                 nonce = json.path("id").takeIf { it.isString }?.asString() ?: return null,
-                // d 키가 아예 없는(missing) 레거시 토큰만 ADMIN 으로 폴백해 하위호환한다. d 가 존재하면 그 값이
-                // 문자열 unknown·null·숫자·객체 무엇이든 목적지 파싱 실패이므로 토큰을 거부한다(null) — non-string 을
-                // ADMIN 으로 폴백하면 파싱 실패가 admin 세션 발급으로 이어지는 fail-open 이 된다.
+                // 목적지를 읽지 못하면 기본값 없이 거부한다. ADMIN 으로 폴백하면 파싱 실패가 admin 세션 발급이 된다.
                 dest =
-                    json.path("d").let { d ->
-                        if (d.isMissingNode) {
-                            GrantDest.ADMIN
-                        } else {
-                            d.takeIf { it.isString }?.asString()
-                                ?.let { runCatching { GrantDest.valueOf(it) }.getOrNull() } ?: return null
-                        }
-                    },
+                    json.path("d").takeIf { it.isString }?.asString()
+                        ?.let { runCatching { GrantDest.valueOf(it) }.getOrNull() } ?: return null,
                 // t 가 없으면 목적지 기본 경로다. 있으면 UUID 로만 파싱한다 — 파싱 실패는 폴백 없이 토큰 거부다
                 // (경로를 만드는 값이라 느슨하게 받으면 조립 결과를 예측할 수 없다).
                 target =

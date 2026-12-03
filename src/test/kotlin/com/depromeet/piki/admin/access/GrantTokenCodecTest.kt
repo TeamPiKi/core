@@ -82,10 +82,10 @@ class GrantTokenCodecTest {
     }
 
     @Test
-    fun `d 클레임이 아예 없는 레거시 토큰은 ADMIN 으로 폴백한다 (하위호환)`() {
-        // issue() 는 항상 d 를 넣으므로, d 없는 payload 를 같은 키로 직접 서명해 verify() 의 폴백을 실제로 검증한다.
-        // (c.issue 로는 payload 에 이미 "d":"ADMIN" 이 있어 폴백 로직이 삭제돼도 통과해버린다.)
-        assertEquals(GrantDest.ADMIN, codec().verify(signedToken(basePayload()))?.dest)
+    fun `d 가 없으면 토큰을 거부한다`() {
+        // issue() 는 항상 d 를 넣으므로, d 없는 payload 를 같은 키로 직접 서명한다.
+        assertEquals(GrantDest.ADMIN, codec().verify(signedToken(basePayload().apply { put("d", "ADMIN") }))?.dest)
+        assertNull(codec().verify(signedToken(basePayload())))
     }
 
     @Test
@@ -96,7 +96,6 @@ class GrantTokenCodecTest {
 
     @Test
     fun `d 가 null·숫자·객체 등 비문자열이면 토큰을 거부한다`() {
-        // d 키가 존재하지만 문자열이 아니면(파싱 불가) missing 과 달리 fail-closed 로 거부해야 한다 —
         // non-string d 를 ADMIN 으로 폴백하면 목적지 파싱 실패가 admin 세션 발급으로 이어진다(fail-open).
         assertNull(codec().verify(signedToken(payloadWithD(null))))
         assertNull(codec().verify(signedToken(payloadWithD(123))))
