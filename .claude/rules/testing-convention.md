@@ -40,12 +40,10 @@ fun `같은 guest 가 같은 URL 을 두 번 등록하면 409 CONFLICT 가 반�
 "기본 동작을 throw 로 둔다" 는 원칙의 Kotlin 구현:
 
 ```kotlin
-class StubLinkSnapshotExtractor : LinkSnapshotExtractor {
-    // 동작 가능한 기본값을 두면 명시 세팅을 빠뜨려도 통과해버린다. 그래서 기본을 throw 로 둔다.
-    var build: (ProductLink) -> ProductSnapshot = {
-        error("stub.build 를 테스트 본문에서 명시 세팅해야 한다.")
-    }
-    override fun extract(link: ProductLink): ProductSnapshot = build(link)
+class StubLinkSnapshotExtractor {
+    var build: (ProductLink) -> ProductSnapshot = { notStubbed("build") }
+
+    fun extract(link: ProductLink): ProductSnapshot = build(link)
 }
 
 // 테스트 본문
@@ -85,9 +83,9 @@ docker info > /dev/null 2>&1 || (open -a Docker && until docker info > /dev/null
 - 응답 계약(`status` · `code` · `detail` · `data` 필드 모양)을 단언에 포함한다. 도메인 객체 단언만으로는 직렬화·예외 매핑 회귀를 못 잡는다.
 - 검증 실패(400) · 비즈니스 예외(409 등) 케이스도 계약 검증에 포함한다.
 
-## 직렬화/호환성 테스트의 현재 적용 여부
+## 직렬화/호환성 테스트
 
-이 repo 는 `StringRedisTemplate` 로 **문자열만** 저장하므로 이 시점 기준 대상이 없다. 다만 고정된 사실이 아니다 — Bucket4j 버킷 상태처럼 **객체 직렬화 저장을 도입하는 PR 이 그 테스트를 함께 추가**한다. 스냅샷 고정·하위호환 규칙 등 원칙은 principles 문서에 있다.
+Redis 에 JSON 으로 저장하는 객체가 대상이다. 예시는 `ExploreFeedSerializationCompatibilityTest`. 객체 직렬화 저장을 새로 도입하는 PR 이 그 테스트를 함께 추가한다. 스냅샷 고정·하위호환 규칙은 principles 문서에 있다.
 
 ## 메타 테스트가 이 repo 에서 강제하는 것
 
