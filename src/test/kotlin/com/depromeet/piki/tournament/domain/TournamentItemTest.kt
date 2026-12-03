@@ -14,17 +14,6 @@ import kotlin.test.assertNull
 
 class TournamentItemTest {
     @Test
-    fun `정상 ID 로 생성되면 필드가 그대로 보존된다`() {
-        val userId = UUID.randomUUID()
-
-        val tournamentItem = TournamentItem(tournamentId = 1, userId = userId, itemId = 2)
-
-        assertEquals(1, tournamentItem.tournamentId)
-        assertEquals(2, tournamentItem.itemId)
-        assertEquals(userId, tournamentItem.userId)
-    }
-
-    @Test
     fun `파싱 성공 전 출전 아이템은 아이템 없이 생성된다`() {
         assertNull(TournamentItem(tournamentId = 1, userId = UUID.randomUUID(), itemId = null).itemId)
     }

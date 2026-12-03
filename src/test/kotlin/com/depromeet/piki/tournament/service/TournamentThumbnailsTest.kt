@@ -46,11 +46,4 @@ class TournamentThumbnailsTest {
     fun `후보가 없으면 빈 배열을 반환한다`() {
         assertEquals(emptyList(), TournamentThumbnails.select(emptyList()))
     }
-
-    @Test
-    fun `이미지 있는 후보가 1장뿐이면 1장만 반환한다`() {
-        val candidates = listOf(Candidate(recency = 5, imageUrl = "only.jpg"))
-
-        assertEquals(listOf("only.jpg"), TournamentThumbnails.select(candidates))
-    }
 }

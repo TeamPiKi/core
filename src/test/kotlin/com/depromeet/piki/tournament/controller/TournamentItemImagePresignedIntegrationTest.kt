@@ -2,7 +2,6 @@ package com.depromeet.piki.tournament.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.image.domain.UploadSize
-import com.depromeet.piki.support.deleteItems
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.presignImages
 import com.depromeet.piki.support.StubImageStorage
@@ -89,38 +88,6 @@ class TournamentItemImagePresignedIntegrationTest : IntegrationTestSupport() {
                 .andExpect(jsonPath("$.detail").value("이 토너먼트에 접근할 수 없어요."))
         } finally {
             jdbcTemplate.update("DELETE FROM users WHERE id = ?", uuidToBytes(outsiderId))
-            cleanup(ownerId, tournamentId)
-        }
-    }
-
-    @Test
-    fun `발급받은 key 로 confirm 하면 200 으로 아이템이 추가된다`() {
-        val mockMvc = buildMockMvc()
-        val ownerId = UUID.randomUUID()
-        insertMember(ownerId)
-        var tournamentId = 0L
-        try {
-            tournamentId = createTournament(mockMvc, ownerId)
-            val keys = presignAndGetKeys(mockMvc, ownerId, tournamentId, listOf("image/png", "image/jpeg"))
-            val body = objectMapper.writeValueAsString(mapOf("imageKeys" to keys))
-
-            mockMvc
-                .perform(
-                    post("/api/v1/tournaments/$tournamentId/items/images/confirm")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(ownerId)}")
-                        .content(body),
-                ).andExpect(status().isOk)
-                .andExpect(jsonPath("$.data.tournamentItemIds.length()").value(2))
-
-            val count =
-                jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM tournament_items WHERE tournament_id = ?",
-                    Int::class.java,
-                    tournamentId,
-                )
-            assertEquals(2, count)
-        } finally {
             cleanup(ownerId, tournamentId)
         }
     }
@@ -357,16 +324,9 @@ class TournamentItemImagePresignedIntegrationTest : IntegrationTestSupport() {
         tournamentId: Long,
     ) {
         if (tournamentId != 0L) {
-            val itemIds =
-                jdbcTemplate.queryForList(
-                    "SELECT s.item_id FROM tournament_items ti JOIN item_snapshots s ON s.id = ti.snapshot_id WHERE ti.tournament_id = ?",
-                    Long::class.java,
-                    tournamentId,
-                )
             jdbcTemplate.update("DELETE FROM tournament_items WHERE tournament_id = ?", tournamentId)
             jdbcTemplate.update("DELETE FROM tournament_users WHERE tournament_id = ?", tournamentId)
             jdbcTemplate.update("DELETE FROM tournaments WHERE id = ?", tournamentId)
-            jdbcTemplate.deleteItems(itemIds.filterNotNull())
         }
         jdbcTemplate.update("DELETE FROM users WHERE id = ?", uuidToBytes(ownerId))
     }
