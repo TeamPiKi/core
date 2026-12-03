@@ -30,7 +30,7 @@ class DevUserControllerIntegrationTest : IntegrationTestSupport() {
     private lateinit var jdbcTemplate: JdbcTemplate
 
     @Test
-    fun `유저가 존재할 때 목록 조회 시 200 과 userId·nickname 목록이 반환된다`() {
+    fun `인증 토큰 없이 목록을 조회하면 200 과 userId·nickname 목록이 반환된다`() {
         val userId = UUID.randomUUID()
         insertUser(userId, "테스트유저", IdentityType.MEMBER)
 
@@ -101,13 +101,6 @@ class DevUserControllerIntegrationTest : IntegrationTestSupport() {
             .perform(get("/api/v1/dev/users/${UUID.randomUUID()}"))
             .andExpect(status().isNotFound)
             .andExpect(jsonPath("$.data").doesNotExist())
-    }
-
-    @Test
-    fun `인증 토큰 없이 목록 조회 시 200 이 반환된다`() {
-        buildMockMvc()
-            .perform(get("/api/v1/dev/users"))
-            .andExpect(status().isOk)
     }
 
     private fun buildMockMvc(): MockMvc =

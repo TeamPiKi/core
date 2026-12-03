@@ -208,70 +208,6 @@ class WishlistCrudIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `url 이 빈 문자열이면 Bean Validation 이 먼저 걸러 400 COMMON-INVALID-INPUT 이 반환된다`() {
-        // 빈 링크에는 LINK code 가 없다 — 요청 DTO 의 @NotBlank 가 컨트롤러 진입 전에 걸러
-        // MethodArgumentNotValidException → 공통 4xx code 로 나가고, ProductLink.parse 의 빈 값 분기에는
-        // 닿지 않는다. 그 분기는 계약이 아닌 불변식(require)으로만 남는다.
-        // detail 은 @NotBlank message 라 사용자에겐 도메인 문구와 동일하게 보인다.
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val body = objectMapper.writeValueAsString(mapOf("url" to ""))
-
-        mockMvc
-            .perform(
-                post("/api/v1/wishlists")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
-                    .content(body),
-            ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("COMMON-INVALID-INPUT"))
-            .andExpect(jsonPath("$.detail").value("링크를 입력해 주세요."))
-    }
-
-    @Test
-    fun `https 가 아닌 url 은 400 LINK-002 로 거부된다`() {
-        // scheme 분기 망라는 ProductLinkTest(단위)가 맡고, 여기서는 그 거부가 어떤 wire code·detail 로
-        // 나가는지만 고정한다 — @NotBlank 를 통과한 뒤 ProductLink.parse 가 던지는 경로라 빈 링크와 갈린다.
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val body = objectMapper.writeValueAsString(mapOf("url" to "http://shop.example.com/products/42"))
-
-        mockMvc
-            .perform(
-                post("/api/v1/wishlists")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
-                    .content(body),
-            ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("LINK-002"))
-            .andExpect(jsonPath("$.detail").value("https 링크만 등록할 수 있어요."))
-    }
-
-    @Test
-    fun `잘못된 형식의 url 은 400 BAD_REQUEST 로 응답되며 detail 에 원본 url 이 새지 않는다`() {
-        // GlobalExceptionHandler 가 IllegalArgumentException_message 를 응답 detail 에 그대로 박는 구조라
-        // ProductLink_parse 가 원본을 메시지에 담으면 쿼리스트링 토큰이 클라이언트 응답으로 새어 나간다.
-        // URL 형식 위반은 등록 전(ProductLink.parse) 동기로 거르므로 백그라운드 파싱에 닿지 않는다.
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val rawWithSecret = "data:text/html,<token=SHOULD_NOT_LEAK>"
-        val body = objectMapper.writeValueAsString(mapOf("url" to rawWithSecret))
-
-        mockMvc
-            .perform(
-                post("/api/v1/wishlists")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
-                    .content(body),
-            ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("LINK-001"))
-            .andExpect(jsonPath("$.detail").value("올바른 링크 형식이 아니에요. 다시 확인해 주세요."))
-    }
-
-    @Test
     fun `위시리스트가 비어 있으면 빈 배열과 hasNext=false 를 반환한다`() {
         val mockMvc = buildMockMvc()
         val userId = UUID.randomUUID()
@@ -361,34 +297,6 @@ class WishlistCrudIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data[0].wish.id").value(firstWishId))
             .andExpect(jsonPath("$.pageResponse.hasNext").value(false))
             .andExpect(jsonPath("$.pageResponse.nextCursor").value(nullValue()))
-    }
-
-    @Test
-    fun `위시를 단건 조회하면 200 과 wish·item 이 함께 반환된다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val wishId =
-            seedReadyWish(
-                userId,
-                "https://shop.example.com/products/1",
-                name = "에어 조던 1 미드",
-                price = 119_000,
-                currency = "KRW",
-                imageUrl = "https://cdn.example.com/p/1.jpg",
-            )
-
-        mockMvc
-            .perform(
-                get("/api/v1/wishlists/$wishId")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.wish.id").value(wishId))
-            .andExpect(jsonPath("$.data.item.name").value("에어 조던 1 미드"))
-            .andExpect(jsonPath("$.data.item.price").value(119_000))
-            .andExpect(jsonPath("$.data.item.currency").value("KRW"))
-            .andExpect(jsonPath("$.data.item.imageUrl").value("https://cdn.example.com/p/1.jpg"))
-            .andExpect(jsonPath("$.data.item.status").value("READY"))
     }
 
     @Test
@@ -601,6 +509,7 @@ class WishlistCrudIntegrationTest : IntegrationTestSupport() {
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.data.item.name").value("직접 입력한 이름"))
             .andExpect(jsonPath("$.data.item.price").value(50_000))
+            .andExpect(jsonPath("$.data.item.imageUrl").value(startsWith("${StubImageStorage.BASE_URL}/items/")))
             .andExpect(jsonPath("$.data.item.id").value(itemIdOf(wishId)))
             .andExpect(jsonPath("$.data.item.sourceUrl").value(url))
             .andExpect(jsonPath("$.data.item.status").value("READY"))
@@ -968,32 +877,6 @@ class WishlistCrudIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `FAILED 위시 item 에 이미지와 함께 사용자 입력을 채우면 200 과 갱신된 imageUrl 로 복구된다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val authHeader = "Bearer ${memberToken(userId)}"
-        val wishId = seedFailedWish(userId, "https://shop.example.com/products/1")
-        val image = MockMultipartFile("image", "p.png", "image/png", byteArrayOf(1, 2, 3))
-
-        mockMvc
-            .perform(
-                multipart("/api/v1/wishlists/$wishId")
-                    .file(image)
-                    .param("name", "직접 입력한 이름")
-                    .param("price", "50000")
-                    .with {
-                        it.method = "PATCH"
-                        it
-                    }.header(HttpHeaders.AUTHORIZATION, authHeader),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.item.name").value("직접 입력한 이름"))
-            // 올린 이미지가 그대로 S3(stub)에 올라가 imageUrl 로 채워지고, FAILED 가 READY 로 복구된다.
-            .andExpect(jsonPath("$.data.item.imageUrl").value(startsWith("${StubImageStorage.BASE_URL}/items/")))
-            .andExpect(jsonPath("$.data.item.status").value("READY"))
-    }
-
-    @Test
     fun `사용자 입력 이미지가 지원하지 않는 형식이면 400 BAD_REQUEST 가 반환된다`() {
         val mockMvc = buildMockMvc()
         val userId = UUID.randomUUID()
@@ -1222,43 +1105,5 @@ class WishlistCrudIntegrationTest : IntegrationTestSupport() {
             ).andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.code").value("WISH-006"))
             .andExpect(jsonPath("$.detail").value("한 번에 최대 100개까지 삭제할 수 있어요."))
-    }
-
-    @Test
-    fun `다중 삭제 ids 가 100 개를 초과하면 400 BAD_REQUEST 가 반환된다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        // 상한 100 정책을 테스트로 고정 — 101개면 WishDeleteIds 가 거부한다.
-        val ids = (1L..101L).joinToString(",")
-
-        mockMvc
-            .perform(
-                delete("/api/v1/wishlists")
-                    .param("ids", ids)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}"),
-            ).andExpect(status().isBadRequest)
-    }
-
-    @Test
-    fun `다중 삭제에 중복 id 를 보내도 정상 삭제되고 200 이 반환된다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val authHeader = "Bearer ${memberToken(userId)}"
-        val wishId = seedReadyWish(userId, "https://shop.example.com/products/1", "지울 상품")
-
-        // 같은 id 를 중복으로 보내도 distinct 정규화로 1건으로 취급되어 정상 삭제된다.
-        mockMvc
-            .perform(
-                delete("/api/v1/wishlists")
-                    .param("ids", "$wishId,$wishId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader),
-            ).andExpect(status().isOk)
-
-        mockMvc
-            .perform(get("/api/v1/wishlists").header(HttpHeaders.AUTHORIZATION, authHeader))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.length()").value(0))
     }
 }

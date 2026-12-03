@@ -30,16 +30,13 @@ class StubRefreshTokenStore : RefreshTokenStore {
         sessionId: String,
     ): String? = store[userId to sessionId]
 
-    // default: 정상 삭제. 테스트에서 onDelete = { _, _ -> throw ... } 로 Redis 장애 시뮬레이션.
-    var onDelete: (UUID, String) -> Unit = { userId, sessionId ->
-        store.remove(userId to sessionId)
-        grace.remove(userId to sessionId)
-    }
-
     override fun delete(
         userId: UUID,
         sessionId: String,
-    ) = onDelete(userId, sessionId)
+    ) {
+        store.remove(userId to sessionId)
+        grace.remove(userId to sessionId)
+    }
 
     // default: 그 유저의 전 세션 제거. 테스트에서 onDeleteAll = { throw ... } 로 Redis 장애 시뮬레이션.
     var onDeleteAll: (UUID) -> Unit = { userId ->
@@ -82,17 +79,10 @@ class StubRefreshTokenStore : RefreshTokenStore {
         grace.keys.filter { it.first == userId }.forEach { grace.remove(it) }
     }
 
-    // 세션 id 를 모르는 호출부(HTTP 레벨 테스트)가 저장된 토큰을 확인할 때 쓴다.
-    fun anyToken(userId: UUID): String? = store.entries.firstOrNull { it.key.first == userId }?.value
-
     fun reset() {
         store.clear()
         grace.clear()
         onSave = { userId, sessionId, token -> store[userId to sessionId] = token }
-        onDelete = { userId, sessionId ->
-            store.remove(userId to sessionId)
-            grace.remove(userId to sessionId)
-        }
         onDeleteAll = { userId ->
             store.keys.filter { it.first == userId }.forEach { store.remove(it) }
             grace.keys.filter { it.first == userId }.forEach { grace.remove(it) }

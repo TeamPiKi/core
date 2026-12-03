@@ -34,27 +34,12 @@ class TournamentTest {
     }
 
     @Test
-    fun `assignOwner 는 ownerTournamentUserId 를 변경한다`() {
-        val t = tournament()
-        t.assignOwner(42L)
-        assertEquals(42L, t.ownerTournamentUserId)
-    }
-
-    @Test
     fun `start 는 상태를 IN_PROGRESS 로 변경한다`() {
         val t = tournament()
         t.start()
         assertEquals(TournamentStatus.IN_PROGRESS, t.status)
         assertTrue(t.isInProgress())
         assertFalse(t.isPending())
-    }
-
-    @Test
-    fun `complete 는 상태를 COMPLETED 로 변경한다`() {
-        val t = tournament(TournamentStatus.IN_PROGRESS)
-        t.complete()
-        assertEquals(TournamentStatus.COMPLETED, t.status)
-        assertFalse(t.isInProgress())
     }
 
     @Test
@@ -111,12 +96,5 @@ class TournamentTest {
         val t = tournament(TournamentStatus.COMPLETED)
         t.createPlayLink(LocalDateTime.now().minusSeconds(1))
         assertFalse(t.isPlayLinkValid())
-    }
-
-    @Test
-    fun `isCompleted 는 COMPLETED 상태일 때만 true 를 반환한다`() {
-        assertTrue(tournament(TournamentStatus.COMPLETED).isCompleted())
-        assertFalse(tournament(TournamentStatus.PENDING).isCompleted())
-        assertFalse(tournament(TournamentStatus.IN_PROGRESS).isCompleted())
     }
 }

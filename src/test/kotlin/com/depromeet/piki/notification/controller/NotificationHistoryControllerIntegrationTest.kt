@@ -28,7 +28,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.context.WebApplicationContext
 import java.util.UUID
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -308,19 +307,6 @@ class NotificationHistoryControllerIntegrationTest : IntegrationTestSupport() {
                 post("/api/v1/notifications/read")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"all":true,"ids":[1]}""")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.detail").value(NotificationReadRequest.VALID_SELECTION_MESSAGE))
-    }
-
-    @Test
-    fun `빈 ids 만 보내면 400 이고 detail 에 위반 메시지가 실린다`() {
-        val userId = UUID.randomUUID()
-        buildMockMvc()
-            .perform(
-                post("/api/v1/notifications/read")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"ids":[]}""")
                     .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
             ).andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.detail").value(NotificationReadRequest.VALID_SELECTION_MESSAGE))

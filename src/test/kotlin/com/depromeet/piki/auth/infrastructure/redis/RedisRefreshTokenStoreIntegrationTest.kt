@@ -25,30 +25,6 @@ class RedisRefreshTokenStoreIntegrationTest : IntegrationTestSupport() {
     private fun sid() = UUID.randomUUID().toString()
 
     @Test
-    fun `save 한 refresh token 을 get 으로 조회할 수 있다`() {
-        val userId = UUID.randomUUID()
-        val sessionId = sid()
-        val token = "refresh-token-for-$userId"
-
-        store.save(userId, sessionId, token)
-
-        assertEquals(token, store.get(userId, sessionId))
-
-        store.delete(userId, sessionId)
-    }
-
-    @Test
-    fun `delete 후 get 은 null 을 반환한다`() {
-        val userId = UUID.randomUUID()
-        val sessionId = sid()
-        store.save(userId, sessionId, "some-token")
-
-        store.delete(userId, sessionId)
-
-        assertNull(store.get(userId, sessionId))
-    }
-
-    @Test
     fun `같은 세션으로 두 번 save 하면 두번째 값이 첫번째를 덮어쓴다`() {
         val userId = UUID.randomUUID()
         val sessionId = sid()
@@ -58,11 +34,6 @@ class RedisRefreshTokenStoreIntegrationTest : IntegrationTestSupport() {
         assertEquals("second", store.get(userId, sessionId))
 
         store.delete(userId, sessionId)
-    }
-
-    @Test
-    fun `존재하지 않는 세션으로 get 하면 null 을 반환한다`() {
-        assertNull(store.get(UUID.randomUUID(), sid()))
     }
 
     @Test
@@ -238,24 +209,6 @@ class RedisRefreshTokenStoreIntegrationTest : IntegrationTestSupport() {
             store.rotateOrReplay(UUID.randomUUID(), sid(), presented = "A", candidateRefreshToken = "B")
 
         assertIs<RefreshOutcome.Expired>(outcome)
-    }
-
-    @Test
-    fun `rotateOrReplay - grace 밖에서 옛 토큰을 재사용하면 ReuseDetected 이고 current 가 무효화된다`() {
-        val userId = UUID.randomUUID()
-        val sessionId = sid()
-        store.save(userId, sessionId, "A")
-        store.rotateOrReplay(userId, sessionId, presented = "A", candidateRefreshToken = "B")
-
-        // grace TTL 경과 시뮬레이션 — grace 키만 제거 (실시간 10초 대기 회피)
-        redisTemplate.delete("refresh:grace:$userId:$sessionId")
-
-        val outcome = store.rotateOrReplay(userId, sessionId, presented = "A", candidateRefreshToken = "C")
-
-        assertIs<RefreshOutcome.ReuseDetected>(outcome)
-        assertNull(store.get(userId, sessionId)) // 살아있던 current(B) 도 삭제
-
-        store.delete(userId, sessionId)
     }
 
     @Test

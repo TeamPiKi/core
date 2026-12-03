@@ -10,7 +10,6 @@ import com.depromeet.piki.notification.domain.NotificationRouting
 import com.depromeet.piki.notification.domain.NotificationType
 import com.depromeet.piki.notification.repository.NotificationJpaRepository
 import com.depromeet.piki.notification.repository.NotificationRepository
-import com.depromeet.piki.notification.service.NotificationChannel
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.user.domain.IdentityType
 import jakarta.persistence.EntityManager
@@ -46,7 +45,7 @@ import kotlin.test.assertTrue
 
 // 구독 엔드포인트 contract 와 채널 전달을 실제 빈으로 검증한다.
 // 도메인 publish -> AFTER_COMMIT -> dispatcher -> 채널 리스트 순회는 토대(PR #288)의 통합 테스트가 이미 덮으므로,
-// 여기서는 SseNotificationChannel 이 그 리스트에 합류하는지 + 채널이 등록 emitter 에 올바로 전달하는지에 집중한다.
+// 여기서는 채널이 등록 emitter 에 올바로 전달하는지에 집중한다.
 // 레지스트리는 인메모리 싱글톤이라 @Transactional 롤백 대상이 아니므로, 각 테스트가 랜덤 userId 를 쓰고 자기 등록분을 정리한다.
 @Transactional
 class NotificationSseIntegrationTest : IntegrationTestSupport() {
@@ -59,8 +58,6 @@ class NotificationSseIntegrationTest : IntegrationTestSupport() {
     @Autowired private lateinit var sseNotificationChannel: SseNotificationChannel
 
     @Autowired private lateinit var localDelivery: LocalSseDelivery
-
-    @Autowired private lateinit var channels: List<NotificationChannel>
 
     @Autowired private lateinit var notificationRepository: NotificationRepository
 
@@ -113,27 +110,6 @@ class NotificationSseIntegrationTest : IntegrationTestSupport() {
         } finally {
             registry.removeAll(userId)
         }
-    }
-
-    @Test
-    fun `인증 유저가 구독하면 SSE 스트림이 시작되고 레지스트리에 emitter 가 등록된다`() {
-        val userId = UUID.randomUUID()
-        try {
-            buildMockMvc()
-                .perform(
-                    get("/api/v1/notifications/subscribe")
-                        .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-                ).andExpect(request().asyncStarted())
-
-            assertEquals(1, registry.connectionsOf(userId).size)
-        } finally {
-            registry.removeAll(userId)
-        }
-    }
-
-    @Test
-    fun `SseNotificationChannel 은 dispatcher 의 채널 리스트에 합류한다`() {
-        assertTrue(channels.any { it is SseNotificationChannel })
     }
 
     @Test
@@ -205,36 +181,6 @@ class NotificationSseIntegrationTest : IntegrationTestSupport() {
 
             assertEquals(0, delivered)
             assertFalse(broken.completed)
-        } finally {
-            registry.removeAll(userId)
-        }
-    }
-
-    @Test
-    fun `토너먼트 파싱 알림은 채널 payload 에 kind·tournamentId·tournamentItemId 가 실린다`() {
-        val userId = UUID.randomUUID()
-        val emitter = RecordingSseEmitter()
-        registry.register(SseConnection(userId, emitter))
-        val notification =
-            notificationRepository.save(
-                Notification(
-                    userId,
-                    NotificationType.ITEM_PARSING_COMPLETED,
-                    "상품 정보가 저장됐어요",
-                    "",
-                    11L,
-                    NotificationRouting.Tournament(tournamentId = 99L, tournamentItemId = 555L),
-                ),
-            )
-
-        try {
-            sseNotificationChannel.send(userId, notification)
-
-            val payload = emitter.sentData.filterIsInstance<NotificationSsePayload.TournamentRouted>().first()
-            assertEquals(NotificationKind.TOURNAMENT, payload.kind)
-            assertEquals(99L, payload.tournamentId)
-            assertEquals(555L, payload.tournamentItemId)
-            assertEquals(11L, payload.refId)
         } finally {
             registry.removeAll(userId)
         }

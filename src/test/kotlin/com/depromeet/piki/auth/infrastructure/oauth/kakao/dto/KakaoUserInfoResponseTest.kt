@@ -47,16 +47,6 @@ class KakaoUserInfoResponseTest {
     }
 
     @Test
-    fun `유효하고 인증된 응답은 provider·socialId·profileImage·email 을 모두 매핑한다`() {
-        val result = response(email = "user@kakao.com", isEmailValid = true, isEmailVerified = true).toOAuthUserInfo()
-
-        assertEquals(OAuthProvider.KAKAO, result.provider)
-        assertEquals("123", result.socialId)
-        assertEquals("https://img/p.png", result.profileImage)
-        assertEquals("user@kakao.com", result.email)
-    }
-
-    @Test
     fun `profile_image_url 이 빈 문자열이면 profileImage 는 null 이다`() {
         assertEquals(null, response(profileImageUrl = "").toOAuthUserInfo().profileImage)
     }

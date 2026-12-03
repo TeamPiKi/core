@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.mock.env.MockEnvironment
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 // CORS 의 프로파일 분기(LAN 사설망 허용)를 Spring 컨텍스트 없이 단위로 검증한다(#509).
 // 통합 테스트는 비-prod 컨텍스트라 "prod 에선 LAN 이 안 열린다"를 못 보므로, 여기서 prod/비-prod 두 분기를 직접 단언한다.

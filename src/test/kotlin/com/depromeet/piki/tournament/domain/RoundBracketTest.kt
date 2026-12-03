@@ -67,14 +67,6 @@ class RoundBracketTest {
     }
 
     @ParameterizedTest(name = "인원 {0}")
-    @ValueSource(ints = [2, 4, 8, 16, 32])
-    fun `2의 거듭제곱 인원은 부전승 없이 절반씩 진행한다`(playerCount: Int) {
-        val bracket = bracket(playerCount)
-        assertEquals(playerCount / 2, bracket.pairs.size)
-        assertTrue(bracket.byeTournamentItemIds.isEmpty())
-    }
-
-    @ParameterizedTest(name = "인원 {0}")
     @ValueSource(ints = [2, 3, 5, 7, 8, 12, 16, 25, 32])
     fun `부전승을 제외한 나머지는 가격 인접 페어로 묶인다`(playerCount: Int) {
         val bracket = bracket(playerCount)

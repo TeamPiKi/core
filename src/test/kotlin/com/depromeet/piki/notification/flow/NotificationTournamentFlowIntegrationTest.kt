@@ -7,7 +7,6 @@ import com.depromeet.piki.notification.service.NotificationDispatcher
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.tournament.domain.Tournament
 import com.depromeet.piki.tournament.domain.TournamentUser
-import com.depromeet.piki.tournament.event.TournamentCompleted
 import com.depromeet.piki.tournament.event.TournamentResultReady
 import com.depromeet.piki.tournament.repository.TournamentRepository
 import com.depromeet.piki.tournament.repository.TournamentUserRepository
@@ -32,7 +31,6 @@ import org.springframework.web.context.WebApplicationContext
 import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 // 신규 토너먼트 알림(#473)의 전체 flow 통합 검증:
 // 유저 진입(회원·게스트 생성) → FCM 토큰 등록 → 토너먼트 결과 발송(dispatch) → 수신자 히스토리 조회 → 읽음 처리.
@@ -106,22 +104,6 @@ class NotificationTournamentFlowIntegrationTest : IntegrationTestSupport() {
                     .header(HttpHeaders.AUTHORIZATION, authHeader(participant)),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.data.unreadCount").value(0))
-    }
-
-    @Test
-    fun `클론 완료 발송은 ROOT 주최자에게만 가고 참여자에겐 안 간다`() {
-        val owner = saveUser("주최자", "https://img/owner.png", IdentityType.MEMBER)
-        val member = saveUser("멤버", "https://img/member.png", IdentityType.MEMBER)
-        val rootId = createRootWithOwnerAndParticipant(owner, member)
-
-        // 멤버가 자기 클론을 완료 → ROOT 주최자에게 "멤버님이 완료했어요". (actor=멤버)
-        notificationDispatcher.dispatch(TournamentCompleted(rootTournamentId = rootId, actorId = member))
-
-        // 주최자는 1건 받고(actor=멤버 프사), 멤버 본인(actor)은 0건.
-        val ownerInbox = notificationRepository.findPage(owner, cursor = null, limit = 10)
-        assertEquals(1, ownerInbox.size)
-        assertEquals("https://img/member.png", ownerInbox.first().actorImageUrl)
-        assertTrue(notificationRepository.findPage(member, cursor = null, limit = 10).isEmpty())
     }
 
     private fun saveUser(

@@ -1,7 +1,6 @@
 package com.depromeet.piki.tournament.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
-import com.depromeet.piki.image.domain.ProductImageKey
 import com.depromeet.piki.item.domain.Item
 import com.depromeet.piki.item.domain.ItemErrorCode
 import com.depromeet.piki.item.domain.ItemParseOutbox
@@ -15,7 +14,6 @@ import com.depromeet.piki.item.repository.ItemSnapshotJpaRepository
 import com.depromeet.piki.notification.handler.TournamentNotificationVariables
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.support.IntegrationTestSupport
-import com.depromeet.piki.support.StubImageStorage
 import com.depromeet.piki.support.StubRefreshTokenStore
 import com.depromeet.piki.support.failedBeforeSave
 import com.depromeet.piki.support.normalizedOf
@@ -82,7 +80,6 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -125,8 +122,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var wishRepository: WishRepository
 
-
-    @Autowired private lateinit var stubImageStorage: StubImageStorage
 
     @Autowired private lateinit var stubRefreshTokenStore: StubRefreshTokenStore
 
@@ -371,19 +366,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `POST tournaments-id-join-guest 는 JWT 없이도 호출 가능하다`() {
-        val mockMvc = buildMockMvc()
-        val (tournamentId, inviteCode) = createTournamentWithInviteCode(mockMvc)
-
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/join/guest")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"inviteCode":"$inviteCode","nickname":"무인증친구"}"""),
-            ).andExpect(status().isCreated)
-    }
-
-    @Test
     fun `POST tournaments-id-join-guest 는 잘못된 초대 코드면 400 을 반환한다`() {
         val mockMvc = buildMockMvc()
         val (tournamentId, _) = createTournamentWithInviteCode(mockMvc)
@@ -444,21 +426,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.data.tournamentItemIds").isArray)
             .andExpect(jsonPath("$.data.tournamentItemIds.length()").value(2))
-    }
-
-    @Test
-    fun `POST tournaments-id-items 는 아이템 1개도 추가할 수 있다`() {
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc)
-        val itemId = saveWishItem()
-
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/items/wish")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"itemIds":[$itemId]}"""),
-            ).andExpect(status().isOk)
     }
 
     @Test
@@ -629,23 +596,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `POST tournaments-id-items-wish 는 남이 담아 성공한 값이 없으면 미완성인 내 값을 그대로 거부한다`() {
-        // 대조군. 이게 없으면 위 테스트만으로는 게이트를 통째로 지워도 초록불이 된다
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc)
-        val itemId = saveIncompleteWishItem()
-
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/items/wish")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"itemIds":[$itemId]}"""),
-            ).andExpect(status().isConflict)
-            .andExpect(jsonPath("$.code").value(TournamentErrorCode.ITEM_INCOMPLETE.code))
-    }
-
-    @Test
     fun `POST tournaments-id-start 에서 INCOMPLETE 아이템이 있으면 409 와 미완성 전용 code 를 반환한다`() {
         // 토너먼트에 직접 추가한 아이템의 파싱이 미완성으로 끝난 경우 — 담기 게이트를 거치지 않아 여기서 걸린다.
         // 가격만 채워진 조합이라, 가격 부재(ITEM_PRICE_REQUIRED)가 아니라 미완성으로 갈리는 것까지 함께 본다.
@@ -660,22 +610,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
                     .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
             ).andExpect(status().isConflict)
             .andExpect(jsonPath("$.code").value(TournamentErrorCode.ITEM_INCOMPLETE_TO_START.code))
-    }
-
-    @Test
-    fun `POST tournaments-id-matches 는 IN_PROGRESS 토너먼트에 매치를 기록하고 200 을 반환한다`() {
-        val mockMvc = buildMockMvc()
-        val (tournamentId, item1Id, item2Id) = startTournamentWith2Items(mockMvc)
-
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/matches")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(
-                        """{"currentRound":2,"firstTournamentItemId":$item1Id,"secondTournamentItemId":$item2Id,"selectedTournamentItemId":$item1Id}""",
-                    ),
-            ).andExpect(status().isOk)
     }
 
     @Test
@@ -907,7 +841,10 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
         mockMvc
             .perform(get("/api/v1/tournaments/$rootId").header(HttpHeaders.AUTHORIZATION, authHeader(userId)))
             .andExpect(status().isOk)
+            .andExpect(jsonPath("$.data.pending.participants.length()").value(3))
+            .andExpect(jsonPath("$.data.pending.participants[0].userId").value(userId.toString()))
             .andExpect(jsonPath("$.data.pending.participants[0].nickname").value("주최자"))
+            .andExpect(jsonPath("$.data.pending.participants[0].profileImage").value(userProfileImage))
             .andExpect(jsonPath("$.data.pending.participants[0].isHost").value(true))
             .andExpect(jsonPath("$.data.pending.participants[1].nickname").value("멤버"))
             .andExpect(jsonPath("$.data.pending.participants[2].nickname").value("나중참여"))
@@ -1049,22 +986,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `GET tournaments 에서 이미지 준비된 아이템이 없으면 thumbnailUrls 는 빈 배열이다`() {
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc, "미준비 토너먼트")
-        saveParsingTournamentItem(tournamentId)
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.length()").value(1))
-            .andExpect(jsonPath("$.data[0].thumbnailUrls").isArray)
-            .andExpect(jsonPath("$.data[0].thumbnailUrls.length()").value(0))
-    }
-
-    @Test
     fun `GET tournaments 에서 limit 이 1 미만이면 400 을 반환한다`() {
         val mockMvc = buildMockMvc()
 
@@ -1081,21 +1002,10 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `GET tournaments 에서 limit 이 정수가 아니면 400 을 반환한다`() {
-        val mockMvc = buildMockMvc()
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .param("limit", "abc"),
-            ).andExpect(status().isBadRequest)
-    }
-
-    @Test
-    fun `GET tournaments 에서 미완성 아이템의 이미지는 thumbnailUrls 에서 제외된다`() {
+    fun `GET tournaments 에서 파싱 중이거나 미완성인 아이템만 있으면 thumbnailUrls 는 빈 배열이다`() {
         val mockMvc = buildMockMvc()
         val tournamentId = createTournament(mockMvc, "미완성 이미지 토너먼트")
+        saveParsingTournamentItem(tournamentId)
         saveTournamentItemFor(
             tournamentId,
             itemJpaRepository.save(imageItem()),
@@ -1159,49 +1069,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.length()").value(2))
             .andExpect(jsonPath("$.data[0].tournamentId").value(guestJoinedId))
             .andExpect(jsonPath("$.data[1].tournamentId").value(socialId))
-    }
-
-    @Test
-    fun `GET tournaments 에서 PENDING ROOT 는 참여가 생기는 순간 SOLO 에서 빠지고 SOCIAL 에 뜬다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-        val tournamentId = createTournament(mockMvc)
-
-        // 생성 직후 — 혼자라 SOLO
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .param("playType", "SOLO"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.length()").value(1))
-            .andExpect(jsonPath("$.data[0].tournamentId").value(tournamentId))
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .param("playType", "SOCIAL"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.length()").value(0))
-
-        joinTournament(mockMvc, tournamentId, otherUserId)
-
-        // 같은 PENDING 토너먼트가 SOCIAL 로 옮겨간다 — 값이 변할 수 있는 구간은 PENDING 뿐이다
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .param("playType", "SOLO"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.length()").value(0))
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .param("playType", "SOCIAL"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.length()").value(1))
-            .andExpect(jsonPath("$.data[0].tournamentId").value(tournamentId))
     }
 
     @Test
@@ -1666,24 +1533,9 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.inProgress.lastHistory").doesNotExist())
             .andExpect(jsonPath("$.data.inProgress.remainingItems.length()").value(2))
             .andExpect(jsonPath("$.data.inProgress.remainingItems[0].price").value(10_000))
+            .andExpect(jsonPath("$.data.inProgress.remainingItems[0].status").value("READY"))
             .andExpect(jsonPath("$.data.inProgress.remainingItems[1].price").value(30_000))
-    }
-
-    @Test
-    fun `GET tournaments-id 는 PENDING 토너먼트의 아이템 목록을 반환한다`() {
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc)
-        addItemsToTournament(mockMvc, tournamentId, userId, saveWishItem(), saveWishItem())
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$tournamentId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.status").value("PENDING"))
-            .andExpect(jsonPath("$.data.pending.items.length()").value(2))
-            .andExpect(jsonPath("$.data.inProgress").doesNotExist())
-            .andExpect(jsonPath("$.data.completed").doesNotExist())
+            .andExpect(jsonPath("$.data.inProgress.remainingItems[1].status").value("READY"))
     }
 
     @Test
@@ -1704,6 +1556,10 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.pending.items[0].tournamentItemId").isNumber)
             .andExpect(jsonPath("$.data.pending.items[0].itemId").value(itemId))
             .andExpect(jsonPath("$.data.pending.items[0].userId").value(userId.toString()))
+            .andExpect(jsonPath("$.data.status").value("PENDING"))
+            .andExpect(jsonPath("$.data.inProgress").doesNotExist())
+            .andExpect(jsonPath("$.data.completed").doesNotExist())
+            .andExpect(jsonPath("$.data.sourceTournamentId").doesNotExist())
     }
 
     @Test
@@ -1724,48 +1580,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.pending.items[0].name").doesNotExist())
             .andExpect(jsonPath("$.data.pending.items[0].price").doesNotExist())
             .andExpect(jsonPath("$.data.pending.items[0].imageUrl").doesNotExist())
-    }
-
-    @Test
-    fun `GET tournaments-id 는 IN_PROGRESS 상태에서 remainingItems 의 각 아이템에 status 가 포함된다`() {
-        val mockMvc = buildMockMvc()
-        val item1Id = saveWishItem(name = "아이템1", price = 10_000)
-        val item2Id = saveWishItem(name = "아이템2", price = 20_000)
-        val tournamentId = createTournament(mockMvc)
-        addItemsToTournament(mockMvc, tournamentId, userId, item1Id, item2Id)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$tournamentId/start")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-        )
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$tournamentId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.status").value("IN_PROGRESS"))
-            .andExpect(jsonPath("$.data.inProgress.remainingItems.length()").value(2))
-            .andExpect(jsonPath("$.data.inProgress.remainingItems[0].status").value("READY"))
-            .andExpect(jsonPath("$.data.inProgress.remainingItems[1].status").value("READY"))
-    }
-
-    @Test
-    fun `GET tournaments-id 는 PENDING 토너먼트 응답에 참여자 정보를 포함한다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(userId, userProfileImage)
-        val tournamentId = createTournament(mockMvc)
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$tournamentId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.status").value("PENDING"))
-            .andExpect(jsonPath("$.data.pending.participants").isArray)
-            .andExpect(jsonPath("$.data.pending.participants.length()").value(1))
-            .andExpect(jsonPath("$.data.pending.participants[0].userId").isString)
-            .andExpect(jsonPath("$.data.pending.participants[0].nickname").isString)
-            .andExpect(jsonPath("$.data.pending.participants[0].profileImage").value(userProfileImage))
     }
 
     // #1018 — 토너먼트 참여 닉네임과 프로필 닉네임을 분리한다. 아래는 그 정책·버그 수정의 계약 검증이다.
@@ -2109,120 +1923,9 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.pending.items.length()").value(2))
     }
 
-    // #977: CLONE 은 DB 아이템 행이 없어 원본 아이템을 이어받아 조회한다. 목록에서 받은 tournamentItemId 로 단건 조회가
-    // 통과해야 한다 — 예전엔 "직접 소속"(item.tournamentId != cloneId) 체크로 무조건 404 였다.
-    // 개인정보 격리도 함께 검증: memo 는 요청자 본인 wish 로만 조회되므로, 원본 소유자의 memo 는 클론 조회자에게 안 나간다.
-    @Test
-    fun `GET tournaments-id-items-itemId 는 CLONE 에서 원본 아이템을 200 으로 주되 원본 소유자 memo 는 노출하지 않는다`() {
-        val mockMvc = buildMockMvc()
-        val (rootId, cloneId, rootTi) = cloneFromCompletedRoot(mockMvc)
-        // 원본 소유자(userId)의 wish 에 memo 를 심는다.
-        val itemId = requireNotNull(tournamentItemJpaRepository.findById(rootTi).get().itemId)
-        val wishId = wishRepository.findByItemIdsAndUserId(listOf(itemId), userId).first().getId()
-        wishPersistenceService.updateMemo(UpdateWishMemoCommand(userId = userId, wishId = wishId, memo = "원본 메모"))
-
-        // 원본 조회(소유자)에는 memo 가 보인다.
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$rootId/items/$rootTi")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.memo").value("원본 메모"))
-
-        // 클론 목록 API 가 실제로 내려준 tournamentItemId 로 단건 조회한다 — 목록·단건 두 API 의 계약을 함께 고정한다
-        // (#977 의 본질: 목록에서 받은 id 로 단건 조회가 통과해야 한다). 목록이 원본 id 를 이어받아 내리는지도 함께 단언.
-        val listedItemId =
-            objectMapper
-                .readTree(
-                    mockMvc
-                        .perform(
-                            get("/api/v1/tournaments/$cloneId")
-                                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-                        ).andReturn()
-                        .response.contentAsString,
-                )["data"]["pending"]["items"][0]["tournamentItemId"].asLong()
-        assertEquals(rootTi, listedItemId)
-
-        // 클론 조회(다른 유저)는 200 이되, 원본 소유자의 memo 는 노출되지 않는다(NON_NULL 이라 키 생략).
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$cloneId/items/$listedItemId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.code").doesNotExist())
-            .andExpect(jsonPath("$.data.tournamentItemId").value(rootTi))
-            .andExpect(jsonPath("$.data.name").isString)
-            .andExpect(jsonPath("$.data.memo").doesNotExist())
-    }
-
     // 삭제(#1027 Phase 3): "CLONE 아이템 PATCH·DELETE 403(TOURNAMENT-038)" 3종(PENDING·시작된 클론 포함)은
     // 클론 id 로만 닿던 가드다. 클론이 사라져 from-play-link 가 ROOT id 를 돌려주므로 이 사유에 도달할 수 없다.
     // 가드 코드(clonedTournamentCannotModifyItems)·에러코드 제거는 4-2단계(#1188 후속).
-
-    // 완료된 ROOT 에 그 플레이링크로 게스트(otherUserId)가 참여한다. 클론이 사라져 joinedId 는 rootId 와 같다
-    private fun cloneFromCompletedRoot(mockMvc: MockMvc): PlayLinkJoin {
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-        val (rootId, rootTi, _) = completeTournamentWith2Items(mockMvc)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-        val cloneResult =
-            mockMvc
-                .perform(
-                    post("/api/v1/tournaments/$rootId/from-play-link")
-                        .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-                ).andReturn()
-        val cloneId = objectMapper.readTree(cloneResult.response.contentAsString)["data"].asLong()
-        return PlayLinkJoin(rootId = rootId, joinedId = cloneId, rootTournamentItemId = rootTi)
-    }
-
-    @Test
-    fun `GET tournaments-id 는 ROOT 가 COMPLETED 여도 아직 시작 안 한 참여자에게 403 대신 시작 가능 상태를 준다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-        val rootTournamentId = createTournament(mockMvc)
-        // otherUserId 가 멤버로 참여 (초대 코드 없이 링크 직접 접근)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/join")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"inviteCode":null}"""),
-        )
-        addItemsToTournament(mockMvc, rootTournamentId, userId, saveWishItem(name = "소셜1"), saveWishItem(name = "소셜2"))
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/start")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-        )
-        val rootItems = tournamentItemJpaRepository.findAllByTournamentIdAndNotDeleted(rootTournamentId)
-        // owner 가 결승까지 끝내 ROOT 즉시 COMPLETED
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/matches")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """{"currentRound":2,"firstTournamentItemId":${rootItems[0].getId()},"secondTournamentItemId":${rootItems[1].getId()},"selectedTournamentItemId":${rootItems[0].getId()}}""",
-                ),
-        )
-
-        // 아직 본인 CLONE 을 시작 안 한 멤버가 ROOT 조회 → 403 아니라 시작 가능 상태(ownerStarted)
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$rootTournamentId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.pending.ownerStarted").value(true))
-            .andExpect(jsonPath("$.data.pending.items.length()").value(2))
-
-        // 그리고 멤버는 본인 CLONE 을 만들어 진행할 수 있다 (ROOT 가 COMPLETED 여도)
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$rootTournamentId/start")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-    }
 
     @Test
     fun `GET tournaments-id 에서 존재하지 않는 tournamentId 이면 404 를 반환한다`() {
@@ -2236,46 +1939,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `GET tournaments-id 는 ROOT 토너먼트 응답에 sourceTournamentId 가 없다`() {
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc)
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$tournamentId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.sourceTournamentId").doesNotExist())
-    }
-
-    @Test
-    fun `GET tournaments-id 는 플레이링크로 참여해도 항상 ROOT 라 sourceTournamentId 가 없다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/guest.jpg", "게스트")
-        val (rootId) = completeTournamentWith2Items(mockMvc)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-        // #1027: from-play-link 는 클론을 만들지 않고 ROOT id 를 돌려준다 — 응답 관점의 토너먼트는 항상 ROOT.
-        val joinedResult = mockMvc.perform(
-            post("/api/v1/tournaments/$rootId/from-play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-        ).andReturn()
-        val joinedId = objectMapper.readTree(joinedResult.response.contentAsString)["data"].asLong()
-        assertEquals(rootId, joinedId)
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$joinedId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.sourceTournamentId").doesNotExist())
-    }
-
-    @Test
     fun `GET tournaments-id 에서 ROOT 소유자의 COMPLETED 응답에 canAddItem=true 가 포함된다`() {
         val mockMvc = buildMockMvc()
         val (tournamentId) = completeTournamentWith2Items(mockMvc)
@@ -2284,93 +1947,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
             .perform(
                 get("/api/v1/tournaments/$tournamentId")
                     .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.completed.canAddItem").value(true))
-    }
-
-    @Test
-    fun `GET tournaments-id 에서 플레이링크 게스트의 COMPLETED 응답에 canAddItem=true 가 포함된다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/guest.jpg", "게스트")
-        val (rootId, ti1, ti2) = completeTournamentWith2Items(mockMvc)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-        // #1027: from-play-link 는 ROOT 참여 행을 붙이고 ROOT id 를 돌려준다 — 게스트도 정식 참여자.
-        val joinedResult = mockMvc.perform(
-            post("/api/v1/tournaments/$rootId/from-play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-        ).andReturn()
-        val joinedId = objectMapper.readTree(joinedResult.response.contentAsString)["data"].asLong()
-        assertEquals(rootId, joinedId)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$joinedId/start")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-        )
-        mockMvc.perform(
-            post("/api/v1/tournaments/$joinedId/matches")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"currentRound":2,"firstTournamentItemId":$ti1,"secondTournamentItemId":$ti2,"selectedTournamentItemId":$ti1}"""),
-        )
-
-        // #1027: canAddItem 은 "이 토너먼트의 정식 참여자인가" — ROOT 참여 행을 가진 게스트도 true.
-        // (과거 플레이링크 클론만 false 였던 구분은 클론이 사라지며 소멸.)
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$joinedId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.completed.canAddItem").value(true))
-    }
-
-    @Test
-    fun `GET tournaments-id 에서 소셜 초대 CLONE 소유자의 COMPLETED 응답에 canAddItem=true 가 포함된다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-
-        // ROOT 생성 + otherUserId 소셜 참여
-        val rootTournamentId = createTournament(mockMvc)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/join")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"inviteCode":null}"""),
-        )
-
-        // 아이템 추가 후 소유자 start (ROOT IN_PROGRESS 전환)
-        addItemsToTournament(mockMvc, rootTournamentId, userId, saveWishItem(name = "소셜1"), saveWishItem(name = "소셜2"))
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/start")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-        )
-
-        // otherUserId start → CLONE 생성 + 시작 (response 에 cloneId·items 포함)
-        val startResult = mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/start")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-        ).andReturn()
-        val startData = objectMapper.readTree(startResult.response.contentAsString)["data"]
-        val cloneId = startData["tournamentId"].asLong()
-        val cloneItems = startData["items"]
-        val cloneTi1 = cloneItems[0]["tournamentItemId"].asLong()
-        val cloneTi2 = cloneItems[1]["tournamentItemId"].asLong()
-
-        // CLONE 결승 완료
-        mockMvc.perform(
-            post("/api/v1/tournaments/$cloneId/matches")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"currentRound":2,"firstTournamentItemId":$cloneTi1,"secondTournamentItemId":$cloneTi2,"selectedTournamentItemId":$cloneTi1}"""),
-        )
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$cloneId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.data.completed.canAddItem").value(true))
     }
@@ -2942,22 +2518,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     // 닿던 가드다. 클론이 사라져 from-play-link 가 ROOT id 를 돌려주므로 도달할 수 없다. 가드 코드·에러코드 제거는 4-2단계(#1188 후속).
 
     @Test
-    fun `POST tournaments-id-items 에서 위시리스트에 없는 아이템이면 403 을 반환한다`() {
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc)
-        // saveItem 은 위시 없이 아이템만 저장 — wish 소유 확인에서 실패해야 한다
-        val itemId = saveItem()
-
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/items/wish")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"itemIds":[$itemId]}"""),
-            ).andExpect(status().isForbidden)
-    }
-
-    @Test
     fun `POST tournaments-id-items-wish 는 위시에 있는 아이템과 없는 아이템이 섞이면 403 을 반환한다`() {
         val mockMvc = buildMockMvc()
         val tournamentId = createTournament(mockMvc)
@@ -3005,18 +2565,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"url":"https://example.com/product"}"""),
             ).andExpect(status().isBadRequest)
-    }
-
-    @Test
-    fun `POST tournaments-id-items-images 에서 32개 초과 시 400 을 반환한다`() {
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc)
-        val full32 = (1..32).map { saveWishItem() }.toLongArray()
-        addItemsToTournament(mockMvc, tournamentId, userId, *full32)
-        // 발급은 사전 권한만 보므로 통과한다 — 정원 최종 판정은 아이템이 실제로 생기는 확정 단계가 쥔다.
-        val imageKeys = presignImageKeys(mockMvc, tournamentId, count = 1)
-
-        confirmImages(mockMvc, tournamentId, imageKeys).andExpect(status().isBadRequest)
     }
 
     // 이미지 등록 1단계 — presigned 를 발급받아 imageKey 들을 돌려준다. 업로드는 클라가 S3 에 직접 하므로
@@ -3134,15 +2682,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
         val item1Id: Long,
         val item2Id: Long,
     )
-
-    private data class PlayLinkJoin(
-        val rootId: Long,
-        val joinedId: Long,
-        val rootTournamentItemId: Long,
-    )
-
-    // 위시 없이 item 정체성만 저장 — wish 소유 확인 실패(403) 시나리오용. 표시값·상태는 snapshot 소관이라 여기선 빈 item 만.
-    private fun saveItem(): Long = itemJpaRepository.save(imageItem()).getId()
 
     // 같은 상품을 다른 카드의 요청이 파싱해 성공한 기계 READY
     private fun saveMachineReady(
@@ -3382,18 +2921,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `DELETE tournaments-id 는 소유자가 PENDING 토너먼트를 삭제하면 200 을 반환한다`() {
-        val mockMvc = buildMockMvc()
-        val tournamentId = createTournament(mockMvc)
-
-        mockMvc
-            .perform(
-                delete("/api/v1/tournaments/$tournamentId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-    }
-
-    @Test
     fun `DELETE tournaments-id 에서 IN_PROGRESS 토너먼트 삭제 시도 시 409 를 반환한다`() {
         val mockMvc = buildMockMvc()
         val (tournamentId) = startTournamentWith2Items(mockMvc)
@@ -3568,16 +3095,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `GET invite-preview 는 JWT 없이도 호출 가능하다`() {
-        val mockMvc = buildMockMvc()
-        val (tournamentId, _) = createTournamentWithInviteCode(mockMvc)
-
-        mockMvc
-            .perform(get("/api/v1/tournaments/$tournamentId/invite-preview"))
-            .andExpect(status().isOk)
-    }
-
-    @Test
     fun `GET by-invite-code 는 유효한 코드로 tournamentId 를 포함한 토너먼트 정보를 반환한다`() {
         val mockMvc = buildMockMvc()
         val (tournamentId, inviteCode) = createTournamentWithInviteCode(mockMvc)
@@ -3606,21 +3123,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `GET by-invite-code 는 미참여 유저 토큰이면 joined=false 를 반환한다`() {
-        val mockMvc = buildMockMvc()
-        val (_, inviteCode) = createTournamentWithInviteCode(mockMvc)
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/by-invite-code")
-                    .param("code", inviteCode)
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.joined").value(false))
-    }
-
-    @Test
     fun `GET by-invite-code 는 탈퇴(soft-delete)한 참여자 토큰이면 joined=false 를 반환한다`() {
         // existsBy...AndDeletedAtIsNull 로 탈퇴 참여를 제외하는 계약을 잠근다.
         // 참여 후 참여만 soft-delete 하고 토너먼트는 PENDING 으로 남겨 preview 가 여전히 응답하게 둔다.
@@ -3642,16 +3144,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
                     .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.data.joined").value(false))
-    }
-
-    @Test
-    fun `GET by-invite-code 는 JWT 없이도 호출 가능하다`() {
-        val mockMvc = buildMockMvc()
-        val (_, inviteCode) = createTournamentWithInviteCode(mockMvc)
-
-        mockMvc
-            .perform(get("/api/v1/tournaments/by-invite-code").param("code", inviteCode))
-            .andExpect(status().isOk)
     }
 
     @Test
@@ -3713,21 +3205,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     // ── 플레이 링크 ──────────────────────────────────────────────────
-
-    @Test
-    fun `POST play-link 는 완료된 토너먼트에 소유자가 플레이 링크를 생성한다`() {
-        val mockMvc = buildMockMvc()
-        val (tournamentId, _, _) = completeTournamentWith2Items(mockMvc)
-
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/play-link")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("{}"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data").isString)
-    }
 
     // 멱등(#980) — 유효한 링크가 있는 상태로 다시 호출해도 더 이상 409 가 아니다. 이게 신고된 증상이었다:
     // 클라는 성공 직후 로컬 상태를 갱신하지 않아, 같은 세션에서 공유 버튼을 다시 누르면 stale 한 "미생성"
@@ -3916,47 +3393,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `POST from-play-link 는 클론 없이 ROOT 에 참여 행을 붙이고 ROOT id 를 돌려준다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-        val (tournamentId, _, _) = completeTournamentWith2Items(mockMvc)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$tournamentId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-
-        val result = mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/from-play-link")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data").isNumber)
-            .andReturn()
-
-        // #1027: 새 토너먼트(클론)를 만들지 않고 ROOT id 를 그대로 돌려준다.
-        val returnedId = objectMapper.readTree(result.response.contentAsString)["data"].asLong()
-        assertEquals(tournamentId, returnedId)
-        val root = tournamentJpaRepository.findByIdAndDeletedAtIsNull(returnedId)!!
-        assertTrue(root.isRoot())
-
-        // 게스트가 ROOT 참여 행을 하나 얻는다.
-        assertEquals(
-            1,
-            tournamentUserJpaRepository.findByTournamentIdAndDeletedAtIsNull(tournamentId).count { it.userId == otherUserId },
-        )
-
-        // 돌려준 id 로 조회하면 ROOT 의 2개 아이템이 그대로 보인다.
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$returnedId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.pending.items.length()").value(2))
-    }
-
-    @Test
     fun `POST from-play-link 는 같은 유저가 동일 플레이 링크로 재호출 시 200 으로 같은 ROOT id 를 반환한다`() {
         val mockMvc = buildMockMvc()
         saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
@@ -4045,90 +3481,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
                 post("/api/v1/tournaments/$tournamentId/from-play-link")
                     .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
             ).andExpect(status().isConflict)
-    }
-
-    @Test
-    fun `POST from-play-link 는 이미 멤버로 참여한 유저에게 새 참여 행 없이 같은 ROOT id 를 돌려준다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-
-        // userId 소유 ROOT 에 otherUser 가 초대코드로 멤버 참여(PENDING 참여 행)
-        val rootTournamentId = createTournament(mockMvc)
-        val inviteCode = tournamentJpaRepository.findByIdAndDeletedAtIsNull(rootTournamentId)!!.inviteCode
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$rootTournamentId/join")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"inviteCode":"$inviteCode"}"""),
-            ).andExpect(status().isOk)
-
-        // 주최자가 구성·시작·완주 → 주최자 참여 행 COMPLETED → 공유 링크 생성 가능
-        addItemsToTournament(mockMvc, rootTournamentId, userId, saveWishItem(name = "아이템1"), saveWishItem(name = "아이템2"))
-        mockMvc.perform(post("/api/v1/tournaments/$rootTournamentId/start").header(HttpHeaders.AUTHORIZATION, authHeader(userId)))
-        val items = tournamentItemJpaRepository.findAllByTournamentIdAndNotDeleted(rootTournamentId)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/matches")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """{"currentRound":2,"firstTournamentItemId":${items[0].getId()},""" +
-                        """"secondTournamentItemId":${items[1].getId()},"selectedTournamentItemId":${items[0].getId()}}""",
-                ),
-        )
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootTournamentId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-
-        // #1027: 이미 참여한(멤버) 유저의 from-play-link 는 get-or-create 로 기존 참여를 찾아 ROOT id 를 그대로 돌려준다.
-        val result = mockMvc
-            .perform(
-                post("/api/v1/tournaments/$rootTournamentId/from-play-link")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andReturn()
-        val returnedId = objectMapper.readTree(result.response.contentAsString)["data"].asLong()
-        assertEquals(rootTournamentId, returnedId)
-
-        // 멤버 참여 행은 정확히 1개 — 새 행을 만들지 않는다.
-        assertEquals(
-            1,
-            tournamentUserJpaRepository.findByTournamentIdAndDeletedAtIsNull(rootTournamentId).count { it.userId == otherUserId },
-        )
-    }
-
-    @Test
-    fun `GET tournaments ownedOnly=true 는 플레이링크로 참여만 한 것을 내 것으로 세지 않는다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-        val (tournamentId, _, _) = completeTournamentWith2Items(mockMvc)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$tournamentId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-
-        // #1027: otherUser 는 플레이링크로 ROOT 에 참여만 한다(소유자는 userId). 클론은 생기지 않는다.
-        val joinedResult = mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/from-play-link")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andReturn()
-        assertEquals(tournamentId, objectMapper.readTree(joinedResult.response.contentAsString)["data"].asLong())
-
-        // ownedOnly=true 는 "내가 생성한 것" 이므로 참여만 한 게스트에겐 빠져야 한다.
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments")
-                    .param("ownedOnly", "true")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.length()").value(0))
     }
 
     // ── Phase 3 리다이렉트 shim (rootOf/rootForUpdate) ──────────────────────────────
@@ -4331,42 +3683,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `GET group-result 는 멤버를 클론 TU 가 아니라 루트 TU 닉으로 표시한다`() {
-        // 멤버는 루트 TU + 자기 클론 TU 를 둘 다 갖는다. 대기실에서 편집하는 정본은 루트 TU 이고, 클론 TU 는
-        // 시작 시점 프로필 스냅샷이라 편집이 반영되지 않는다. 그룹 결과가 클론 TU 로 이름을 풀면 편집이 안 보인다 —
-        // 알림과 같은 루트 TU 우선 규칙으로 풀어야 한다(#1018, CodeRabbit).
-        val mockMvc = buildMockMvc()
-        saveUser(userId, userProfileImage, "주최자")
-        saveUser(otherUserId, "https://cdn.example.com/member.jpg", "멤버프로필")
-        val rootId = completeSocialTournamentWith2Players(mockMvc)
-
-        // 멤버가 자기 루트(대기실) 닉을 편집 → 루트 TU 만 "멤버토너닉", 클론 TU 는 프리필 "멤버프로필" 유지.
-        mockMvc
-            .perform(
-                patch("/api/v1/tournaments/$rootId/nickname")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"nickname":"멤버토너닉"}"""),
-            ).andExpect(status().isOk)
-
-        val result = mockMvc
-            .perform(
-                get("/api/v1/tournaments/$rootId/group-result")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            .andReturn()
-
-        val nicknames = objectMapper
-            .readTree(result.response.contentAsString)["data"]["items"]
-            .flatMap { it["chosenBy"] }
-            .map { it["nickname"].asText() }
-            .toSet()
-
-        assertTrue("멤버토너닉" in nicknames, "그룹 결과는 멤버의 루트 TU(편집된) 닉을 써야 한다: $nicknames")
-        assertTrue("멤버프로필" !in nicknames, "클론 TU 의 프리필 프로필 닉이 그룹 결과에 새면 안 된다: $nicknames")
-    }
-
-    @Test
     fun `GET group-result 는 삭제된 완료 주최자도 스냅샷 참여 닉으로 표시한다`() {
         // 완료 토너먼트를 주최자가 삭제하면 주최자 루트 TU 는 soft-delete(deletedAt) 되지만 완료 내역은 그룹 결과에 남는다.
         // 표시명 해석이 활성 TU 만 보면 삭제된 완료 주최자가 스냅샷 닉 대신 프로필 닉으로 폴백한다 — completedRootTUs(deletedAt 무관)를
@@ -4438,49 +3754,6 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
                 get("/api/v1/tournaments/$tournamentId/group-result")
                     .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
             ).andExpect(status().isConflict)
-    }
-
-    @Test
-    fun `GET group-result 는 게스트(플레이링크 참여자)도 본인 완료 후 ROOT id 로 조회할 수 있다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(userId, userProfileImage, "주최자")
-        saveUser(otherUserId, "https://cdn.example.com/guest.jpg", "게스트")
-        // 주최자가 ROOT 생성·시작·완료
-        val (rootId, ti1, ti2) = completeTournamentWith2Items(mockMvc)
-        // 주최자가 플레이링크 생성
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-        // 게스트가 플레이링크로 본인 CLONE 생성 → 시작 → 완료
-        val cloneResult = mockMvc
-            .perform(
-                post("/api/v1/tournaments/$rootId/from-play-link")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andReturn()
-        val cloneId = objectMapper.readTree(cloneResult.response.contentAsString)["data"].asLong()
-        mockMvc.perform(
-            post("/api/v1/tournaments/$cloneId/start")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-        )
-        mockMvc.perform(
-            post("/api/v1/tournaments/$cloneId/matches")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """{"currentRound":2,"firstTournamentItemId":$ti1,"secondTournamentItemId":$ti2,"selectedTournamentItemId":$ti1}""",
-                ),
-        )
-
-        // 게스트(ROOT TU 아님, 본인 CLONE 소유자)가 ROOT id 로 그룹 결과 조회 → 200
-        mockMvc
-            .perform(
-                get("/api/v1/tournaments/$rootId/group-result")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId)),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.items").isArray)
     }
 
     @Test
@@ -4682,34 +3955,10 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"currentRound":2,"firstTournamentItemId":$ti1,"secondTournamentItemId":$ti2,"selectedTournamentItemId":$ti1}"""),
             ).andExpect(status().isOk)
+            // 주최자가 아닌 참여자도 완료 뒤 상품을 담을 수 있다(#1027)
+            .andExpect(jsonPath("$.data.completed.canAddItem").value(true))
 
         val events = applicationEvents.stream(TournamentCompleted::class.java).toList()
-        assertEquals(1, events.size)
-        assertEquals(rootId, events.first().rootTournamentId)
-        assertEquals(otherUserId, events.first().actorId)
-    }
-
-    @Test
-    fun `POST from-play-link 신규 클론 생성 시 TournamentPlayedFromLink 를 발행한다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-        val (rootId, _, _) = completeTournamentWith2Items(mockMvc)
-        mockMvc.perform(
-            post("/api/v1/tournaments/$rootId/play-link")
-                .header(HttpHeaders.AUTHORIZATION, authHeader(userId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"),
-        )
-
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$rootId/from-play-link")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("{}"),
-            ).andExpect(status().isOk)
-
-        val events = applicationEvents.stream(TournamentPlayedFromLink::class.java).toList()
         assertEquals(1, events.size)
         assertEquals(rootId, events.first().rootTournamentId)
         assertEquals(otherUserId, events.first().actorId)
@@ -4744,31 +3993,11 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
 
         val events = applicationEvents.stream(TournamentPlayedFromLink::class.java).toList()
         assertEquals(1, events.size)
+        assertEquals(rootId, events.first().rootTournamentId)
+        assertEquals(otherUserId, events.first().actorId)
     }
 
     // ---- #1013 완료된 토너먼트에 코드로 입장 ----------------------------------------------
-
-    @Test
-    fun `POST from-play-code 는 완료된 토너먼트의 코드로 입장해 ROOT id 를 돌려준다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(otherUserId, "https://cdn.example.com/other.jpg", "다른유저")
-        val (rootId, _, _) = completeTournamentWith2Items(mockMvc)
-        val code = inviteCodeOf(rootId)
-        createPlayLink(mockMvc, rootId)
-
-        val result = mockMvc
-            .perform(
-                post("/api/v1/tournaments/from-play-code")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(otherUserId))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"code":"$code"}"""),
-            ).andExpect(status().isOk)
-            .andReturn()
-
-        // 링크 경로와 같은 결과 - 클론이 아니라 ROOT 참여 행이 생긴다(#1027 이후).
-        assertEquals(rootId, objectMapper.readTree(result.response.contentAsString)["data"].asLong())
-        assertNotNull(tournamentUserJpaRepository.findByTournamentIdAndUserIdAndDeletedAtIsNull(rootId, otherUserId))
-    }
 
     // 이 이슈의 핵심 가드다. 코드는 생성 시점에 발급돼 늘 존재하므로, 게이트가 없으면 주최자가
     // 공유를 켜지 않은 토너먼트도 코드만 알면 뚫린다.

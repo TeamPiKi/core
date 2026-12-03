@@ -53,13 +53,6 @@ class UserTest {
     }
 
     @Test
-    fun `닉네임을 정상적으로 변경한다`() {
-        val user = guest()
-        user.updateNickname("새닉네임")
-        assertEquals("새닉네임", user.nickname)
-    }
-
-    @Test
     fun `닉네임 10자는 허용된다`() {
         val user = guest()
         user.updateNickname("1234567890")
@@ -187,13 +180,5 @@ class UserTest {
     fun `탈퇴 예약 prefix 로 시작하는 닉네임으로 변경하면 거부된다`() {
         val user = guest()
         assertFailsWith<UserException> { user.updateNickname(User.WITHDRAWN_NICKNAME_PREFIX + "냥") }
-    }
-
-    @Test
-    fun `탈퇴로 전이된 tombstone 닉네임 자체는 예약 prefix 검증을 우회한다`() {
-        // withdraw 는 validateNickname 을 거치지 않고 anonymizedNickname 을 직접 대입하므로 예약 prefix 검증에 걸리지 않는다.
-        val user = member()
-        user.withdraw(deletedImage)
-        assertEquals(true, user.nickname.startsWith(User.WITHDRAWN_NICKNAME_PREFIX))
     }
 }

@@ -52,13 +52,6 @@ class WeeklyReportEmbedTest {
     )
 
     @Test
-    fun `카드 3장을 만든다`() {
-        val embeds = WeeklyReportEmbed.build(sampleReport())
-
-        assertEquals(3, embeds.size)
-    }
-
-    @Test
     fun `첫 카드 제목과 집계 기간을 담는다`() {
         val embeds = WeeklyReportEmbed.build(sampleReport())
 

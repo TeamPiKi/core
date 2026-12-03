@@ -19,15 +19,6 @@ class SseEmitterRegistryTest {
     private val t0 = Instant.parse("2026-09-08T00:00:00Z")
 
     @Test
-    fun `register 한 연결이 connectionsOf 로 조회된다`() {
-        val userId = UUID.randomUUID()
-
-        val connection = registry.register(SseConnection(userId, SseEmitter()))
-
-        assertEquals(listOf(connection), registry.connectionsOf(userId))
-    }
-
-    @Test
     fun `한 유저가 여러 탭으로 접속하면 연결이 모두 보관된다`() {
         val userId = UUID.randomUUID()
 

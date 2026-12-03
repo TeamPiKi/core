@@ -50,7 +50,6 @@ import org.springframework.web.context.WebApplicationContext
 import java.time.Duration
 import java.util.UUID
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 // 결과 반영은 소비자 스레드의 별도 트랜잭션이라 커밋 후 awaitTicking 으로 기다림
 class WishlistRefreshIntegrationTest : IntegrationTestSupport() {

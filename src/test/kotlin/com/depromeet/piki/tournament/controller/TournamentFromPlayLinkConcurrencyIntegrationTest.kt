@@ -10,8 +10,6 @@ import com.depromeet.piki.support.itemVersion
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.tournament.domain.TournamentItem
 import com.depromeet.piki.tournament.repository.TournamentItemJpaRepository
-import com.depromeet.piki.tournament.repository.TournamentJpaRepository
-import com.depromeet.piki.tournament.repository.TournamentUserJpaRepository
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.repository.UserJpaRepository
@@ -44,8 +42,6 @@ class TournamentFromPlayLinkConcurrencyIntegrationTest : IntegrationTestSupport(
     @Autowired private lateinit var itemJpaRepository: ItemJpaRepository
     @Autowired private lateinit var itemSnapshotJpaRepository: ItemSnapshotJpaRepository
     @Autowired private lateinit var tournamentItemJpaRepository: TournamentItemJpaRepository
-    @Autowired private lateinit var tournamentJpaRepository: TournamentJpaRepository
-    @Autowired private lateinit var tournamentUserJpaRepository: TournamentUserJpaRepository
     @Autowired private lateinit var jdbcTemplate: JdbcTemplate
 
     @Test

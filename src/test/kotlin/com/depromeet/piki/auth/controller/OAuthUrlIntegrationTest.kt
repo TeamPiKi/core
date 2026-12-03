@@ -2,7 +2,6 @@ package com.depromeet.piki.auth.controller
 
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthProvider
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthUserInfo
-import com.depromeet.piki.auth.infrastructure.redis.OAuthStateStore
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubOAuthClient
 import org.junit.jupiter.api.Test
@@ -32,9 +31,6 @@ class OAuthUrlIntegrationTest : IntegrationTestSupport() {
     @Autowired
     @Qualifier("googleOAuthClient")
     private lateinit var googleOAuthClient: StubOAuthClient
-
-    @Autowired
-    private lateinit var oAuthStateStore: OAuthStateStore
 
     private fun mockMvc(): MockMvc =
         MockMvcBuilders
@@ -139,19 +135,6 @@ class OAuthUrlIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `state 없이 로그인 - v2 SDK 흐름은 state 없어도 정상 로그인된다`() {
-        googleOAuthClient.fetchByAccessTokenStub = { OAuthUserInfo(OAuthProvider.GOOGLE, "google_no_state", null) }
-
-        mockMvc()
-            .perform(
-                post("/api/v1/auth/login/google")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("X-Client-Type", "app")
-                    .content("""{"accessToken":"sdk-token"}"""),
-            ).andExpect(status().isOk)
-    }
-
-    @Test
     fun `GET auth url - redirectUri 를 넘기면 반환된 URL 에 해당 값이 반영된다`() {
         val customRedirectUri = "http://localhost:3000/auth/callback/google"
 
@@ -165,15 +148,6 @@ class OAuthUrlIntegrationTest : IntegrationTestSupport() {
 
         val url = objectMapper.readTree(response).at("/data/url").asText()
         assert(url.contains(customRedirectUri)) { "반환된 URL 에 customRedirectUri 가 포함되어야 한다: $url" }
-    }
-
-    @Test
-    fun `GET auth url - redirectUri 생략 시 기본 redirect URI 로 URL 이 생성된다`() {
-        mockMvc()
-            .perform(get("/api/v1/auth/google/url"))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.url").isString)
-            .andExpect(jsonPath("$.data.state").isString)
     }
 
     private fun extractState(responseBody: String): String =

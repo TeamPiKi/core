@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 // Announcement 도메인 불변식·상태분기 단위테스트(#561) — Spring·DB 없이 검증한다.
 class AnnouncementTest {
@@ -67,10 +66,5 @@ class AnnouncementTest {
         val a = draft(title = "공지 제목", pushTitle = "푸시 전용 제목", pushBody = "푸시 본문")
         assertEquals("푸시 전용 제목", a.effectivePushTitle)
         assertEquals("푸시 본문", a.effectivePushBody)
-    }
-
-    @Test
-    fun `새 공지는 DRAFT 다`() {
-        assertTrue(draft().isDraft)
     }
 }

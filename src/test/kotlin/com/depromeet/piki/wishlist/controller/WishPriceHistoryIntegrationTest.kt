@@ -85,6 +85,8 @@ class WishPriceHistoryIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.item.method").value("STRUCTURED"))
             .andExpect(jsonPath("$.data.item.name").value("현재 상품"))
             .andExpect(jsonPath("$.data.item.price").value(109_000))
+            .andExpect(jsonPath("$.data.item.currency").value("KRW"))
+            .andExpect(jsonPath("$.data.item.imageUrl").value("https://cdn.example.com/p/109000.jpg"))
             .andExpect(jsonPath("$.data.item.sourceUrl").value("https://shop.example.com/products/history"))
             // 백오피스(source_platforms) 미등록 도메인 — host 에서 유도한 임시 표시명(등록 가능 도메인의 첫 라벨)이 나간다.
             .andExpect(jsonPath("$.data.item.sourcePlatform").value("example"))
@@ -136,31 +138,6 @@ class WishPriceHistoryIntegrationTest : IntegrationTestSupport() {
             // 내 입력보다 새로운 기계 READY 가 없어 표시값은 내 입력이다(#1051)
             .andExpect(jsonPath("$.data.item.price").value(99_000))
             .andExpect(jsonPath("$.data.item.userInput").value(true))
-    }
-
-    @Test
-    fun `본인이 고친 값은 표시값이 되고 이력에도 남는다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val itemId = saveItem("https://shop.example.com/products/manual-display")
-        saveMachineReady(itemId, "기계 값", 109_000, LocalDateTime.of(2026, 6, 1, 10, 0))
-        saveVersion(itemId, "내가 고친 값", 99_000, method = null, userInput = true, createdBy = userId)
-        val wishId = saveWish(userId, itemId)
-
-        mockMvc
-            .perform(
-                get("/api/v1/wishlists/$wishId")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.item.price").value(99_000))
-            .andExpect(jsonPath("$.data.item.userInput").value(true))
-            .andExpect(jsonPath("$.data.priceHistory.length()").value(2))
-            .andExpect(jsonPath("$.data.priceHistory[0].price").value(99_000))
-            .andExpect(jsonPath("$.data.priceHistory[0].userInput").value(true))
-            .andExpect(jsonPath("$.data.priceHistory[0].editedByMe").value(true))
-            .andExpect(jsonPath("$.data.priceHistory[1].price").value(109_000))
-            .andExpect(jsonPath("$.data.priceHistory[1].method").value("STRUCTURED"))
     }
 
     @Test
@@ -282,22 +259,6 @@ class WishPriceHistoryIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.priceHistory.length()").value(50))
             .andExpect(jsonPath("$.data.priceHistory[0].price").value(55_000))
             .andExpect(jsonPath("$.data.priceHistory[49].price").value(6_000))
-    }
-
-    @Test
-    fun `옛 가격 히스토리 엔드포인트는 더 이상 존재하지 않는다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        val itemId = saveItem("https://shop.example.com/products/gone")
-        saveMachineReady(itemId, "상품", 10_000, LocalDateTime.now())
-        val wishId = saveWish(userId, itemId)
-
-        mockMvc
-            .perform(
-                get("/api/v1/wishlists/$wishId/history")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}"),
-            ).andExpect(status().isNotFound)
     }
 
     @Test

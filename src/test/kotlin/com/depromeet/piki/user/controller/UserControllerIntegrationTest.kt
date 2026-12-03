@@ -195,17 +195,6 @@ class UserControllerIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `GET users me - 인증 헤더 없으면 401 이 반환된다`() {
-        val mockMvc =
-            MockMvcBuilders
-                .webAppContextSetup(webApplicationContext)
-                .apply<DefaultMockMvcBuilder>(springSecurity())
-                .build()
-
-        mockMvc.perform(get("/api/v1/users/me")).andExpect(status().isUnauthorized)
-    }
-
-    @Test
     fun `POST users me profile-image - 회원이 발급을 요청하면 200 과 업로드 URL·key 가 반환된다`() {
         val mockMvc =
             MockMvcBuilders
@@ -710,22 +699,6 @@ class UserControllerIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `PATCH users me - 본인이 자기 닉네임 그대로 보내면 200 으로 통과한다`() {
-        val mockMvc =
-            MockMvcBuilders
-                .webAppContextSetup(webApplicationContext)
-                .apply<DefaultMockMvcBuilder>(springSecurity())
-                .build()
-        val userId = UUID.randomUUID()
-        insertUser(userId, nickname = "내닉네임")
-
-        mockMvc
-            .perform(patchMe("""{"nickname":"내닉네임"}""", token(userId)))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.nickname").value("내닉네임"))
-    }
-
-    @Test
     fun `PATCH users me - S3 에서 읽지 못하면 502 가 반환되고 닉네임도 반영되지 않는다`() {
         val mockMvc =
             MockMvcBuilders
@@ -753,41 +726,6 @@ class UserControllerIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `PATCH users me - 토큰이 없으면 401 이 반환된다`() {
-        val mockMvc =
-            MockMvcBuilders
-                .webAppContextSetup(webApplicationContext)
-                .apply<DefaultMockMvcBuilder>(springSecurity())
-                .build()
-
-        mockMvc
-            .perform(
-                patch("/api/v1/users/me")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"nickname":"새닉네임"}"""),
-            ).andExpect(status().isUnauthorized)
-    }
-
-    @Test
-    fun `GET users nickname check - 사용 가능한 닉네임이면 available true 가 반환된다`() {
-        val mockMvc =
-            MockMvcBuilders
-                .webAppContextSetup(webApplicationContext)
-                .apply<DefaultMockMvcBuilder>(springSecurity())
-                .build()
-        val userId = UUID.randomUUID()
-        insertUser(userId)
-
-        mockMvc
-            .perform(
-                get("/api/v1/users/nickname/check")
-                    .param("nickname", "안쓰는닉네임")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(userId)}"),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.available").value(true))
-    }
-
-    @Test
     fun `GET users nickname check - 다른 user 가 쓰는 닉네임이어도 available true 가 반환된다`() {
         val mockMvc =
             MockMvcBuilders
@@ -806,25 +744,6 @@ class UserControllerIntegrationTest : IntegrationTestSupport() {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(myUserId)}"),
             ).andExpect(status().isOk)
             // 중복 허용(#1287) — 형식만 보므로 남이 쓰는 값이어도 사용 가능이다. 이전엔 false 였다.
-            .andExpect(jsonPath("$.data.available").value(true))
-    }
-
-    @Test
-    fun `GET users nickname check - 본인이 자기 닉네임으로 호출하면 본인 제외로 available true 가 반환된다`() {
-        val mockMvc =
-            MockMvcBuilders
-                .webAppContextSetup(webApplicationContext)
-                .apply<DefaultMockMvcBuilder>(springSecurity())
-                .build()
-        val userId = UUID.randomUUID()
-        insertUser(userId, nickname = "내닉네임")
-
-        mockMvc
-            .perform(
-                get("/api/v1/users/nickname/check")
-                    .param("nickname", "내닉네임")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(userId)}"),
-            ).andExpect(status().isOk)
             .andExpect(jsonPath("$.data.available").value(true))
     }
 

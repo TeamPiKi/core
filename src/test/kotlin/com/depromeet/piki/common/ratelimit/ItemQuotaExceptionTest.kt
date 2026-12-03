@@ -3,7 +3,6 @@ package com.depromeet.piki.common.ratelimit
 import com.depromeet.piki.item.domain.ItemErrorCode
 import com.depromeet.piki.common.exception.CommonErrorCode
 import com.depromeet.piki.common.exception.ErrorCategory
-import com.depromeet.piki.tournament.service.TournamentErrorCode
 import com.depromeet.piki.wishlist.domain.WishErrorCode
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
@@ -20,15 +19,6 @@ class ItemQuotaExceptionTest {
         assertEquals(ItemErrorCode.QUOTA_EXCEEDED, exception.errorCode)
         assertEquals(ItemErrorCode.QUOTA_EXCEEDED.message, exception.message)
         assertEquals(900, exception.retryAfterSeconds)
-    }
-
-    @Test
-    fun `토너먼트 축은 자기 code 와 문구를 쓴다`() {
-        // 두 축이 같은 예외 클래스를 공유하되 사용자 대면 문구·code 는 도메인이 소유한다.
-        val exception = ItemQuotaException.exceeded(ItemErrorCode.QUOTA_EXCEEDED, retryAfterSeconds = 60)
-
-        assertEquals(ItemErrorCode.QUOTA_EXCEEDED, exception.errorCode)
-        assertEquals(ItemErrorCode.QUOTA_EXCEEDED.message, exception.message)
     }
 
     @Test
