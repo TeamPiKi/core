@@ -9,7 +9,7 @@ output "public_subnet_id" {
 }
 
 output "private_subnet_ids" {
-  description = "RDS DB Subnet Group 에 사용된 프라이빗 서브넷 ID 목록"
+  description = "프라이빗 서브넷 ID 목록"
   value       = aws_subnet.private[*].id
 }
 

@@ -45,7 +45,7 @@ data: 3f1c2b0e-7d4a-4c8b-9e2f-1a2b3c4d5e6f
 
 ```text
 event: notification
-data: {"id":123,"type":"TOURNAMENT_JOINED","kind":"TOURNAMENT","title":"홍길동님이 참가했어요","body":"","refId":45,"isRead":false,"createdAt":"2026-06-06T14:32:10"}
+data: {"id":123,"type":"TOURNAMENT_JOINED","kind":"TOURNAMENT","title":"홍길동님이 참가했어요","body":"","refId":45,"isRead":false,"createdAt":"2026-06-06T14:32:10+09:00"}
 ```
 
 ### `silent-sync`
@@ -97,7 +97,7 @@ data: 3f1c2b0e-7d4a-4c8b-9e2f-1a2b3c4d5e6f
 | `body` | string | 표시용 본문. `type` 에 따라 빈 문자열 `""` 일 수 있다 |
 | `refId` | long | 딥링크 대상 식별자. `type` 마다 대상이 다르다 (6절) |
 | `isRead` | boolean | 읽음 여부 |
-| `createdAt` | string | ISO-8601 LocalDateTime, 오프셋 없음. 예 `2026-06-06T14:32:10` |
+| `createdAt` | string | ISO-8601, 한국 시간 오프셋(`+09:00`) 포함. 초 아래 자리가 붙을 수 있다. 예 `2026-06-06T14:32:10+09:00` |
 | `tournamentId`, `tournamentItemId` | long, 생략 가능 | 아이템 좌표. **좌표를 싣는 `type` 에만** 실리고 없으면 키 자체가 생략된다 |
 | `wishId` | long, null 가능 | 위시 출처 알림(위시 파싱·새로고침)에만. 키는 실리되 옛 알림은 값이 `null` 일 수 있다 |
 

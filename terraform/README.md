@@ -46,8 +46,6 @@ state 가 없으면 terraform 은 AWS 에 떠있는 리소스를 "내가 모르�
 
 ## 변수 값 / secret 어디서 받나
 
-`*.tfvars` 파일은 **git 에 커밋되지 않으며 S3 등 어디에도 업로드되지 않는다.** 본인 로컬 머신에서만 필요하면 만들어 쓰는 임시 파일. 공유 자산이 아님.
-
 ### 외부 주입이 필요한 변수
 
 | 변수 | 종류 | 비고 |
@@ -211,7 +209,7 @@ S3 기본 30 일+ 보존이라 시간 거꾸로 돌릴 수 있음.
 | `.terraform.lock.hcl` | ✅ | provider 버전 락. 팀 일관성 |
 | `terraform.tfstate` | ❌ → S3 | 비밀값 포함 + apply 마다 변경 + 진실 원천 1 개여야 |
 | `.terraform/` | ❌ | provider 플러그인 (~150MB, OS/arch별). `init` 으로 재생성 |
-| `*.tfvars` | ❌ | secret. 전용 저장소 (env var / Secrets Manager) |
+| `*.tfvars` | ❌ | 만들지 않는다 ("주입 방식" 참고). 실수로 만들어도 커밋되지 않게 막는다 |
 | `backend.hcl` | ❌ | 계정번호 포함 backend 설정. 자격증명에서 파생 생성 ("일상 워크플로우" 참고) |
 | `*.tfplan` | ❌ | 일회성 |
 

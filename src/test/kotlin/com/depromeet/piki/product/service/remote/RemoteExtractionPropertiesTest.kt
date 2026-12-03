@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 
 class RemoteExtractionPropertiesTest {
     @Test
-    fun `base-url 이 비어 있으면 부팅에서 거부한다 - 원격 추출은 유일한 파싱 경로다`() {
+    fun `base-url 이 비어 있으면 부팅에서 거부한다`() {
         assertFailsWith<IllegalArgumentException> { RemoteExtractionProperties(baseUrl = "") }
         assertFailsWith<IllegalArgumentException> { RemoteExtractionProperties(baseUrl = "  ") }
     }
