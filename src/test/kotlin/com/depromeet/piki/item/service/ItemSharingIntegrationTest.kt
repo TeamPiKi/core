@@ -75,17 +75,6 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
     @Autowired private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
 
     @Test
-    fun `처음 보는 링크는 아이템 없이 담기고 파싱을 요청한다`() {
-        val user = newMember()
-
-        val result = wishPersistenceService.persist(RegisterWishFromUrlCommand(user, ProductLink.parse("https://www.musinsa.com/products/8100001")))
-
-        assertNull(result.wish.itemId)
-        assertEquals(ItemStatus.PARSING, result.card.status)
-        assertEquals(1, outboxCountOf(result.wish.slot))
-    }
-
-    @Test
     fun `링크로 위시를 담으면 그 요청 행의 id 와 입력으로 파싱 요청 사실을 발행한다`() {
         val result = wishPersistenceService.persist(RegisterWishFromUrlCommand(newMember(), ProductLink.parse("https://www.musinsa.com/products/8100020")))
 

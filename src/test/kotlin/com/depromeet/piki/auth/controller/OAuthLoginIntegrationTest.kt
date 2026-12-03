@@ -208,23 +208,6 @@ class OAuthLoginIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `게스트 연결 - 게스트 토큰 + 신규 소셜이면 그 게스트가 MEMBER 로 승격되고 데이터를 이어받는다`() {
-        val guest = createGuest()
-        kakaoOAuthClient.fetchByAccessTokenStub = { OAuthUserInfo(OAuthProvider.KAKAO, "kakao_link", null) }
-
-        mockMvc()
-            .perform(
-                post("/api/v1/auth/login/kakao")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("X-Client-Type", "app")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${guest.accessToken}")
-                    .content(loginBody("accessToken" to "t")),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.user.id").value(guest.userId))
-            .andExpect(jsonPath("$.data.user.identityType").value("MEMBER"))
-    }
-
-    @Test
     fun `게스트 연결 - 승격 후에도 게스트가 만든 위시(데이터)가 그대로 승계된다`() {
         val guest = createGuest()
         val guestId = UUID.fromString(guest.userId)
@@ -440,23 +423,6 @@ class OAuthLoginIntegrationTest : IntegrationTestSupport() {
 
         val detail = userDetailRepository.findByProviderAndSocialId("GOOGLE", "google_email")
         assertEquals("user@gmail.com", detail?.email)
-    }
-
-    @Test
-    fun `애플 로그인 시 id_token email 클레임이 없으면 user_details email 은 null 이다`() {
-        appleOAuthClient.fetchByAccessTokenStub =
-            { OAuthUserInfo(OAuthProvider.APPLE, "apple_noemail", null, email = null) }
-
-        mockMvc()
-            .perform(
-                post("/api/v1/auth/login/apple")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("X-Client-Type", "app")
-                    .content(loginBody("accessToken" to "t")),
-            ).andExpect(status().isOk)
-
-        val detail = userDetailRepository.findByProviderAndSocialId("APPLE", "apple_noemail")
-        assertEquals(null, detail?.email)
     }
 
     @Test

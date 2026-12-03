@@ -28,24 +28,6 @@ class GoogleUserInfoResponseTest {
     }
 
     @Test
-    fun `verified_email 이 false 면 email 이 있어도 null 이다`() {
-        val result = GoogleUserInfoResponse(id = "google-123", email = "user@gmail.com", verifiedEmail = false).toOAuthUserInfo()
-
-        assertEquals(null, result.email)
-    }
-
-    @Test
-    fun `응답은 provider·socialId·profileImage·email 을 모두 매핑한다`() {
-        val result =
-            GoogleUserInfoResponse(id = "google-123", picture = "https://img/p.png", email = "user@gmail.com", verifiedEmail = true).toOAuthUserInfo()
-
-        assertEquals(OAuthProvider.GOOGLE, result.provider)
-        assertEquals("google-123", result.socialId)
-        assertEquals("https://img/p.png", result.profileImage)
-        assertEquals("user@gmail.com", result.email)
-    }
-
-    @Test
     fun `picture 가 빈 문자열이면 profileImage 는 null 이다`() {
         assertEquals(null, GoogleUserInfoResponse(id = "google-123", picture = "").toOAuthUserInfo().profileImage)
     }

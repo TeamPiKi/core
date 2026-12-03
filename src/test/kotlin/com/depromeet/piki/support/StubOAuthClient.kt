@@ -9,11 +9,10 @@ class StubOAuthClient(
 ) : OAuthClient {
     var fetchByCodeStub: (String, String) -> OAuthUserInfo = { _, _ -> notStubbed("fetchByCodeStub") }
     var fetchByAccessTokenStub: (String) -> OAuthUserInfo = { notStubbed("fetchByAccessTokenStub") }
-    var buildAuthUrlStub: (String, String?) -> String = { state, redirectUri ->
+
+    override fun buildAuthUrl(state: String, redirectUri: String?): String =
         "https://stub-auth.example.com/oauth/authorize?provider=${provider.name.lowercase()}&state=$state" +
             (redirectUri?.let { "&redirect_uri=$it" } ?: "")
-    }
-    override fun buildAuthUrl(state: String, redirectUri: String?): String = buildAuthUrlStub(state, redirectUri)
 
     override fun fetchUserInfoByCode(
         code: String,

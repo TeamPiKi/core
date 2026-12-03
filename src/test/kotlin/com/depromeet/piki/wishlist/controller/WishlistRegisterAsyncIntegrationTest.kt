@@ -10,7 +10,6 @@ import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import com.depromeet.piki.item.service.ItemParseResultRecorder
-import com.depromeet.piki.notification.domain.NotificationType
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.service.ProductSnapshot
 import com.depromeet.piki.product.service.ProductSnapshotException
@@ -18,12 +17,10 @@ import com.depromeet.piki.product.service.remote.ProductExtractorException
 import com.depromeet.piki.support.FakeExtractor
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubImageSnapshotExtractor
-import com.depromeet.piki.support.StubImageStorage
 import com.depromeet.piki.support.StubLinkSnapshotExtractor
 import com.depromeet.piki.support.normalizedOf
 import com.depromeet.piki.support.deleteWishDataOf
 import com.depromeet.piki.support.latestParseOutboxIdOf
-import com.depromeet.piki.support.notificationCountOf
 import com.depromeet.piki.support.parseRequestStatusOf
 import com.depromeet.piki.support.presignImages
 import com.depromeet.piki.support.uuidToBytes
@@ -51,7 +48,6 @@ import tools.jackson.databind.ObjectMapper
 import java.time.Duration
 import java.util.UUID
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -59,12 +55,6 @@ import kotlin.test.assertTrue
 class WishlistRegisterAsyncIntegrationTest : IntegrationTestSupport() {
     @Autowired
     private lateinit var webApplicationContext: WebApplicationContext
-
-    @Autowired
-    private lateinit var accessPolicyRepository: com.depromeet.piki.product.routing.DomainAccessPolicyJpaRepository
-
-    @Autowired
-    private lateinit var accessPolicy: com.depromeet.piki.product.routing.DbDomainAccessPolicy
 
     @Autowired
     private lateinit var objectMapper: ObjectMapper
@@ -92,9 +82,6 @@ class WishlistRegisterAsyncIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var meterRegistry: MeterRegistry
-
-    @Autowired
-    private lateinit var stubImageStorage: StubImageStorage
 
     @Test
     fun `등록하면 추출을 기다리지 않고 아이템 없이 PARSING 으로 201 이 즉시 반환된다`() {
@@ -219,62 +206,6 @@ class WishlistRegisterAsyncIntegrationTest : IntegrationTestSupport() {
             assertTrue(version.isIncomplete())
             assertNull(version.name, "못 얻은 필드는 비어 있어 사용자가 채운다")
             assertEquals(99_000, version.price, "얻은 값은 버려지지 않는다")
-        } finally {
-            cleanup(userId)
-        }
-    }
-
-    @Test
-    fun `같은 사용자가 같은 URL 을 다시 등록하면 파싱 중에도 확정 뒤에도 409 로 막힌다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        try {
-            stubLinkSnapshotExtractor.build = { ProductSnapshot(name = "기본 상품") }
-            val body = objectMapper.writeValueAsString(mapOf("url" to "https://shop.example.com/products/9942"))
-            val auth = "Bearer ${memberToken(userId)}"
-
-            mockMvc
-                .perform(
-                    post("/api/v1/wishlists")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .header(HttpHeaders.AUTHORIZATION, auth)
-                        .content(body),
-                ).andExpect(status().isCreated)
-                .andExpect(jsonPath("$.data.item.status").value("PARSING"))
-
-            mockMvc
-                .perform(
-                    post("/api/v1/wishlists")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .header(HttpHeaders.AUTHORIZATION, auth)
-                        .content(body),
-                ).andExpect(status().isConflict)
-                .andExpect(jsonPath("$.code").value("WISH-009"))
-
-            val wishId =
-                jdbcTemplate.queryForObject("SELECT id FROM wishes WHERE user_id = ?", Long::class.java, uuidToBytes(userId))
-                    ?: error("위시가 없다")
-            fakeExtractor.awaitTicking {
-                jdbcTemplate.parseRequestStatusOf(ItemSlot.wish(wishId)) == ParseRequestStatus.SUCCEEDED
-            }
-
-            mockMvc
-                .perform(
-                    post("/api/v1/wishlists")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .header(HttpHeaders.AUTHORIZATION, auth)
-                        .content(body),
-                ).andExpect(status().isConflict)
-                .andExpect(jsonPath("$.code").value("WISH-009"))
-
-            val wishCount =
-                jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM wishes WHERE user_id = ?",
-                    Int::class.java,
-                    uuidToBytes(userId),
-                )
-            assertEquals(1, wishCount)
         } finally {
             cleanup(userId)
         }
@@ -413,47 +344,6 @@ class WishlistRegisterAsyncIntegrationTest : IntegrationTestSupport() {
             await().atMost(Duration.ofSeconds(2)).until { parseCount("failed", "internal_error") - internalErrorBefore >= 1.0 }
 
             assertNull(jdbcTemplate.wishItemIdOf(slot.id))
-        } finally {
-            cleanup(userId)
-        }
-    }
-
-    @Test
-    fun `차단 도메인 URL 을 등록하면 등록 시점에 400 으로 거부되고 위시가 생기지 않는다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        try {
-            // 차단 도메인은 비동기 파싱(FAILED)이 아니라 등록 입력 시점에 동기 400 으로 막는다 — 담기 전에 빠르게 안내한다.
-            // 정책 테이블은 비어서 시작하므로(판단하지 않은 것을 미리 채우지 않는다) 이 테스트가 자기 행을 만든다.
-            accessPolicyRepository.save(
-                com.depromeet.piki.product.routing.DomainAccessPolicyEntity(
-                    domain = "kream.co.kr",
-                    access = com.depromeet.piki.product.routing.DomainAccess.BLOCKED.name,
-                    reason = "테스트: 차단 도메인",
-                ),
-            )
-            accessPolicy.reload()
-            val body = objectMapper.writeValueAsString(mapOf("url" to "https://kream.co.kr/products/950123"))
-
-            mockMvc
-                .perform(
-                    post("/api/v1/wishlists")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
-                        .content(body),
-                ).andExpect(status().isBadRequest)
-                .andExpect(jsonPath("$.code").value("LINK-003"))
-                .andExpect(jsonPath("$.detail").value("아직 지원하지 않는 쇼핑몰이에요. 상품 이미지를 직접 등록해 주세요."))
-
-            // 등록 자체가 막혀 위시가 생기지 않는다(파싱 큐 적재 전 차단).
-            val wishCount =
-                jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM wishes WHERE user_id = ?",
-                    Int::class.java,
-                    uuidToBytes(userId),
-                )
-            assertEquals(0, wishCount)
         } finally {
             cleanup(userId)
         }

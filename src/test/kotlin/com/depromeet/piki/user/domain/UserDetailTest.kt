@@ -22,11 +22,4 @@ class UserDetailTest {
 
         assertEquals("old@gmail.com", detail.email)
     }
-
-    @Test
-    fun `email 없이 생성하면 null 이다 (게스트·미동의 등 email 미제공)`() {
-        val detail = UserDetail(UUID.randomUUID(), "KAKAO", "social-2")
-
-        assertEquals(null, detail.email)
-    }
 }

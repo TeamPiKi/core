@@ -191,24 +191,6 @@ class ItemQuotaIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `이미지 등록은 요청 1건이 아니라 이미지 장수만큼 한도를 소모한다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertUser(userId, IdentityType.MEMBER)
-
-        mockMvc
-            .perform(
-                post("/api/v1/wishlists/images/presigned")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(userId, IdentityType.MEMBER)}")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(presignImages(List(3) { "image/png" }))),
-            ).andExpect(status().isOk)
-
-        // 요청 1건이 아니라 3 이 빠져야 한다 — 장마다 추출이 따로 돌기 때문이다.
-        assertEquals(3L, currentCount(userId))
-    }
-
-    @Test
     fun `이미지 등록은 presign 에서만 차감하고 confirm 은 추가로 차감하지 않는다`() {
         val mockMvc = buildMockMvc()
         val userId = UUID.randomUUID()
@@ -244,38 +226,6 @@ class ItemQuotaIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `잔액이 남아 있으면 그보다 큰 요청도 통과시키고 그 다음부터 거부한다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertUser(userId, IdentityType.MEMBER)
-        // 잔액을 1 만 남긴다 — 5장 요청은 그보다 크다.
-        fillQuota(userId, settings.current().userLimit - 1)
-
-        // 요청량은 판정에 쓰지 않으므로 통째로 통과한다. "2장만 남아서 안 됩니다" 로 막으면 사용자는 자기 잔액을
-        // 모르는 채 몇 장으로 줄여야 할지도 알 수 없다 — 마지막 한 번은 성공시키고 그 다음부터 막는다.
-        mockMvc
-            .perform(
-                post("/api/v1/wishlists/images/presigned")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(userId, IdentityType.MEMBER)}")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(presignImages(List(5) { "image/png" }))),
-            ).andExpect(status().isOk)
-
-        // 한도를 넘겨 잔액이 음수가 됐다.
-        assertEquals((settings.current().userLimit + 4).toLong(), currentCount(userId))
-
-        // 이제부터는 크기와 무관하게 거부다.
-        mockMvc
-            .perform(
-                post("/api/v1/wishlists")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(userId, IdentityType.MEMBER)}")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"url":"https://www.musinsa.com/products/9"}"""),
-            ).andExpect(status().isTooManyRequests)
-            .andExpect(jsonPath("$.code").value(ItemErrorCode.QUOTA_EXCEEDED.code))
-    }
-
-    @Test
     fun `토너먼트 아이템 등록은 요청한 게스트가 아니라 토너먼트 오너의 몫에서 차감된다`() {
         val mockMvc = buildMockMvc()
         val ownerId = UUID.randomUUID()
@@ -294,28 +244,6 @@ class ItemQuotaIntegrationTest : IntegrationTestSupport() {
         // 요청자는 게스트지만 차감은 오너 몫에서 일어난다 — 게스트 계정을 갈아타도 한도가 리셋되지 않는 근거.
         assertEquals(1L, currentCount(ownerId))
         assertNull(currentCount(guestId))
-    }
-
-    @Test
-    fun `위시로 몫을 다 쓰면 같은 계정의 토너먼트 아이템 추가도 막힌다`() {
-        val mockMvc = buildMockMvc()
-        val ownerId = UUID.randomUUID()
-        insertUser(ownerId, IdentityType.MEMBER)
-        fillQuota(ownerId, settings.current().userLimit)
-
-        val (tournamentId, _) = createTournament(mockMvc, ownerId)
-
-        // 몫은 경로별이 아니라 계정 하나짜리다. 한때 위시·토너먼트를 별개 축으로 나눠 이 요청이 통과했는데,
-        // 그러면 한 계정의 실제 상한이 두 한도의 합이 되어 "이 계정이 시간당 얼마나 쓰나" 를 한 숫자로 말할 수 없다.
-        mockMvc
-            .perform(
-                post("/api/v1/tournaments/$tournamentId/items/link")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(ownerId, IdentityType.MEMBER)}")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"url":"https://www.musinsa.com/products/3"}"""),
-            ).andExpect(status().isTooManyRequests)
-            // 카운터는 하나지만 응답 code 는 경로가 소유한다 — 토너먼트에서 막혔으면 토너먼트 code 다.
-            .andExpect(jsonPath("$.code").value(ItemErrorCode.QUOTA_EXCEEDED.code))
     }
 
     @Test

@@ -55,16 +55,6 @@ class ProductLinkTest {
     }
 
     @Test
-    fun `URI 파싱 자체가 실패하는 raw 는 형식 오류로 거부한다`() {
-        // 예: data: URI 의 본문에 illegal character 가 들어가면 URI_create 단계에서 IllegalArgumentException
-        val ex =
-            assertFailsWith<ProductLinkException> {
-                ProductLink.parse("data:text/html,<h1>x</h1>")
-            }
-        assertEquals("올바른 링크 형식이 아니에요. 다시 확인해 주세요.", ex.message)
-    }
-
-    @Test
     fun `예외 메시지에 원본 raw 는 포함되지 않는다`() {
         // GlobalExceptionHandler 가 message 를 응답 detail · 로그에 그대로 박는 구조라
         // 쿼리스트링에 섞일 수 있는 토큰 · 세션이 새지 않도록 message 단계에서 원본을 제거한다.

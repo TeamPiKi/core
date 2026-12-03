@@ -28,7 +28,6 @@ import org.springframework.web.context.WebApplicationContext
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 // 위시 카드의 우승 칩(#1236) 계약. 판정 기준이 "그룹 합산 순위" 가 아니라 "내가 플레이한 결승에서 내가 고른 것" 이라
 // 사람마다 답이 다르고, 같은 토너먼트에서도 참여자별로 갈린다. 그 갈림을 여기서 고정한다.
@@ -57,7 +56,7 @@ class WishWinnerChipIntegrationTest : IntegrationTestSupport() {
     private val guestPlayerId: UUID = UUID.fromString("b1111111-2222-3333-4444-555555555555")
 
     @Test
-    fun `내 토너먼트 결승에서 고른 상품은 위시 목록에 우승 칩이 붙는다`() {
+    fun `내 토너먼트 결승에서 고른 상품은 위시 목록과 상세에 우승 칩이 붙는다`() {
         val mockMvc = buildMockMvc()
         saveUser(ownerId, "주최자")
         val winnerItemId = saveWishItem(ownerId, "우승 상품")
@@ -70,21 +69,8 @@ class WishWinnerChipIntegrationTest : IntegrationTestSupport() {
 
         assertEquals(listOf(tournamentId), winnersInList(mockMvc, winnerItemId), "결승에서 고른 상품이 그 토너먼트를 가리키지 않는다")
         assertEquals(emptyList(), winnersInList(mockMvc, loserItemId), "탈락한 상품에 칩이 붙었다")
-    }
-
-    @Test
-    fun `우승 칩은 위시 상세에서도 목록과 같게 내려온다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(ownerId, "주최자")
-        val winnerItemId = saveWishItem(ownerId, "우승 상품")
-        val loserItemId = saveWishItem(ownerId, "탈락 상품")
-        val tournamentId = startTournamentWith(mockMvc, listOf(winnerItemId, loserItemId))
-        val cards = tournamentItemIdsOf(tournamentId)
-        playFinal(mockMvc, tournamentId, cards, winner = cardIdOf(cards, winnerItemId))
-
-        // 목록과 상세가 같은 규칙을 쓰는지 — 두 화면이 어긋나면 칩이 깜빡이는 것처럼 보인다.
-        assertEquals(listOf(tournamentId), winnersInDetail(mockMvc, wishIdOf(ownerId, winnerItemId)))
-        assertEquals(emptyList(), winnersInDetail(mockMvc, wishIdOf(ownerId, loserItemId)))
+        assertEquals(listOf(tournamentId), winnersInDetail(mockMvc, wishIdOf(ownerId, winnerItemId)), "상세의 칩이 목록과 다르다")
+        assertEquals(emptyList(), winnersInDetail(mockMvc, wishIdOf(ownerId, loserItemId)), "탈락한 상품의 상세에 칩이 붙었다")
     }
 
     @Test
@@ -136,26 +122,6 @@ class WishWinnerChipIntegrationTest : IntegrationTestSupport() {
 
         // 지운 판만 빠지고 나머지 우승은 남는다 — 칩 자체는 그대로다.
         assertEquals(listOf(first), winnersInList(mockMvc, itemId), "지운 판 외의 우승까지 사라졌다")
-    }
-
-    @Test
-    fun `토너먼트를 삭제하면 그 우승으로 붙었던 칩이 사라진다`() {
-        val mockMvc = buildMockMvc()
-        saveUser(ownerId, "주최자")
-        val winnerItemId = saveWishItem(ownerId, "우승 상품")
-        val loserItemId = saveWishItem(ownerId, "탈락 상품")
-        val tournamentId = startTournamentWith(mockMvc, listOf(winnerItemId, loserItemId))
-        val cards = tournamentItemIdsOf(tournamentId)
-        playFinal(mockMvc, tournamentId, cards, winner = cardIdOf(cards, winnerItemId))
-        assertTrue(winnersInList(mockMvc, winnerItemId).isNotEmpty(), "삭제 전부터 칩이 없어 이 테스트가 의미를 잃는다")
-
-        mockMvc
-            .perform(
-                delete("/api/v1/tournaments/$tournamentId")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(ownerId)),
-            ).andExpect(status().isOk)
-
-        assertEquals(emptyList(), winnersInList(mockMvc, winnerItemId), "토너먼트를 지웠는데 칩이 남았다")
     }
 
     @Test

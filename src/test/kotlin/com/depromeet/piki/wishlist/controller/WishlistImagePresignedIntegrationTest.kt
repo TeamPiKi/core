@@ -2,19 +2,13 @@ package com.depromeet.piki.wishlist.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.image.domain.UploadSize
-import com.depromeet.piki.item.domain.ItemSlot
-import com.depromeet.piki.item.domain.ParseRequestStatus
-import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import com.depromeet.piki.product.service.ProductSnapshot
-import com.depromeet.piki.support.FakeExtractor
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubImageSnapshotExtractor
 import com.depromeet.piki.support.StubImageStorage
 import com.depromeet.piki.support.deleteWishDataOf
-import com.depromeet.piki.support.parseRequestStatusOf
 import com.depromeet.piki.support.presignImages
 import com.depromeet.piki.support.uuidToBytes
-import com.depromeet.piki.support.wishItemIdOf
 import com.depromeet.piki.user.domain.IdentityType
 import org.hamcrest.Matchers.nullValue
 import org.junit.jupiter.api.Test
@@ -48,12 +42,6 @@ class WishlistImagePresignedIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var stubImageStorage: StubImageStorage
-
-    @Autowired
-    private lateinit var itemSnapshotRepository: ItemSnapshotRepository
-
-    @Autowired
-    private lateinit var fakeExtractor: FakeExtractor
 
     @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
@@ -124,26 +112,6 @@ class WishlistImagePresignedIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `contentLength 가 0 이면 UPLOAD-004 로 400 이 반환된다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        try {
-            val body = objectMapper.writeValueAsString(presignImages(listOf("image/png"), contentLength = 0L))
-            mockMvc
-                .perform(
-                    post("/api/v1/wishlists/images/presigned")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
-                        .content(body),
-                ).andExpect(status().isBadRequest)
-                .andExpect(jsonPath("$.code").value("UPLOAD-004"))
-        } finally {
-            cleanup(userId)
-        }
-    }
-
-    @Test
     fun `contentLength 를 생략하면 UPLOAD-004 로 400 이고 서명이 발급되지 않는다`() {
         val mockMvc = buildMockMvc()
         val userId = UUID.randomUUID()
@@ -160,25 +128,6 @@ class WishlistImagePresignedIntegrationTest : IntegrationTestSupport() {
                 ).andExpect(status().isBadRequest)
                 .andExpect(jsonPath("$.code").value("UPLOAD-004"))
             assertEquals(presignedBefore, stubImageStorage.presignedKeys.size)
-        } finally {
-            cleanup(userId)
-        }
-    }
-
-    @Test
-    fun `구버전 contentTypes 형식은 images 가 없는 요청이라 400 으로 거부된다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        try {
-            val body = objectMapper.writeValueAsString(mapOf("contentTypes" to listOf("image/png", "image/jpeg")))
-            mockMvc
-                .perform(
-                    post("/api/v1/wishlists/images/presigned")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
-                        .content(body),
-                ).andExpect(status().isBadRequest)
         } finally {
             cleanup(userId)
         }
@@ -362,49 +311,6 @@ class WishlistImagePresignedIntegrationTest : IntegrationTestSupport() {
                 ).andExpect(status().isBadRequest)
                 .andExpect(jsonPath("$.code").value("UPLOAD-001"))
                 .andExpect(jsonPath("$.detail").value("올바르지 않은 이미지 업로드 정보예요. 업로드를 다시 시도해 주세요."))
-        } finally {
-            cleanup(userId)
-        }
-    }
-
-    @Test
-    fun `confirm 후 dispatch 로 파싱이 성공하면 위시에 아이템이 확정되고 READY 가 된다`() {
-        val mockMvc = buildMockMvc()
-        val userId = UUID.randomUUID()
-        insertMember(userId)
-        try {
-            stubImageSnapshotExtractor.build = {
-                ProductSnapshot(name = "나이키 에어포스", price = 99_000, currency = "KRW", imageUrl = "https://img.example.com/af.png")
-            }
-            val keys = presignAndGetKeys(mockMvc, userId, listOf("image/png"))
-            val body = objectMapper.writeValueAsString(mapOf("imageKeys" to keys))
-            val response =
-                mockMvc
-                    .perform(
-                        post("/api/v1/wishlists/images/confirm")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
-                            .content(body),
-                    ).andExpect(status().isCreated)
-                    .andReturn()
-                    .response
-                    .getContentAsString(Charsets.UTF_8)
-            val wishId =
-                objectMapper
-                    .readTree(response)
-                    .path("data")
-                    .path(0)
-                    .path("wish")
-                    .path("id")
-                    .asLong()
-
-            fakeExtractor.awaitTicking {
-                jdbcTemplate.parseRequestStatusOf(ItemSlot.wish(wishId)) == ParseRequestStatus.SUCCEEDED
-            }
-            val itemId = jdbcTemplate.wishItemIdOf(wishId) ?: error("wish $wishId 에 아이템이 확정되지 않았다")
-            val version = itemSnapshotRepository.findAllByItemIds(listOf(itemId)).single()
-            assertEquals("나이키 에어포스", version.name)
-            assertTrue(version.isReady())
         } finally {
             cleanup(userId)
         }

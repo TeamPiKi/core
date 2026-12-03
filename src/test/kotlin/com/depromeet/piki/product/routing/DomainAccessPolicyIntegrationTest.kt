@@ -175,7 +175,12 @@ class DomainAccessPolicyIntegrationTest : IntegrationTestSupport() {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userId)}")
                         .content(body),
                 ).andExpect(status().isBadRequest)
+                .andExpect(jsonPath("$.code").value("LINK-003"))
                 .andExpect(jsonPath("$.detail").value("아직 지원하지 않는 쇼핑몰이에요. 상품 이미지를 직접 등록해 주세요."))
+            assertEquals(
+                0,
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM wishes WHERE user_id = ?", Int::class.java, uuidToBytes(userId)),
+            )
 
             // 정책 삭제 + reload — 차단이 풀리면(봇 차단은 변동적) 행만 지워 되돌린다. 같은 URL 이 이제 등록된다.
             policyRepository.deleteById(domain)

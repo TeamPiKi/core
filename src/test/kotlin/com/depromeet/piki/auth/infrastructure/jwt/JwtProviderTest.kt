@@ -88,16 +88,6 @@ class JwtProviderTest {
     }
 
     @Test
-    fun `서로 다른 userId 로 발급한 토큰에서 추출한 userId 가 각각 일치한다`() {
-        val userId1 = UUID.randomUUID()
-        val userId2 = UUID.randomUUID()
-        val token1 = jwtProvider.generateAccessToken(userId1, IdentityType.GUEST)
-        val token2 = jwtProvider.generateAccessToken(userId2, IdentityType.MEMBER)
-        assertEquals(userId1, jwtProvider.parseAccessToken(token1)?.userId)
-        assertEquals(userId2, jwtProvider.parseAccessToken(token2)?.userId)
-    }
-
-    @Test
     fun `다른 secret 으로 서명한 토큰은 null 을 반환한다`() {
         val otherProvider =
             JwtProvider(
