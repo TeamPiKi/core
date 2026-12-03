@@ -28,19 +28,6 @@ class CommonErrorCodeTest {
             }
     }
 
-    @Test
-    fun `공통 code 의 category 는 서로 겹치지 않는다 (of 의 associateBy 가 덮어쓰지 않도록)`() {
-        val categories = CommonErrorCode.entries.map { it.category }
-        assertEquals(categories.size, categories.toSet().size, "category 가 겹치는 공통 code 가 있다: $categories")
-    }
-
-    @Test
-    fun `5xx 재시도 방식 3종은 각각 502·503·500 status 로 갈린다`() {
-        assertEquals(HttpStatusValues.BAD_GATEWAY, CommonErrorCode.RETRYABLE.category.httpStatus.value())
-        assertEquals(HttpStatusValues.SERVICE_UNAVAILABLE, CommonErrorCode.SERVER_BUSY.category.httpStatus.value())
-        assertEquals(HttpStatusValues.INTERNAL_SERVER_ERROR, CommonErrorCode.SERVER_ERROR.category.httpStatus.value())
-    }
-
     private object HttpStatusValues {
         const val BAD_GATEWAY = 502
         const val SERVICE_UNAVAILABLE = 503

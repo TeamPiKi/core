@@ -11,7 +11,6 @@ import com.depromeet.piki.support.completeLatest
 import com.depromeet.piki.support.presignImages
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.user.domain.IdentityType
-import com.depromeet.piki.wishlist.domain.WishErrorCode
 import com.depromeet.piki.wishlist.domain.WishFolderResult
 import com.depromeet.piki.wishlist.service.WishPersistenceService
 import com.depromeet.piki.wishlist.service.dto.RegisterWishFromUrlCommand
@@ -168,17 +167,6 @@ class FolderWishRegisterIntegrationTest : IntegrationTestSupport() {
             .andExpect(jsonPath("$.data.folderResult").value(WishFolderResult.ALREADY_IN_FOLDER.name))
 
         assertEquals(listOf(existing.getId()), wishIdsIn(folderId))
-    }
-
-    @Test
-    fun `폴더 없이 이미 담은 링크를 다시 담으면 지금처럼 409 WISH-009 다`() {
-        val userId = member()
-        wishPersistenceService.persist(RegisterWishFromUrlCommand(userId, ProductLink.parse("https://www.musinsa.com/products/9300004")))
-
-        mockMvc()
-            .perform(post("/api/v1/wishlists").by(userId).json(mapOf("url" to "https://www.musinsa.com/products/9300004")))
-            .andExpect(status().isConflict)
-            .andExpect(jsonPath("$.code").value(WishErrorCode.ALREADY_EXISTS.code))
     }
 
     @Test

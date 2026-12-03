@@ -35,9 +35,6 @@ class StubImageStorage : ImageStorage {
 
     val presignedKeys = mutableListOf<String>()
     val presignedContentLengths = mutableListOf<Long>()
-    val defaultPresignBehavior: (String, String, Long, Duration) -> String =
-        { key, _, _, _ -> "$BASE_URL/$key?X-Amz-Signature=stub" }
-    var presignBehavior: (String, String, Long, Duration) -> String = defaultPresignBehavior
 
     override fun presignUpload(
         key: String,
@@ -47,17 +44,13 @@ class StubImageStorage : ImageStorage {
     ): String {
         presignedKeys.add(key)
         presignedContentLengths.add(contentLength)
-        return presignBehavior(key, contentType, contentLength, expiry)
+        return "$BASE_URL/$key?X-Amz-Signature=stub"
     }
 
-    val existsCheckedKeys = mutableListOf<String>()
     val defaultExistsBehavior: (String) -> Boolean = { true }
     var existsBehavior: (String) -> Boolean = defaultExistsBehavior
 
-    override fun exists(key: String): Boolean {
-        existsCheckedKeys.add(key)
-        return existsBehavior(key)
-    }
+    override fun exists(key: String): Boolean = existsBehavior(key)
 
     val downloadedKeys = mutableListOf<String>()
     var downloadBehavior: (String) -> ByteArray = { notStubbed("downloadBehavior") }

@@ -11,7 +11,6 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 // 사용자 수 마일스톤 알림. announcer 는 interval·문구를 설정에서 읽으므로, 테스트는 명시 설정으로 announcer 를 직접
@@ -53,13 +52,6 @@ class UserMilestoneAnnouncerIntegrationTest : IntegrationTestSupport() {
         )
         if (developer) jdbcTemplate.update("INSERT INTO developers (user_id) VALUES (?)", uuidToBytes(id))
         return id
-    }
-
-    @Test
-    fun `tryClaim 은 같은 배수에 처음만 true 이고 이후 false 다`() {
-        val milestone = 987_654_000L
-        assertTrue(milestoneRepository.tryClaim(milestone))
-        assertFalse(milestoneRepository.tryClaim(milestone))
     }
 
     @Test

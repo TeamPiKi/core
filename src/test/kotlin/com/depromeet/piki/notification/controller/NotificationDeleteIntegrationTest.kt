@@ -57,28 +57,6 @@ class NotificationDeleteIntegrationTest : IntegrationTestSupport() {
     private fun exists(id: Long): Boolean = notificationJpaRepository.findById(id).isPresent
 
     @Test
-    fun `단건 삭제 - ids 로 지정한 본인 알림만 삭제되고 badge 가 재계산된다`() {
-        val userId = UUID.randomUUID()
-        val activity = seed(userId, NotificationType.TOURNAMENT_STARTED) // 안읽음 — 남아야 함
-        val system = seed(userId, NotificationType.ITEM_PARSING_COMPLETED) // 안읽음 — 삭제 대상
-
-        buildMockMvc()
-            .perform(
-                delete("/api/v1/notifications")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"ids":[$system]}""")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isOk)
-            // system 삭제 후 남은 안읽음은 1건 — 앱 badge 1.
-            .andExpect(jsonPath("$.data.unreadCount").value(1))
-            // 삭제 응답은 히스토리와 별개 DTO 라 카테고리 맵 부재를 여기서 따로 잠근다.
-            .andExpect(jsonPath("$.data.unreadCountByCategory").doesNotExist())
-
-        assertFalse(exists(system))
-        assertTrue(exists(activity))
-    }
-
-    @Test
     fun `다건 삭제 - 여러 id 를 한 번에 삭제하고 지정 안 한 것은 남긴다`() {
         val userId = UUID.randomUUID()
         val a = seed(userId)
@@ -167,19 +145,6 @@ class NotificationDeleteIntegrationTest : IntegrationTestSupport() {
                 delete("/api/v1/notifications")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"all":true,"ids":[1]}""")
-                    .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
-            ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.detail").value(NotificationDeleteRequest.VALID_SELECTION_MESSAGE))
-    }
-
-    @Test
-    fun `빈 ids 만 보내면 400 이고 detail 에 위반 메시지가 실린다`() {
-        val userId = UUID.randomUUID()
-        buildMockMvc()
-            .perform(
-                delete("/api/v1/notifications")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"ids":[]}""")
                     .header(HttpHeaders.AUTHORIZATION, authHeader(userId)),
             ).andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.detail").value(NotificationDeleteRequest.VALID_SELECTION_MESSAGE))

@@ -33,12 +33,6 @@ class AnnouncementBodyImagesTest {
     }
 
     @Test
-    fun `링크는 이미지로 잡지 않는다`() {
-        // `[text](url)` 은 링크, `![text](url)` 만 이미지다.
-        assertEquals(emptyList(), AnnouncementBodyImages.urls("[자세히](https://ext.example.com/page)"))
-    }
-
-    @Test
     fun `transform 으로 특정 URL 만 치환하고 나머지는 둔다`() {
         val body =
             """

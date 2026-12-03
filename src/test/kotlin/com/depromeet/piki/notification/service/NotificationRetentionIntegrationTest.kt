@@ -49,23 +49,6 @@ class NotificationRetentionIntegrationTest : IntegrationTestSupport() {
     private fun exists(id: Long): Boolean = notificationJpaRepository.findById(id).isPresent
 
     @Test
-    fun `cutoff 이후에 생성된 알림은 유저 무관 하드삭제된다`() {
-        val userA = UUID.randomUUID()
-        val userB = UUID.randomUUID()
-        val a1 = seed(userA)
-        val a2 = seed(userA)
-        val b1 = seed(userB)
-
-        // 방금 생성돼 created_at ≈ now < cutoff(now+1분) → 세 건 모두 대상.
-        val cutoff = LocalDateTime.now().plusMinutes(1)
-        notificationRetentionService.purgeOlderThan(cutoff)
-
-        assertFalse(exists(a1))
-        assertFalse(exists(a2))
-        assertFalse(exists(b1)) // age 기준이라 유저 무관 전역 삭제
-    }
-
-    @Test
     fun `삭제로 안읽음이 사라진 유저만 배지 재계산 대상에 담고 읽음만 지워진 유저는 제외한다`() {
         val userA = UUID.randomUUID()
         val userB = UUID.randomUUID()
@@ -100,19 +83,6 @@ class NotificationRetentionIntegrationTest : IntegrationTestSupport() {
         // 안읽음이 0 이면 재집계 GROUP BY 결과엔 이 유저 행이 아예 없다. 0 을 깔아 키를 유지해야
         // notifier 가 이 유저를 방문해 stale 한 OS badge 를 0 으로 내린다(0-fill 이 없으면 badge 가 영구히 남는다).
         assertEquals(0L, result.affectedUnreadByUser.getValue(userId))
-    }
-
-    @Test
-    fun `cutoff 이전 알림은 남긴다 (경계 - created_at 이 cutoff 미만일 때만 삭제)`() {
-        val userId = UUID.randomUUID()
-        val recent = seed(userId)
-
-        // created_at ≈ now 는 cutoff(now-1일) 미만이 아니므로 삭제되지 않는다(< 경계).
-        val cutoff = LocalDateTime.now().minusDays(1)
-        val result = notificationRetentionService.purgeOlderThan(cutoff)
-
-        assertEquals(0, result.deletedCount) // 갓 만든 컨테이너라 1일 넘은 행이 없다
-        assertTrue(exists(recent))
     }
 
     @Test

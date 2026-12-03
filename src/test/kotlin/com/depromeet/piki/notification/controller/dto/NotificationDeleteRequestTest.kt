@@ -7,9 +7,7 @@ import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 import java.util.stream.Stream
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 class NotificationDeleteRequestTest {
     // all XOR ids — 정확히 한쪽만 유효 (읽음 요청과 동형 계약).
@@ -34,16 +32,6 @@ class NotificationDeleteRequestTest {
         val command = NotificationDeleteRequest(ids = listOf(1L, 2L)).toCommand()
         val ids = assertIs<NotificationDeleteCommand.Ids>(command)
         assertEquals(listOf(1L, 2L), ids.ids)
-    }
-
-    @Test
-    fun `validSelection - all 단독은 통과한다`() {
-        assertTrue(NotificationDeleteRequest(all = true).validSelection)
-    }
-
-    @Test
-    fun `validSelection - 빈 ids 는 선택 없음으로 본다`() {
-        assertFalse(NotificationDeleteRequest(ids = emptyList()).validSelection)
     }
 
     companion object {

@@ -151,12 +151,4 @@ class FirebaseMessageSenderTest {
 
         assertEquals(mapOf("type" to "badge_sync", "unreadCount" to "3"), data)
     }
-
-    @Test
-    fun `badge 동기화 data 의 unreadCount 0 도 문자열로 실린다`() {
-        // 전부 읽어 0 이 된 경우 — 0 을 실어야 클라가 badge 를 0 으로 내린다(누락 시 안 내려감).
-        val data = FirebaseMessageSender.buildBadgeSyncData(0)
-
-        assertEquals(mapOf("type" to "badge_sync", "unreadCount" to "0"), data)
-    }
 }

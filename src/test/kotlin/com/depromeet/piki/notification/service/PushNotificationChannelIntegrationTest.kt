@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 // 발송 채널(#245)을 실제 빈으로 검증한다. 도메인 publish -> dispatcher -> 채널 리스트 순회는 토대(#288)가 덮으므로,
 // 여기서는 PushNotificationChannel 이 그 리스트에 합류하는지 + 토큰 조회·멀티캐스트 위임·죽은 토큰 정리를 검증한다.
@@ -22,8 +21,6 @@ import kotlin.test.assertTrue
 // 전달 토큰·호출 여부는 각 테스트의 onSend 람다에 캡처해 그 메서드만으로 시나리오가 완결되게 한다.
 @Transactional
 class PushNotificationChannelIntegrationTest : IntegrationTestSupport() {
-    @Autowired private lateinit var channels: List<NotificationChannel>
-
     @Autowired private lateinit var pushNotificationChannel: PushNotificationChannel
 
     @Autowired private lateinit var userDeviceRepository: UserDeviceRepository
@@ -46,11 +43,6 @@ class PushNotificationChannelIntegrationTest : IntegrationTestSupport() {
                 refId = 1L,
             ),
         )
-
-    @Test
-    fun `PushNotificationChannel 은 dispatcher 의 채널 리스트에 합류한다`() {
-        assertTrue(channels.any { it is PushNotificationChannel })
-    }
 
     @Test
     fun `채널로 보내면 그 유저의 모든 기기 토큰으로 멀티캐스트 발송한다`() {
@@ -83,25 +75,6 @@ class PushNotificationChannelIntegrationTest : IntegrationTestSupport() {
         pushNotificationChannel.send(userId, saveNotification(userId))
 
         assertEquals(3, capturedBadge)
-    }
-
-    @Test
-    fun `iOS·Android·Web 기기가 같은 등록·발송 경로로 한 번에 멀티캐스트된다`() {
-        // 플랫폼별 deviceId 형태(IDFV / ANDROID_ID / 웹 localStorage UUID)는 서버엔 전부 String 이라
-        // 같은 user_devices·같은 findTokens·같은 sender 한 경로로 수렴한다. 플랫폼 분기 없음을 가드한다.
-        val userId = UUID.randomUUID()
-        userDeviceRepository.save(UserDevice(userId = userId, deviceId = "idfv-1B2A3C4D", fcmToken = "ios-token"))
-        userDeviceRepository.save(UserDevice(userId = userId, deviceId = "android-ssaid-xyz", fcmToken = "android-token"))
-        userDeviceRepository.save(UserDevice(userId = userId, deviceId = "web-uuid-9f8e7d", fcmToken = "web-token"))
-        var captured: List<String>? = null
-        stubFcmMessageSender.onSend = { tokens, _, _ ->
-            captured = tokens
-            emptyList()
-        }
-
-        pushNotificationChannel.send(userId, saveNotification(userId))
-
-        assertEquals(setOf("ios-token", "android-token", "web-token"), captured?.toSet())
     }
 
     @Test

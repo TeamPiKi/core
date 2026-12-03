@@ -88,6 +88,7 @@ class GlobalExceptionHandlerIntegrationTest : IntegrationTestSupport() {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"refreshToken":""}"""),
             ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("COMMON-INVALID-INPUT"))
             .andExpect(jsonPath("$.detail").value("다시 로그인해 주세요."))
     }
 

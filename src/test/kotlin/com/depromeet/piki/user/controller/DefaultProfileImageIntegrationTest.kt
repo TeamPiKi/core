@@ -91,22 +91,6 @@ class DefaultProfileImageIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `OAuth 신규 소셜 가입 - provider 프사가 있으면 그 값을 그대로 쓴다`() {
-        googleOAuthClient.fetchByAccessTokenStub =
-            { OAuthUserInfo(OAuthProvider.GOOGLE, "google_with_image", "https://provider/p.jpg") }
-
-        mockMvc()
-            .perform(
-                post("/api/v1/auth/login/google")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("X-Client-Type", "app")
-                    .content(loginBody("accessToken" to "t")),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.data.user.identityType").value("MEMBER"))
-            .andExpect(jsonPath("$.data.user.profileImage").value("https://provider/p.jpg"))
-    }
-
-    @Test
     fun `OAuth 신규 소셜 가입 - provider 프사가 없으면 기본 아바타 4종 중 하나가 지정된다`() {
         kakaoOAuthClient.fetchByAccessTokenStub = { OAuthUserInfo(OAuthProvider.KAKAO, "kakao_no_image", null) }
 

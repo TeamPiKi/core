@@ -30,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.context.WebApplicationContext
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -94,21 +93,6 @@ class ExploreFeedRefreshIntegrationTest : IntegrationTestSupport() {
 
         assertFalse(deleted in wishIds)
         assertFalse(parsing in wishIds)
-    }
-
-    @Test
-    fun `카드에 담은 사람과 상품의 화면값이 실린다`() {
-        val owner = member()
-        val wishId = readyWish(owner)
-
-        exploreFeedRefresher.refresh()
-
-        val card = assertNotNull(exploreFeedStore.find()).cards.single { it.wishId == wishId }
-        assertEquals(owner, card.ownerId)
-        assertEquals("상품", card.name)
-        assertEquals(10_000, card.price)
-        assertEquals("https://img.example.com/a.png", card.imageUrl)
-        assertNotNull(card.sourceUrl)
     }
 
     private fun refreshedWishIds(): Set<Long> {

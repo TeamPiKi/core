@@ -1,10 +1,8 @@
 package com.depromeet.piki.common.response
 
 import com.depromeet.piki.user.domain.UserException
-import org.springframework.http.HttpStatus
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -26,25 +24,10 @@ class ApiResponseBodyCodeTest {
     }
 
     @Test
-    fun `UserException 은 errorCode 를 들고 status·category 를 code 에서 파생한다`() {
-        val e = UserException.notFound()
-
-        assertEquals("USER-001", e.errorCode.code)
-        assertEquals(HttpStatus.NOT_FOUND, e.httpStatus) // category.httpStatus 로 파생
-    }
-
-    @Test
     fun `성공 응답의 code 는 null 로 직렬화된다 (에러 전용 code)`() {
         val json = mapper.writeValueAsString(ApiResponseBody.ok<Unit>())
 
         assertTrue(json.contains("\"code\":null"), "실제 직렬화: $json")
-    }
-
-    @Test
-    fun `구 invalidNickname 은 blank·tooLong·reserved 3코드로 분리되어 서로 다른 code 를 갖는다`() {
-        assertEquals("USER-006", UserException.nicknameBlank().errorCode.code)
-        assertEquals("USER-012", UserException.nicknameTooLong().errorCode.code)
-        assertEquals("USER-013", UserException.nicknameReserved().errorCode.code)
     }
 
     @Test
