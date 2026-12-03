@@ -3955,6 +3955,8 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"currentRound":2,"firstTournamentItemId":$ti1,"secondTournamentItemId":$ti2,"selectedTournamentItemId":$ti1}"""),
             ).andExpect(status().isOk)
+            // 주최자가 아닌 참여자도 완료 뒤 상품을 담을 수 있다(#1027)
+            .andExpect(jsonPath("$.data.completed.canAddItem").value(true))
 
         val events = applicationEvents.stream(TournamentCompleted::class.java).toList()
         assertEquals(1, events.size)

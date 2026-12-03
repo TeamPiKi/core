@@ -27,10 +27,4 @@ class CommonErrorCodeTest {
                 assertNotNull(CommonErrorCode.of(category), "$category 에 대응하는 공통 code 가 없다")
             }
     }
-
-    private object HttpStatusValues {
-        const val BAD_GATEWAY = 502
-        const val SERVICE_UNAVAILABLE = 503
-        const val INTERNAL_SERVER_ERROR = 500
-    }
 }

@@ -45,7 +45,7 @@ import kotlin.test.assertTrue
 
 // 구독 엔드포인트 contract 와 채널 전달을 실제 빈으로 검증한다.
 // 도메인 publish -> AFTER_COMMIT -> dispatcher -> 채널 리스트 순회는 토대(PR #288)의 통합 테스트가 이미 덮으므로,
-// 여기서는 SseNotificationChannel 이 그 리스트에 합류하는지 + 채널이 등록 emitter 에 올바로 전달하는지에 집중한다.
+// 여기서는 채널이 등록 emitter 에 올바로 전달하는지에 집중한다.
 // 레지스트리는 인메모리 싱글톤이라 @Transactional 롤백 대상이 아니므로, 각 테스트가 랜덤 userId 를 쓰고 자기 등록분을 정리한다.
 @Transactional
 class NotificationSseIntegrationTest : IntegrationTestSupport() {

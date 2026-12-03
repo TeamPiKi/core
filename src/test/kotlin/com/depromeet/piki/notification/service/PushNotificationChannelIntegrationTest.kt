@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 // 발송 채널(#245)을 실제 빈으로 검증한다. 도메인 publish -> dispatcher -> 채널 리스트 순회는 토대(#288)가 덮으므로,
-// 여기서는 PushNotificationChannel 이 그 리스트에 합류하는지 + 토큰 조회·멀티캐스트 위임·죽은 토큰 정리를 검증한다.
+// 여기서는 토큰 조회·멀티캐스트 위임·죽은 토큰 정리를 검증한다.
 // 외부 FCM 호출만 StubFcmMessageSender 로 격리하고(onSend 람다), 토큰 저장소·정리는 실제 DB(Testcontainers)다.
 // 전달 토큰·호출 여부는 각 테스트의 onSend 람다에 캡처해 그 메서드만으로 시나리오가 완결되게 한다.
 @Transactional
