@@ -327,6 +327,7 @@ class NotificationSseIntegrationTest : IntegrationTestSupport() {
         assertEquals("TOURNAMENT", node.get("kind").asString())
         assertEquals(99L, node.get("tournamentId").asLong())
         assertEquals(555L, node.get("tournamentItemId").asLong())
+        assertTrue(node.get("createdAt").asString().endsWith("+09:00"), "createdAt 은 KST 오프셋을 단다: ${node.get("createdAt")}")
         // 폐기된 category·imageUrl 은 와이어에서 사라졌다 — kind 가 그 자리를 대신한다(#473 고도화).
         assertFalse(node.has("category"))
         assertFalse(node.has("imageUrl"))

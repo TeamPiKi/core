@@ -17,7 +17,7 @@ variable "aws_region" {
 }
 
 variable "image_bucket_name" {
-  # 계정번호를 포함하므로 default 를 두지 않는다(퍼블릭 repo). TF_VAR_image_bucket_name 또는 terraform.tfvars 로 주입.
+  # 계정번호를 포함하므로 default 를 두지 않는다(퍼블릭 repo). TF_VAR_image_bucket_name 으로 주입.
   description = "크롭 상품 이미지 저장 버킷명. state 버킷(piki-tfstate-*)과 일관되게 piki-images-{account} 사용."
   type        = string
 
@@ -41,7 +41,7 @@ variable "public_subnet_cidr" {
 }
 
 variable "private_subnet_cidrs" {
-  description = "RDS DB Subnet Group 용 프라이빗 서브넷 CIDR 목록 (최소 2개 AZ 필요)"
+  description = "프라이빗 서브넷 CIDR 목록. RDS 폐기(#898) 뒤 이 서브넷에 놓인 자원은 없다"
   type        = list(string)
   default     = ["10.0.11.0/24", "10.0.12.0/24"]
 }
@@ -88,37 +88,6 @@ variable "ec2_ami_id" {
   default = "ami-0f5ddb19e2fbe4cc4"
 }
 
-# ----- RDS -----
-
-variable "db_instance_class" {
-  description = "RDS 인스턴스 클래스"
-  type        = string
-  default     = "db.t4g.micro"
-}
-
-variable "db_engine_version" {
-  description = <<-EOT
-    MySQL 엔진 버전. 8.4 는 Innovation Release 라인이므로 AWS RDS 의
-    표준 지원 종료일을 주기적으로 확인하고 수명주기가 충분히 남은 마이너 버전으로 유지할 것.
-    참고: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html
-  EOT
-  type        = string
-  # 8.4.3 은 2026-05-31 에 RDS 표준 지원 종료 예정이므로 8.4.8 (~2027-02-03) 로 승격
-  default = "8.4.8"
-}
-
-variable "db_username" {
-  description = "RDS 마스터 사용자 이름"
-  type        = string
-  default     = "admin"
-}
-
-variable "db_allocated_storage" {
-  description = "RDS 초기 스토리지 (GB)"
-  type        = number
-  default     = 20
-}
-
 # ----- DB EC2 (RDS 대체, #898) -----
 
 variable "db_ec2_instance_type" {
@@ -147,7 +116,7 @@ variable "db_ec2_volume_size" {
 }
 
 variable "db_backup_bucket_name" {
-  # 계정번호를 포함하므로 default 를 두지 않는다(퍼블릭 repo). TF_VAR_db_backup_bucket_name 또는 terraform.tfvars 로 주입.
+  # 계정번호를 포함하므로 default 를 두지 않는다(퍼블릭 repo). TF_VAR_db_backup_bucket_name 으로 주입.
   description = "MySQL 논리 백업(mysqldump gzip) 저장 버킷명. 이미지·state 버킷과 일관되게 piki-db-backup-{account} 사용."
   type        = string
 
