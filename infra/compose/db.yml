@@ -105,6 +105,7 @@ services:
   # 앱 박스에 상태를 남기지 않으려고 Redis 를 데이터 박스에 둔다.
   redis:
     container_name: piki-${ENVIRONMENT:?ENVIRONMENT 미주입}-redis
+    # 7.4 는 8.10 이 쓴 데이터 파일을 못 읽는다. 이미지를 내리면 빈 Redis 로 시작해 전원이 재로그인한다.
     image: redis:8.10-alpine
     restart: unless-stopped
     # 끊긴 상대에 대한 재전송 포기를 호스트(provision-db.sh)와 같은 8 로. 컨테이너 net namespace 라 호스트 값이 안 닿는다(#1249).

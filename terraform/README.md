@@ -57,31 +57,15 @@ state 가 없으면 terraform 은 AWS 에 떠있는 리소스를 "내가 모르�
 
 그 외 변수 (`project`, `environment`, `aws_region`, VPC CIDR, EC2 instance type 등) 는 `variables.tf` 의 default 그대로 쓴다.
 
-**RDS 마스터 비밀번호는 변수가 아니다.** `rds.tf` 의 `data.aws_ssm_parameter` 가 SSM `/piki-core/prod/db-password` 를 plan/apply 시점에 직접 읽는다 (앱 시크릿 SSM 단일화의 후속 — 사람이 값을 옮겨 적는 채널이 없다). 실행 자격증명에 `ssm:GetParameter` 권한만 있으면 된다.
+### 주입 방식
 
-### 주입 방식 (권장 순)
-
-**(권장) 환경변수 — 세션 한정**
+환경변수로만 넣는다. 세션이 끝나면 사라진다.
 
 ```bash
 export TF_VAR_image_bucket_name="piki-images-$(aws sts get-caller-identity --query Account --output text)"   # 계정번호 파생 — 공지 불필요
 ```
 
-세션 종료 시 자동 소멸. 디스크에 평문 안 남음.
-
-**(비권장) `terraform.tfvars` 파일**
-
-만들면 동작은 하는데 평문 비번이 로컬 디스크에 남는 게 단점. gitignore 가 막아주긴 하지만 실수 한 번이면 노출. 굳이 안 만드는 게 안전.
-
-만들 거면:
-```bash
-cp terraform.tfvars.example terraform.tfvars
-# 값 채워 넣기 — 절대 커밋 X
-```
-
-**(비권장) 인터랙티브 프롬프트**
-
-값 안 주면 terraform 이 매번 묻는다. 매번 같은 값 정확히 타이핑해야 하고 (한 글자 다르면 RDS password 가 의도치 않게 변경됨), 자동화 안 됨. 임시로만.
+`terraform.tfvars` 는 만들지 않는다. 계정을 옮긴 뒤 옛 버킷 이름이 파일에 남아 있으면 버킷 교체가 plan 에 잡힌다.
 
 ## 일상 워크플로우
 
