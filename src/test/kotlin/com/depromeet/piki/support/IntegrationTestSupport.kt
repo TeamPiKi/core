@@ -11,9 +11,13 @@ import org.springframework.context.annotation.Import
 //   allowlist 등록 → 세션 확립)이 통째로 막힌다.
 // - admin.grant-hosts.dev: 링크를 조립하는 쪽(슬래시커맨드·신고 알림 버튼)은 이 맵에서 host 를 찾는다. 비면
 //   "지원하지 않는 환경" 으로 거부돼 발급 경로를 검증할 수 없다. 값은 쓰이지 않고 조립 결과만 단언한다.
+// - modulith.events.redis·redis-streams: 라이브러리의 재전송과 이어받기는 @Scheduled 가 아니라 테스트에서도 돎. 운영의 30초를 기다리지 않도록 줄임
 @SpringBootTest(
     properties = [
         "scheduling.enabled=false",
+        "modulith.events.redis.resubmit-interval=1s",
+        "redis-streams.reclaim.interval=1s",
+        "redis-streams.reclaim.abandoned-after=1s",
         "admin.enabled=true",
         "admin.local-bypass=true",
         "admin.discord-metrics-channel-id=test-metrics-channel",

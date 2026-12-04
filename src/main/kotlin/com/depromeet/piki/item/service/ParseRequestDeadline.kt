@@ -17,7 +17,7 @@ class ParseRequestDeadline(
     private val itemParseResultRecorder: ItemParseResultRecorder,
     @Value("\${spring.modulith.events.staleness.published}") stalePublishedAfter: Duration,
     @Value("\${spring.modulith.events.staleness.check-interval}") staleCheckInterval: Duration,
-    @Value("\${event-publication.resubmit-interval}") resubmitInterval: Duration,
+    @Value("\${modulith.events.redis.resubmit-interval}") resubmitInterval: Duration,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 

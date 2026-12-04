@@ -2,7 +2,6 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.contracts.extraction.v1.ExtractionErrorCode
 import com.depromeet.piki.contracts.extraction.v1.ExtractionMethod
-import com.depromeet.piki.contracts.extraction.v1.ExtractionProto
 import com.depromeet.piki.contracts.extraction.v1.ParseResult
 import com.depromeet.piki.product.service.ProductSnapshot
 import com.depromeet.piki.product.service.remote.ProductExtractorException
@@ -33,8 +32,9 @@ data class ParseResultMessage(
     }
 
     companion object {
-        val STREAM: String = ParseResult.getDescriptor().options.getExtension(ExtractionProto.redisStream)
-        val GROUP: String = ParseResult.getDescriptor().options.getExtension(ExtractionProto.redisConsumerGroup)
+        // 어노테이션 인자라 계약에서 읽지 못함. ParseStreamContractTest 가 계약의 값과 대조
+        const val STREAM = "parse:results"
+        const val GROUP = "core"
 
         // 계약은 이 값을 ParseResult.code 의 주석으로만 가짐
         const val CODE_OK = "OK"
