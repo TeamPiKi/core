@@ -21,8 +21,6 @@ class RedisStreamExternalizationIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var transactionTemplate: TransactionTemplate
 
-    @Autowired private lateinit var failedPublicationResubmitter: FailedPublicationResubmitter
-
     @Autowired private lateinit var redis: StringRedisTemplate
 
     @Autowired private lateinit var jdbcTemplate: JdbcTemplate
@@ -39,7 +37,7 @@ class RedisStreamExternalizationIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
-    fun `실패로 남은 발행 기록을 다시 보내면 저장된 이벤트가 요청 스트림에 실리고 기록이 지워진다`() {
+    fun `실패로 남은 발행 기록은 주기적으로 다시 보내져 요청 스트림에 실리고 지워진다`() {
         val requestId = newRequestId()
         val listenerId = externalizerListenerId()
         jdbcTemplate.update(
@@ -50,8 +48,6 @@ class RedisStreamExternalizationIntegrationTest : IntegrationTestSupport() {
             ItemParseRequested::class.java.name,
             """{"requestId":$requestId,"inputType":"LINK","inputValue":"https://www.musinsa.com/products/8200002"}""",
         )
-
-        failedPublicationResubmitter.resubmit()
 
         await().atMost(TIMEOUT).until { streamEntriesOf(requestId).isNotEmpty() && publicationCountOf(requestId) == 0 }
         assertEquals(1, streamEntriesOf(requestId).size)

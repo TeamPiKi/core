@@ -23,6 +23,10 @@ java {
 
 repositories {
     mavenCentral()
+    // 아래 라이브러리를 Maven Central 에 올리면 삭제
+    maven("https://jitpack.io") {
+        content { includeGroup("com.github.m-a-king") }
+    }
 }
 
 // Spring Boot platform 은 testcontainers 2.x 를 관리하지만, 우리가 쓰는 junit-jupiter / mysql 모듈 이름은
@@ -59,9 +63,10 @@ dependencies {
     runtimeOnly("com.mysql:mysql-connector-j")
 
     implementation("org.springframework.modulith:spring-modulith-events-api")
-    implementation("org.springframework.modulith:spring-modulith-events-core")
     runtimeOnly("org.springframework.modulith:spring-modulith-events-jdbc")
     runtimeOnly("org.springframework.modulith:spring-modulith-events-jackson")
+
+    runtimeOnly("com.github.m-a-king:spring-modulith-events-redis:v0.1.0")
 
     // springdoc 은 Boot 마이너 버전마다 라인이 갈린다. Boot 를 올릴 땐 springdoc pom 의 parent(Boot) 버전으로 라인을 맞춘다.
     // Swagger UI 없이 /v3/api-docs 만 제공 (UI는 Stoplight Elements 사용)
