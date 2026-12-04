@@ -32,17 +32,25 @@ class AdminSourcePlatformController(
     fun add(
         @RequestParam domain: String,
         @RequestParam displayName: String,
+        @RequestParam(defaultValue = "") hosting: String,
         request: HttpServletRequest,
         model: Model,
     ): String =
         try {
-            adminSourcePlatformService.save(domain, displayName, actor = AdminSession.actorName(request), clientIp = ClientIp.of(request))
+            adminSourcePlatformService.save(
+                domain,
+                displayName,
+                hosting = hosting.isNotBlank(),
+                actor = AdminSession.actorName(request),
+                clientIp = ClientIp.of(request),
+            )
             "redirect:/admin/source-platforms?updated"
         } catch (e: IllegalArgumentException) {
             // 정규화·길이 검증 실패 — 제출값을 유지한 채 목록 화면에 에러를 표시한다(400 JSON 대신 SSR).
             model.addAttribute("error", e.message)
             model.addAttribute("draftDomain", domain)
             model.addAttribute("draftDisplayName", displayName)
+            model.addAttribute("draftHosting", hosting.isNotBlank())
             listView(model)
         }
 
@@ -63,11 +71,18 @@ class AdminSourcePlatformController(
     fun update(
         @PathVariable domain: String,
         @RequestParam displayName: String,
+        @RequestParam(defaultValue = "") hosting: String,
         request: HttpServletRequest,
         model: Model,
     ): String =
         try {
-            adminSourcePlatformService.save(domain, displayName, actor = AdminSession.actorName(request), clientIp = ClientIp.of(request))
+            adminSourcePlatformService.save(
+                domain,
+                displayName,
+                hosting = hosting.isNotBlank(),
+                actor = AdminSession.actorName(request),
+                clientIp = ClientIp.of(request),
+            )
             "redirect:/admin/source-platforms?updated"
         } catch (e: IllegalArgumentException) {
             // find 가 다시 던질 수 있다 — 정규화를 통과 못 하는 domain(경로에 공백 등)이면 save 와 같은 이유로 막힌다.
@@ -76,7 +91,7 @@ class AdminSourcePlatformController(
                 .map { platform ->
                     model.addAttribute("error", e.message)
                     model.addAttribute("draftDisplayName", displayName)
-                    detailView(platform, model)
+                    detailView(platform.copy(hosting = hosting.isNotBlank()), model)
                 }.getOrElse { "redirect:/admin/source-platforms?missing" }
         }
 

@@ -34,7 +34,7 @@ class AdminSourcePlatformService(
             .orElseThrow { IllegalArgumentException("등록된 표시명이 없는 도메인입니다: $rawDomain") }
             .toView()
 
-    private fun SourcePlatformEntity.toView() = SourcePlatformView(domain = domain, displayName = displayName, updatedAt = updatedAt)
+    private fun SourcePlatformEntity.toView() = SourcePlatformView(domain = domain, displayName = displayName, hosting = isHosting, updatedAt = updatedAt)
 
     // upsert — 같은 도메인이 있으면 표시명을 교체한다. "삭제 후 재추가"로 수정하게 하면 그 사이 fallback 표시명이
     // 나가는 공백 창이 생기고, 중복 검사 후 저장의 check-then-act 레이스도 남는다 — 교체 의미로 두면 둘 다 사라진다.
@@ -42,6 +42,7 @@ class AdminSourcePlatformService(
     fun save(
         rawDomain: String,
         rawDisplayName: String,
+        hosting: Boolean,
         actor: String,
         clientIp: String?,
     ) {
@@ -51,7 +52,7 @@ class AdminSourcePlatformService(
         validateLengths(domain, displayName)
         val replaced = sourcePlatformRepository.existsById(domain)
         try {
-            sourcePlatformRepository.saveAndFlush(SourcePlatformEntity(domain = domain, displayName = displayName))
+            sourcePlatformRepository.saveAndFlush(SourcePlatformEntity(domain = domain, displayName = displayName, isHosting = hosting))
         } catch (e: DataIntegrityViolationException) {
             // 같은 신규 도메인이 동시에 저장되면(수동 @Id 라 둘 다 INSERT 시도) 늦은 쪽이 PK 충돌로 떨어진다 —
             // 전역 핸들러의 500 대신 목록 화면 에러로 흡수한다. flush 를 여기서 강제해 커밋 시점이 아니라 이 자리에서 잡는다.
@@ -60,7 +61,7 @@ class AdminSourcePlatformService(
         auditService.record(
             actor,
             AdminAuditAction.SOURCE_PLATFORM_UPDATE,
-            "$domain → $displayName ${if (replaced) "교체" else "추가"}",
+            "$domain → $displayName hosting=$hosting ${if (replaced) "교체" else "추가"}",
             clientIp,
         )
         reloadAfterCommit()
@@ -128,5 +129,6 @@ class AdminSourcePlatformService(
 data class SourcePlatformView(
     val domain: String,
     val displayName: String,
+    val hosting: Boolean,
     val updatedAt: LocalDateTime,
 )

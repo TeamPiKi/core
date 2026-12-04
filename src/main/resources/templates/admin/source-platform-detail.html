@@ -20,6 +20,8 @@
     label:first-child{margin-top:0;}
     input{width:100%;border:1px solid #e3e6ea;border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;background:#fbfcfd;}
     input:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+    .check input{width:auto;padding:0;border:0;background:none;}
+    .check{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13.5px;font-weight:600;}
     .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;}
     .btn{margin-top:18px;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;}
     .btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--border);margin-left:8px;text-decoration:none;display:inline-block;padding:11px 18px;}
@@ -49,6 +51,9 @@
              placeholder="예: 29CM"
              th:value="${draftDisplayName} ?: ${platform.displayName}">
       <div class="hint">클라이언트 위시 화면에 그대로 노출되는 사용자 대면 표기입니다. 저장 즉시 과거 항목에도 적용됩니다.</div>
+
+      <label class="check"><input type="checkbox" name="hosting" value="on" th:checked="${platform.hosting}"> 호스팅 도메인</label>
+      <div class="hint">켜면 하위 주소가 바로 아래 라벨을 표시명으로 씁니다. 이 도메인 자체의 주소는 위 표시명으로 나갑니다.</div>
 
       <button class="btn" type="submit">저장</button>
       <a class="btn ghost" th:href="@{/admin/source-platforms}">취소</a>

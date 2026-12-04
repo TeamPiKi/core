@@ -25,14 +25,14 @@ class DbSourcePlatformResolver(
     // 불변 List 를 통째로 교체(@Volatile)한다 — reader(응답 조립 스레드)는 항상 옛/새 전체 중 하나만 본다.
     // 도메인 길이 내림차순 정렬 — 부모/서브도메인 등록이 겹치는 host 는 더 구체적인(긴) 도메인의 표시명이 이긴다.
     @Volatile
-    private var platforms: List<DomainDisplayName> = emptyList()
+    private var platforms: List<SourcePlatformRule> = emptyList()
 
     @PostConstruct
     fun load() {
         platforms =
             sourcePlatformRepository
                 .findAll()
-                .map { DomainDisplayName(it.domain, it.displayName) }
+                .map { SourcePlatformRule(it.domain, it.displayName, it.isHosting) }
                 .sortedByDescending { it.domain.length }
     }
 
@@ -43,20 +43,35 @@ class DbSourcePlatformResolver(
 
     override fun resolve(link: ProductLink?): String? {
         link ?: return null
-        return platforms.firstOrNull { link.matchesAnyDomain(it.domains) }?.displayName
-            ?: SourcePlatformFallback.of(link.normalizedHost())
-    }
-
-    private class DomainDisplayName(
-        val domain: String,
-        val displayName: String,
-    ) {
-        // matchesAnyDomain 이 Collection 을 받으므로 미리 감싸 판정마다 리스트를 재생성하지 않는다.
-        val domains: List<String> = listOf(domain)
+        val host = link.normalizedHost()
+        val rule = platforms.firstOrNull { link.matchesAnyDomain(it.domains) } ?: return SourcePlatformFallback.of(host)
+        return rule.displayNameFor(host)
     }
 
     companion object {
         // stale 상한. 표시명 변경은 사람 손의 백오피스 조작이라 분 단위 전파면 충분하다.
         private const val RELOAD_INTERVAL_MS = 300_000L
+    }
+}
+
+// 호스팅 도메인(imweb.me 등)은 가게마다 하위 주소를 쓴다. 공개 접미사 목록에 없는 호스팅사는 fallback 이 호스팅사
+// 이름을 내므로, 등록 도메인 바로 아래 라벨을 가게 이름으로 쓴다(#1339).
+internal class SourcePlatformRule(
+    val domain: String,
+    private val displayName: String,
+    private val hosting: Boolean,
+) {
+    // matchesAnyDomain 이 Collection 을 받으므로 미리 감싸 판정마다 리스트를 재생성하지 않는다.
+    val domains: List<String> = listOf(domain)
+
+    fun displayNameFor(host: String): String {
+        if (!hosting || host == domain) return displayName
+        val shop = host.removeSuffix(".$domain").substringAfterLast('.')
+        // www.imweb.me 는 가게가 아니라 호스팅사 자신의 페이지다
+        return if (shop in OWN_SITE_LABELS) displayName else shop
+    }
+
+    private companion object {
+        val OWN_SITE_LABELS = setOf("www", "m")
     }
 }
