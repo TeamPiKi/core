@@ -17,6 +17,8 @@ class SourcePlatformEntity(
     val domain: String,
     @Column(name = "display_name", nullable = false, length = 255)
     val displayName: String,
+    @Column(nullable = false)
+    val isHosting: Boolean = false,
 ) {
     init {
         // 생성 경로(admin 서비스·테스트)의 불변식 — JPA no-arg 하이드레이션은 init 을 타지 않으므로 DB 의 기존 행을

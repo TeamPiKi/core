@@ -123,6 +123,47 @@ class AdminSourcePlatformIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
+    fun `호스팅으로 등록한 도메인은 하위 주소마다 가게 이름을 내고 가게를 따로 등록하면 그 표시명이 이긴다`() {
+        val mockMvc = mockMvc()
+        val hosting = "hosting-${UUID.randomUUID()}.example.com"
+        val registeredShop = "known.$hosting"
+        try {
+            mockMvc
+                .perform(
+                    post("/admin/source-platforms")
+                        .with(csrf())
+                        .param("domain", hosting)
+                        .param("displayName", "HOSTING")
+                        .param("hosting", "on"),
+                ).andExpect(redirectedUrl("/admin/source-platforms?updated"))
+            sourcePlatformRepository.save(SourcePlatformEntity(domain = registeredShop, displayName = "KNOWN-SHOP"))
+            sourcePlatformResolver.reload()
+
+            assertTrue(sourcePlatformRepository.findById(hosting).orElseThrow().isHosting)
+            assertEquals("pedlar", sourcePlatformResolver.resolve(ProductLink.parse("https://pedlar.$hosting/p")))
+            assertEquals("KNOWN-SHOP", sourcePlatformResolver.resolve(ProductLink.parse("https://$registeredShop/p")))
+            assertEquals("HOSTING", sourcePlatformResolver.resolve(ProductLink.parse("https://$hosting/p")))
+
+            // 상세는 저장된 값으로 체크된 채 열리므로 표시명만 고쳐도 호스팅이 유지된다
+            assertContains(html(mockMvc, "/admin/source-platforms/$hosting"), "checked")
+            mockMvc
+                .perform(
+                    post("/admin/source-platforms/$hosting").with(csrf()).param("displayName", "HOSTING").param("hosting", "on"),
+                ).andExpect(redirectedUrl("/admin/source-platforms?updated"))
+            assertEquals("pedlar", sourcePlatformResolver.resolve(ProductLink.parse("https://pedlar.$hosting/p")))
+
+            // 체크를 빼고 저장하면 일반 도메인으로 돌아가 하위 주소도 등록한 표시명을 쓴다
+            mockMvc
+                .perform(post("/admin/source-platforms/$hosting").with(csrf()).param("displayName", "HOSTING"))
+                .andExpect(redirectedUrl("/admin/source-platforms?updated"))
+            assertEquals("HOSTING", sourcePlatformResolver.resolve(ProductLink.parse("https://pedlar.$hosting/p")))
+        } finally {
+            listOf(hosting, registeredShop).forEach { d -> sourcePlatformRepository.findById(d).ifPresent { sourcePlatformRepository.delete(it) } }
+            sourcePlatformResolver.reload()
+        }
+    }
+
+    @Test
     fun `상세는 표시명을 교체하고 즉시 반영한다`() {
         val mockMvc = mockMvc()
         val domain = "detail-${UUID.randomUUID()}.example.com"
