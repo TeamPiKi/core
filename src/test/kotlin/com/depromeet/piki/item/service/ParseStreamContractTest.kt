@@ -2,17 +2,26 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.contracts.extraction.v1.ExtractionProto
 import com.depromeet.piki.contracts.extraction.v1.ParseRequest
+import com.depromeet.piki.contracts.extraction.v1.ParseResult
 import com.depromeet.piki.item.event.ItemParseRequested
 import com.depromeet.piki.product.domain.ParseInputType
 import kotlin.reflect.full.memberProperties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// 요청 스트림에 쓰는 쪽은 어노테이션 인자와 이벤트의 프로퍼티 이름이라 계약에서 읽지 못함. 어긋나면 extractor 가 조용히 버리므로 여기서 묶음
+// 어노테이션 인자와 이벤트의 프로퍼티 이름은 계약에서 읽지 못함. 어긋나면 요청이나 결과가 오류 없이 유실되므로 여기서 묶음
 class ParseStreamContractTest {
     @Test
     fun `요청 스트림 이름은 계약의 값과 같다`() {
         assertEquals(ParseRequest.getDescriptor().options.getExtension(ExtractionProto.redisStream), ItemParseRequested.STREAM)
+    }
+
+    @Test
+    fun `결과 스트림과 소비자 그룹의 이름은 계약의 값과 같다`() {
+        val contract = ParseResult.getDescriptor().options
+
+        assertEquals(contract.getExtension(ExtractionProto.redisStream), ParseResultMessage.STREAM)
+        assertEquals(contract.getExtension(ExtractionProto.redisConsumerGroup), ParseResultMessage.GROUP)
     }
 
     @Test

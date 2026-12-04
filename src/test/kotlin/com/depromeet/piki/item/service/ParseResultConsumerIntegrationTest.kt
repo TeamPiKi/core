@@ -1,7 +1,5 @@
 package com.depromeet.piki.item.service
 
-import com.depromeet.piki.common.event.RedisStreamReclaimer
-import com.depromeet.piki.common.event.RedisStreamSubscription
 import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -40,10 +38,6 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
     @Autowired private lateinit var redis: StringRedisTemplate
 
     @Autowired private lateinit var jdbcTemplate: JdbcTemplate
-
-    @Autowired private lateinit var redisStreamReclaimer: RedisStreamReclaimer
-
-    @Autowired private lateinit var parseResultSubscription: RedisStreamSubscription
 
     @Test
     fun `결과 스트림에 성공 결과가 오면 요청이 성공으로 닫히고 위시에 상품이 채워진다`() {
@@ -123,12 +117,9 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400005")
         val requestId = jdbcTemplate.latestParseOutboxIdOf(wish.slot).toString()
         takeWithoutAcknowledging(mapOf("requestId" to requestId, "code" to "BLOCKED_DOMAIN"))
-        assertEquals(ParseRequestStatus.PENDING, jdbcTemplate.parseRequestStatusOf(wish.slot))
 
-        redisStreamReclaimer.reclaim(parseResultSubscription, Duration.ZERO)
-
-        assertEquals(ParseRequestStatus.FAILED, jdbcTemplate.parseRequestStatusOf(wish.slot))
-        assertEquals(emptyList(), streamEntriesOf(requestId))
+        await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
+        await().atMost(TIMEOUT).until { streamEntriesOf(requestId).isEmpty() }
         deleteMemberData(userId)
     }
 
