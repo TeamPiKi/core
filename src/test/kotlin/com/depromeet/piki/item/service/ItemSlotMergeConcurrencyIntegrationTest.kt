@@ -132,7 +132,7 @@ class ItemSlotMergeConcurrencyIntegrationTest : IntegrationTestSupport() {
         val confirmer = Executors.newSingleThreadExecutor()
         try {
             val failed = wishPersistenceService.persist(RegisterWishFromUrlCommand(userId, ProductLink.parse(finalUrl))).wish
-            jdbcTemplate.update("UPDATE item_parse_outbox SET status = 'FAILED' WHERE slot_type = 'WISH' AND slot_id = ?", failed.getId())
+            jdbcTemplate.update("UPDATE item_parse_requests SET status = 'FAILED' WHERE slot_type = 'WISH' AND slot_id = ?", failed.getId())
             val holder = wishPersistenceService.persist(RegisterWishFromUrlCommand(userId, ProductLink.parse("https://short.example.com/input-$userId"))).wish
             val holderFilled = CountDownLatch(1)
             val confirming =

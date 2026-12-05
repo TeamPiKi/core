@@ -10,7 +10,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "item_parse_outbox")
+@Table(name = "item_parse_requests")
 class ItemParseRequest(
 
     @Enumerated(EnumType.STRING)
