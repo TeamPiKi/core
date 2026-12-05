@@ -54,7 +54,7 @@ interface WishJpaRepository : JpaRepository<Wish, Long> {
 
     // 같은 입력으로 파싱을 요청한 적 있는 위시. 한 사용자의 위시로 먼저 좁혀져 입력 인덱스가 필요 없다
     @Query(
-        "SELECT w.id FROM Wish w, ItemParseOutbox o " +
+        "SELECT w.id FROM Wish w, ItemParseRequest o " +
             "WHERE o.slotType = com.depromeet.piki.item.domain.ItemSlotType.WISH AND o.slotId = w.id " +
             "AND w.userId = :userId AND w.deletedAt IS NULL AND o.normalizedInput = :value",
     )
@@ -73,7 +73,7 @@ interface WishJpaRepository : JpaRepository<Wish, Long> {
     ): List<Long>
 
     @Query(
-        "SELECT o.normalizedInput FROM Wish w, ItemParseOutbox o " +
+        "SELECT o.normalizedInput FROM Wish w, ItemParseRequest o " +
             "WHERE o.slotType = com.depromeet.piki.item.domain.ItemSlotType.WISH AND o.slotId = w.id " +
             "AND w.userId = :userId AND w.deletedAt IS NULL AND o.normalizedInput IN :values",
     )

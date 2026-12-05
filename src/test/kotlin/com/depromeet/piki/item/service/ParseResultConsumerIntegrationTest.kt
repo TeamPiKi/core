@@ -4,7 +4,7 @@ import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.deleteWishDataOf
-import com.depromeet.piki.support.latestParseOutboxIdOf
+import com.depromeet.piki.support.latestParseRequestIdOf
 import com.depromeet.piki.support.parseRequestStatusOf
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.support.wishItemIdOf
@@ -46,7 +46,7 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
 
         publishResult(
             mapOf(
-                "requestId" to jdbcTemplate.latestParseOutboxIdOf(wish.slot).toString(),
+                "requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(),
                 "code" to "OK",
                 "name" to "스트림 상품",
                 "currentPrice" to "12000",
@@ -65,7 +65,7 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         val userId = newMember()
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400002")
 
-        publishResult(mapOf("requestId" to jdbcTemplate.latestParseOutboxIdOf(wish.slot).toString(), "code" to "BLOCKED_DOMAIN"))
+        publishResult(mapOf("requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(), "code" to "BLOCKED_DOMAIN"))
 
         await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
         assertNull(jdbcTemplate.wishItemIdOf(wish.getId()))
@@ -77,7 +77,7 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         val userId = newMember()
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400003")
 
-        publishResult(mapOf("requestId" to jdbcTemplate.latestParseOutboxIdOf(wish.slot).toString(), "name" to "code 없는 상품", "currentPrice" to "1000"))
+        publishResult(mapOf("requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(), "name" to "code 없는 상품", "currentPrice" to "1000"))
 
         await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
         deleteMemberData(userId)
@@ -87,7 +87,7 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
     fun `처리한 결과는 대기 목록과 스트림에서 모두 지운다`() {
         val userId = newMember()
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400004")
-        val requestId = jdbcTemplate.latestParseOutboxIdOf(wish.slot).toString()
+        val requestId = jdbcTemplate.latestParseRequestIdOf(wish.slot).toString()
 
         publishResult(mapOf("requestId" to requestId, "code" to "BLOCKED_DOMAIN"))
 
@@ -105,7 +105,7 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         redis.delete(ParseResultMessage.STREAM)
         await().atMost(TIMEOUT).until { redis.hasKey(ParseResultMessage.STREAM) }
 
-        publishResult(mapOf("requestId" to jdbcTemplate.latestParseOutboxIdOf(wish.slot).toString(), "code" to "BLOCKED_DOMAIN"))
+        publishResult(mapOf("requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(), "code" to "BLOCKED_DOMAIN"))
 
         await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
         deleteMemberData(userId)
@@ -115,7 +115,7 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
     fun `다른 소비자가 꺼낸 뒤 확인 응답 없이 사라진 결과를 이어받아 반영한다`() {
         val userId = newMember()
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400005")
-        val requestId = jdbcTemplate.latestParseOutboxIdOf(wish.slot).toString()
+        val requestId = jdbcTemplate.latestParseRequestIdOf(wish.slot).toString()
         takeWithoutAcknowledging(mapOf("requestId" to requestId, "code" to "BLOCKED_DOMAIN"))
 
         await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }

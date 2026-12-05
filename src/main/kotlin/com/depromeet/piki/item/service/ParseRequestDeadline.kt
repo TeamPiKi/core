@@ -2,7 +2,7 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.contracts.extraction.v1.ExtractionProto
 import com.depromeet.piki.contracts.extraction.v1.ParseRequest
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Scheduled
@@ -12,7 +12,7 @@ import java.time.LocalDateTime
 
 @Component
 class ParseRequestDeadline(
-    private val itemParseOutboxRepository: ItemParseOutboxRepository,
+    private val itemParseRequestRepository: ItemParseRequestRepository,
     private val itemParsingService: ItemParsingService,
     private val itemParseResultRecorder: ItemParseResultRecorder,
     @Value("\${spring.modulith.events.staleness.published}") stalePublishedAfter: Duration,
@@ -33,7 +33,7 @@ class ParseRequestDeadline(
     fun closeOverdue() = closeOverdue(DEADLINE)
 
     fun closeOverdue(deadline: Duration) {
-        itemParseOutboxRepository
+        itemParseRequestRepository
             .findInProgressIdsCreatedBefore(LocalDateTime.now().minus(deadline), LIMIT)
             .forEach(::close)
     }

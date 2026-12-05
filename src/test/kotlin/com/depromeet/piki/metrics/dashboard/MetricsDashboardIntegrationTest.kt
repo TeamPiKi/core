@@ -85,8 +85,8 @@ class MetricsDashboardIntegrationTest : IntegrationTestSupport() {
         jdbcTemplate.update("INSERT INTO items (id, source_type, canonical_url, created_at, updated_at) VALUES (1001, 'LINK', 'https://shop.example/a', ?, ?)", Timestamp.valueOf(withinWindow), Timestamp.valueOf(withinWindow))
         insertWish(6001, member1, itemId = 1001, at = withinWindow)
         insertWish(6002, member1, itemId = null, at = withinWindow)
-        insertOutbox("WISH", 6001, imageKey = null, status = "SUCCEEDED", at = withinWindow)
-        insertOutbox("WISH", 6002, imageKey = "items/raw/metrics-1.png", status = "FAILED", at = withinWindow)
+        insertParseRequest("WISH", 6001, imageKey = null, status = "SUCCEEDED", at = withinWindow)
+        insertParseRequest("WISH", 6002, imageKey = "items/raw/metrics-1.png", status = "FAILED", at = withinWindow)
 
         // 리텐션 — 구간(6/20)에 가입한 3명 중 2명이 다음날(6/21 KST) 활동
         jdbcTemplate.update("INSERT INTO user_daily_activity (user_id, active_date, created_at) VALUES (?, ?, NOW(6))", uuidToBytes(member1), Date.valueOf(LocalDate.of(2026, 6, 21)))
@@ -155,13 +155,13 @@ class MetricsDashboardIntegrationTest : IntegrationTestSupport() {
         insertWish(7001, member, itemId = 3001, at = withinWindow)
         insertWish(7002, member, itemId = 3002, at = withinWindow)
         insertWish(7003, member, itemId = null, at = withinWindow, deleted = true)
-        insertOutbox("WISH", 7001, imageKey = null, status = "SUCCEEDED", at = withinWindow)
-        insertOutbox("WISH", 7002, imageKey = "items/raw/metrics-2.png", status = "SUCCEEDED", at = withinWindow)
-        insertOutbox("WISH", 7003, imageKey = null, status = "FAILED", at = withinWindow)
+        insertParseRequest("WISH", 7001, imageKey = null, status = "SUCCEEDED", at = withinWindow)
+        insertParseRequest("WISH", 7002, imageKey = "items/raw/metrics-2.png", status = "SUCCEEDED", at = withinWindow)
+        insertParseRequest("WISH", 7003, imageKey = null, status = "FAILED", at = withinWindow)
 
         // 토너먼트 아이템 요청 — '토너먼트 파싱'
         jdbcTemplate.update("INSERT INTO tournament_items (id, tournament_id, user_id, created_at, updated_at) VALUES (8601, 8500, ?, ?, ?)", uuidToBytes(member), Timestamp.valueOf(withinWindow), Timestamp.valueOf(withinWindow))
-        insertOutbox("TOURNAMENT_ITEM", 8601, imageKey = null, status = "SUCCEEDED", at = withinWindow)
+        insertParseRequest("TOURNAMENT_ITEM", 8601, imageKey = null, status = "SUCCEEDED", at = withinWindow)
 
         val snapshot =
             mockMvc()
@@ -351,7 +351,7 @@ class MetricsDashboardIntegrationTest : IntegrationTestSupport() {
     }
 
     // 이미지 키가 없으면 URL 요청이다
-    private fun insertOutbox(
+    private fun insertParseRequest(
         slotType: String,
         slotId: Long,
         imageKey: String?,

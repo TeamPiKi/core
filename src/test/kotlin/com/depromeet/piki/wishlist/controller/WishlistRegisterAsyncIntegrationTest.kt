@@ -20,7 +20,7 @@ import com.depromeet.piki.support.StubImageSnapshotExtractor
 import com.depromeet.piki.support.StubLinkSnapshotExtractor
 import com.depromeet.piki.support.normalizedOf
 import com.depromeet.piki.support.deleteWishDataOf
-import com.depromeet.piki.support.latestParseOutboxIdOf
+import com.depromeet.piki.support.latestParseRequestIdOf
 import com.depromeet.piki.support.parseRequestStatusOf
 import com.depromeet.piki.support.presignImages
 import com.depromeet.piki.support.uuidToBytes
@@ -173,10 +173,10 @@ class WishlistRegisterAsyncIntegrationTest : IntegrationTestSupport() {
                 .andExpect(jsonPath("$.data.item.status").value("FAILED"))
                 .andExpect(jsonPath("$.data.item.sourceUrl").value("https://shop.example.com/products/not-a-product"))
                 .andExpect(jsonPath("$.data.priceHistory.length()").value(0))
-            // 아웃박스를 고정해 앞선 테스트의 잔류 비동기 로그에 오염되지 않게 한다
-            val outboxId = jdbcTemplate.latestParseOutboxIdOf(slot)
+            // 파싱 요청을 고정해 앞선 테스트의 잔류 비동기 로그에 오염되지 않게 한다
+            val requestId = jdbcTemplate.latestParseRequestIdOf(slot)
             val expectedResultLog =
-                Regex("""item\.parse\.result outbox=$outboxId result=failed reason=not_product latency=\d+ms type=link url="https://shop\.example\.com/products/not-a-product" """)
+                Regex("""item\.parse\.result request=$requestId result=failed reason=not_product latency=\d+ms type=link url="https://shop\.example\.com/products/not-a-product" """)
             assertTrue(
                 resultLogs.list.any { expectedResultLog.containsMatchIn(it.formattedMessage) },
                 "확정 실패의 item.parse.result 구조화 로그는 latency 와 url 을 남겨야 한다",

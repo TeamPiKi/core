@@ -3,13 +3,13 @@ package com.depromeet.piki.tournament.controller
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.item.domain.Item
 import com.depromeet.piki.item.domain.ItemErrorCode
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSnapshot
 import com.depromeet.piki.item.domain.ParseInput
 import com.depromeet.piki.item.domain.ParsePurpose
 import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.item.repository.ItemJpaRepository
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemSnapshotJpaRepository
 import com.depromeet.piki.notification.handler.TournamentNotificationVariables
 import com.depromeet.piki.product.domain.ProductLink
@@ -114,7 +114,7 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var wishPersistenceService: WishPersistenceService
 
-    @Autowired private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
+    @Autowired private lateinit var itemParseRequestRepository: ItemParseRequestRepository
 
     @Autowired private lateinit var jdbcTemplate: JdbcTemplate
 
@@ -2709,7 +2709,7 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
         return tournamentItemJpaRepository.save(TournamentItem(tournamentId = tournamentId, userId = owner, itemId = item.getId()))
     }
 
-    // 아이템이 확정되기 전의 출전. 상태는 최근 아웃박스가 정한다(진행 중이면 PARSING, 실패면 FAILED)
+    // 아이템이 확정되기 전의 출전. 상태는 최근 파싱 요청가 정한다(진행 중이면 PARSING, 실패면 FAILED)
     private fun saveParsingTournamentItem(
         tournamentId: Long,
         owner: UUID = userId,
@@ -2717,8 +2717,8 @@ class TournamentIntegrationTest : IntegrationTestSupport() {
         failed: Boolean = false,
     ): TournamentItem {
         val tournamentItem = tournamentItemJpaRepository.save(TournamentItem(tournamentId = tournamentId, userId = owner, itemId = null))
-        val outbox = ItemParseOutbox.of(tournamentItem.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(link)))
-        itemParseOutboxRepository.save(if (failed) outbox.failedBeforeSave() else outbox)
+        val request = ItemParseRequest.of(tournamentItem.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(link)))
+        itemParseRequestRepository.save(if (failed) request.failedBeforeSave() else request)
         return tournamentItem
     }
 

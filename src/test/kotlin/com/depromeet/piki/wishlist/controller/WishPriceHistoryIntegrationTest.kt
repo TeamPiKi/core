@@ -2,11 +2,11 @@ package com.depromeet.piki.wishlist.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.contracts.extraction.v1.ExtractionMethod
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ParseInput
 import com.depromeet.piki.item.domain.ParsePurpose
 import com.depromeet.piki.item.domain.ItemSlot
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import com.depromeet.piki.product.domain.ProductLink
@@ -49,7 +49,7 @@ class WishPriceHistoryIntegrationTest : IntegrationTestSupport() {
     private lateinit var itemSnapshotRepository: ItemSnapshotRepository
 
     @Autowired
-    private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
+    private lateinit var itemParseRequestRepository: ItemParseRequestRepository
 
     @Autowired
     private lateinit var wishRepository: WishRepository
@@ -212,11 +212,11 @@ class WishPriceHistoryIntegrationTest : IntegrationTestSupport() {
         val failedUrl = "https://shop.example.com/products/failed-only"
         val parsingWishId = saveUnresolvedWish(userId)
         val failedWishId = saveUnresolvedWish(userId)
-        itemParseOutboxRepository.save(
-            ItemParseOutbox.of(ItemSlot.wish(failedWishId), ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(failedUrl))).failedBeforeSave(),
+        itemParseRequestRepository.save(
+            ItemParseRequest.of(ItemSlot.wish(failedWishId), ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(failedUrl))).failedBeforeSave(),
         )
-        itemParseOutboxRepository.save(
-            ItemParseOutbox.of(ItemSlot.wish(parsingWishId), ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(parsingUrl))),
+        itemParseRequestRepository.save(
+            ItemParseRequest.of(ItemSlot.wish(parsingWishId), ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(parsingUrl))),
         )
 
         mockMvc

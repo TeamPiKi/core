@@ -1,13 +1,13 @@
 package com.depromeet.piki.item.service
 
 import com.depromeet.piki.item.domain.Item
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSnapshot
 import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.item.event.ItemParsingCompleted
 import com.depromeet.piki.item.event.ItemParsingFailed
 import com.depromeet.piki.item.event.ItemParsingIncomplete
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import com.depromeet.piki.product.domain.ProductLink
@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional
 class ItemParsingService(
     private val itemRepository: ItemRepository,
     private val itemSnapshotRepository: ItemSnapshotRepository,
-    private val itemParseOutboxRepository: ItemParseOutboxRepository,
+    private val itemParseRequestRepository: ItemParseRequestRepository,
     private val itemResolver: ItemResolver,
     private val itemSlots: ItemSlots,
     private val eventPublisher: ApplicationEventPublisher,
@@ -33,13 +33,13 @@ class ItemParsingService(
         requestId: Long,
         extracted: ProductSnapshot,
     ): ExtractionSettlement {
-        val request = itemParseOutboxRepository.findInProgressForUpdate(requestId) ?: return ExtractionSettlement.Superseded
+        val request = itemParseRequestRepository.findInProgressForUpdate(requestId) ?: return ExtractionSettlement.Superseded
         return settleExtracted(request, extracted)
     }
 
     @Transactional
     fun applyFailed(requestId: Long): Boolean {
-        val request = itemParseOutboxRepository.findInProgressForUpdate(requestId) ?: return false
+        val request = itemParseRequestRepository.findInProgressForUpdate(requestId) ?: return false
         settleFailed(request, observeRefresh = true)
         return true
     }
@@ -47,30 +47,30 @@ class ItemParsingService(
     // 결과 없이 기한으로 닫는 경우는 원인이 전달 중단이라 정체 URL 실패 관측(logRefreshFailure)에 남기지 않음
     @Transactional
     fun expire(requestId: Long): Boolean {
-        val request = itemParseOutboxRepository.findInProgressForUpdate(requestId) ?: return false
+        val request = itemParseRequestRepository.findInProgressForUpdate(requestId) ?: return false
         settleFailed(request, observeRefresh = false)
         return true
     }
 
     private fun settleExtracted(
-        outbox: ItemParseOutbox,
+        request: ItemParseRequest,
         extracted: ProductSnapshot,
     ): ExtractionSettlement {
         val slot =
-            when (val state = itemSlots.find(outbox.slot)) {
+            when (val state = itemSlots.find(request.slot)) {
                 is ItemSlotState.Present -> state
-                ItemSlotState.Gone -> return discard(outbox)
+                ItemSlotState.Gone -> return discard(request)
             }
         if (!ItemSnapshot.accepts(extracted)) {
-            closeFailed(outbox, slot, observeRefresh = true)
+            closeFailed(request, slot, observeRefresh = true)
             return ExtractionSettlement.Applied(ItemStatus.FAILED)
         }
-        val item = itemOf(outbox, slot, extracted.finalUrl)
+        val item = itemOf(request, slot, extracted.finalUrl)
         val version = itemSnapshotRepository.save(ItemSnapshot.extracted(item.getId(), extracted, slot.owner))
-        val fill = itemSlots.fill(outbox.slot, item.getId())
-        outbox.succeed()
+        val fill = itemSlots.fill(request.slot, item.getId())
+        request.succeed()
         when (fill) {
-            ItemSlotFill.Filled -> eventPublisher.publishEvent(parsingFact(outbox, slot, version))
+            ItemSlotFill.Filled -> eventPublisher.publishEvent(parsingFact(request, slot, version))
             // 합침 사실은 ItemSlots 가 발행한다
             is ItemSlotFill.AlreadyHeld -> Unit
         }
@@ -78,79 +78,79 @@ class ItemParsingService(
     }
 
     private fun settleFailed(
-        outbox: ItemParseOutbox,
+        request: ItemParseRequest,
         observeRefresh: Boolean,
     ) {
-        when (val state = itemSlots.find(outbox.slot)) {
-            is ItemSlotState.Present -> closeFailed(outbox, state, observeRefresh)
-            ItemSlotState.Gone -> discard(outbox)
+        when (val state = itemSlots.find(request.slot)) {
+            is ItemSlotState.Present -> closeFailed(request, state, observeRefresh)
+            ItemSlotState.Gone -> discard(request)
         }
     }
 
     // 탈퇴로 슬롯 행이 하드 삭제되면 결과를 받을 곳이 없어 알림 없이 닫는다
-    private fun discard(outbox: ItemParseOutbox): ExtractionSettlement.Discarded {
-        outbox.fail()
+    private fun discard(request: ItemParseRequest): ExtractionSettlement.Discarded {
+        request.fail()
         return ExtractionSettlement.Discarded
     }
 
     // 아이템 행을 잠가 토너먼트 시작과 버전 생성을 직렬화한다
     private fun itemOf(
-        outbox: ItemParseOutbox,
+        request: ItemParseRequest,
         slot: ItemSlotState.Present,
         finalUrl: ProductLink?,
     ): Item {
-        val resolvedId = slot.itemId ?: itemResolver.resolve(outbox.input, finalUrl).getId()
+        val resolvedId = slot.itemId ?: itemResolver.resolve(request.input, finalUrl).getId()
         val item = itemRepository.findByIdForUpdate(resolvedId) ?: error("item $resolvedId 이 없다")
         slot.itemId?.let { itemResolver.warnIfDrifted(item, finalUrl) }
         return item
     }
 
     private fun closeFailed(
-        outbox: ItemParseOutbox,
+        request: ItemParseRequest,
         slot: ItemSlotState.Present,
         observeRefresh: Boolean,
     ) {
-        outbox.fail()
-        publishFailed(outbox, slot)
-        if (observeRefresh && outbox.isRefresh()) logRefreshFailure(outbox, slot)
+        request.fail()
+        publishFailed(request, slot)
+        if (observeRefresh && request.isRefresh()) logRefreshFailure(request, slot)
     }
 
     private fun publishFailed(
-        outbox: ItemParseOutbox,
+        request: ItemParseRequest,
         slot: ItemSlotState.Present,
     ) {
         eventPublisher.publishEvent(
             ItemParsingFailed(
-                slot = outbox.slot,
+                slot = request.slot,
                 owner = slot.owner,
-                refresh = outbox.isRefresh(),
+                refresh = request.isRefresh(),
             ),
         )
     }
 
     // 정체 URL 은 리다이렉트의 끝이라 앞선 홉이 만든 쿠키·상태 없이는 안 열리는 페이지일 수 있다. 대응 코드를 두기 전에 실제로 생기는지 본다
     private fun logRefreshFailure(
-        outbox: ItemParseOutbox,
+        request: ItemParseRequest,
         slot: ItemSlotState.Present,
     ) {
         log.error(
-            "item.refresh.failed outbox={} item={} url=\"{}\" 정체 URL 로 다시 가져오지 못함",
-            outbox.getId(),
+            "item.refresh.failed request={} item={} url=\"{}\" 정체 URL 로 다시 가져오지 못함",
+            request.getId(),
             slot.itemId,
-            outbox.inputValue,
+            request.inputValue,
         )
     }
 
     private fun parsingFact(
-        outbox: ItemParseOutbox,
+        request: ItemParseRequest,
         slot: ItemSlotState.Present,
         version: ItemSnapshot,
     ): Any {
-        val refresh = outbox.isRefresh()
+        val refresh = request.isRefresh()
         return if (version.isReady()) {
-            ItemParsingCompleted(outbox.slot, slot.owner, version.itemId, version.getId(), refresh)
+            ItemParsingCompleted(request.slot, slot.owner, version.itemId, version.getId(), refresh)
         } else {
-            ItemParsingIncomplete(outbox.slot, slot.owner, version.itemId, version.getId(), refresh)
+            ItemParsingIncomplete(request.slot, slot.owner, version.itemId, version.getId(), refresh)
         }
     }
 }

@@ -1,6 +1,6 @@
 package com.depromeet.piki.item.domain
 
-// 저장하지 않는다. 카드의 아이템·버전·최근 아웃박스에서 계산한다.
+// 저장하지 않는다. 카드의 아이템·버전·최근 파싱 요청에서 계산한다.
 enum class ItemStatus(
     val description: String,
 ) {

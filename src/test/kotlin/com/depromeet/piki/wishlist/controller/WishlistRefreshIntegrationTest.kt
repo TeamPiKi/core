@@ -1,13 +1,13 @@
 package com.depromeet.piki.wishlist.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ItemSnapshot
 import com.depromeet.piki.item.domain.ParseInput
 import com.depromeet.piki.item.domain.ParsePurpose
 import com.depromeet.piki.item.domain.ParseRequestStatus
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import com.depromeet.piki.notification.domain.NotificationType
@@ -66,7 +66,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
     private lateinit var itemSnapshotRepository: ItemSnapshotRepository
 
     @Autowired
-    private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
+    private lateinit var itemParseRequestRepository: ItemParseRequestRepository
 
     @Autowired
     private lateinit var wishRepository: WishRepository
@@ -149,7 +149,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
                     .andExpect(jsonPath("$.data.item.name").value("옛 상품"))
             }
 
-            assertEquals(1, countParseOutbox(ItemSlot.wish(wishId)))
+            assertEquals(1, countParseRequests(ItemSlot.wish(wishId)))
             assertEquals(1, versionsOf(itemId).size)
         } finally {
             cleanup(userId)
@@ -233,7 +233,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
         try {
             val url = "https://shop.example.com/products/failed"
             val wish = wishRepository.save(Wish(userId = userId, itemId = null))
-            itemParseOutboxRepository.save(failedOutbox(wish.slot, url))
+            itemParseRequestRepository.save(failedRequest(wish.slot, url))
 
             mockMvc
                 .perform(
@@ -243,7 +243,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
                 .andExpect(jsonPath("$.code").value("WISH-008"))
                 .andExpect(jsonPath("$.detail").value("추출에 실패한 항목은 새로고침 대신 정보를 직접 입력해 복구해 주세요."))
 
-            assertEquals(1, countParseOutbox(wish.slot))
+            assertEquals(1, countParseRequests(wish.slot))
         } finally {
             cleanup(userId)
         }
@@ -259,7 +259,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
             val url = "https://shop.example.com/products/refresh-failed-before"
             val (wishId, itemId, _) = saveReadyWish(userId, url, "옛 상품", 10_000)
             val slot = ItemSlot.wish(wishId)
-            itemParseOutboxRepository.save(failedOutbox(slot, url))
+            itemParseRequestRepository.save(failedRequest(slot, url))
 
             mockMvc
                 .perform(
@@ -270,7 +270,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
                 .andExpect(jsonPath("$.data.item.status").value("READY"))
                 .andExpect(jsonPath("$.data.item.refreshing").value(true))
 
-            assertEquals(2, countParseOutbox(slot))
+            assertEquals(2, countParseRequests(slot))
             assertEquals(ParseRequestStatus.PENDING, jdbcTemplate.parseRequestStatusOf(slot))
         } finally {
             cleanup(userId)
@@ -352,7 +352,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
             val url = "https://shop.example.com/products/input-while-refreshing"
             val (wishId, itemId, _) = saveReadyWish(userId, url, "기계 값", 10_000)
             val slot = ItemSlot.wish(wishId)
-            itemParseOutboxRepository.save(ItemParseOutbox.of(slot, ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))))
+            itemParseRequestRepository.save(ItemParseRequest.of(slot, ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))))
 
             mockMvc
                 .perform(
@@ -380,7 +380,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
         try {
             val url = "https://shop.example.com/products/refresh-parsing"
             val wish = wishRepository.save(Wish(userId = userId, itemId = null))
-            itemParseOutboxRepository.save(ItemParseOutbox.of(wish.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))))
+            itemParseRequestRepository.save(ItemParseRequest.of(wish.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))))
 
             mockMvc
                 .perform(
@@ -392,7 +392,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
                 .andExpect(jsonPath("$.data.item.refreshing").value(false))
                 .andExpect(jsonPath("$.data.item.sourceUrl").value(url))
 
-            assertEquals(1, countParseOutbox(wish.slot))
+            assertEquals(1, countParseRequests(wish.slot))
         } finally {
             cleanup(userId)
         }
@@ -417,11 +417,11 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
         val versionId: Long,
     )
 
-    private fun failedOutbox(
+    private fun failedRequest(
         slot: ItemSlot,
         url: String,
-    ): ItemParseOutbox =
-        ItemParseOutbox.of(slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))).failedBeforeSave()
+    ): ItemParseRequest =
+        ItemParseRequest.of(slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))).failedBeforeSave()
 
     private fun buildMockMvc(): MockMvc =
         MockMvcBuilders
@@ -442,7 +442,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
 
     private fun versionsOf(itemId: Long): List<ItemSnapshot> = itemSnapshotRepository.findAllByItemIds(listOf(itemId))
 
-    private fun countParseOutbox(slot: ItemSlot): Int =
+    private fun countParseRequests(slot: ItemSlot): Int =
         jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
             Int::class.java,

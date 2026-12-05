@@ -2,7 +2,7 @@ package com.depromeet.piki.tournament.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.support.IntegrationTestSupport
-import com.depromeet.piki.support.deleteParseOutboxOf
+import com.depromeet.piki.support.deleteParseRequestsOf
 import com.depromeet.piki.support.presignImages
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.tournament.domain.TournamentItem
@@ -135,7 +135,7 @@ class TournamentItemImageAddConcurrencyIntegrationTest : IntegrationTestSupport(
             assertEquals(32, tournamentItemJpaRepository.findAllByTournamentIdAndNotDeleted(tournamentId).size)
         } finally {
             if (tournamentId != 0L) {
-                jdbcTemplate.deleteParseOutboxOf(
+                jdbcTemplate.deleteParseRequestsOf(
                     tournamentItemJpaRepository.findAllByTournamentIdAndNotDeleted(tournamentId).map { it.slot },
                 )
                 jdbcTemplate.update("DELETE FROM tournament_items WHERE tournament_id = ?", tournamentId)

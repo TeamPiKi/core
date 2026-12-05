@@ -29,7 +29,7 @@ import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// confirm 이 아웃박스를 커밋해야 dispatch 가 집으므로 @Transactional 없이 격리 userId 와 cleanup 으로 정리한다
+// confirm 이 파싱 요청을 커밋해야 하므로 @Transactional 없이 격리 userId 와 cleanup 으로 정리한다
 class WishlistImagePresignedIntegrationTest : IntegrationTestSupport() {
     @Autowired
     private lateinit var webApplicationContext: WebApplicationContext
@@ -248,7 +248,7 @@ class WishlistImagePresignedIntegrationTest : IntegrationTestSupport() {
                 ).andExpect(status().isCreated)
                 .andExpect(jsonPath("$.data.length()").value(2))
 
-            // raw 는 S3 에 남아 검증은 통과한다. 아웃박스의 이미지 키 유일 제약이 중복 등록을 거른다
+            // raw 는 S3 에 남아 검증은 통과한다. 파싱 요청의 이미지 키 유일 제약이 중복 등록을 거른다
             mockMvc
                 .perform(
                     post("/api/v1/wishlists/images/confirm")

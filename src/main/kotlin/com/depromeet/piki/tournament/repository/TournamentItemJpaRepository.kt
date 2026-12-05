@@ -61,7 +61,7 @@ interface TournamentItemJpaRepository : JpaRepository<TournamentItem, Long> {
 
     // 같은 입력으로 파싱을 요청한 적 있는 출전. 한 토너먼트의 출전으로 먼저 좁혀져 입력 인덱스가 필요 없다
     @Query(
-        "SELECT t.id FROM TournamentItem t, ItemParseOutbox o " +
+        "SELECT t.id FROM TournamentItem t, ItemParseRequest o " +
             "WHERE o.slotType = com.depromeet.piki.item.domain.ItemSlotType.TOURNAMENT_ITEM AND o.slotId = t.id " +
             "AND t.tournamentId = :tournamentId AND t.deletedAt IS NULL AND o.normalizedInput = :value",
     )
@@ -80,7 +80,7 @@ interface TournamentItemJpaRepository : JpaRepository<TournamentItem, Long> {
     ): List<Long>
 
     @Query(
-        "SELECT o.normalizedInput FROM TournamentItem t, ItemParseOutbox o " +
+        "SELECT o.normalizedInput FROM TournamentItem t, ItemParseRequest o " +
             "WHERE o.slotType = com.depromeet.piki.item.domain.ItemSlotType.TOURNAMENT_ITEM AND o.slotId = t.id " +
             "AND t.tournamentId = :tournamentId AND t.deletedAt IS NULL AND o.normalizedInput IN :values",
     )

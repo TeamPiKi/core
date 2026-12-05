@@ -1,16 +1,16 @@
 package com.depromeet.piki.item.repository
 
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ItemSlotType
 import java.time.LocalDateTime
 
-interface ItemParseOutboxRepository {
-    fun save(request: ItemParseOutbox): ItemParseOutbox
+interface ItemParseRequestRepository {
+    fun save(request: ItemParseRequest): ItemParseRequest
 
-    fun findById(id: Long): ItemParseOutbox?
+    fun findById(id: Long): ItemParseRequest?
 
-    fun findInProgressForUpdate(id: Long): ItemParseOutbox?
+    fun findInProgressForUpdate(id: Long): ItemParseRequest?
 
     fun findInProgressIdsCreatedBefore(
         before: LocalDateTime,
@@ -20,7 +20,7 @@ interface ItemParseOutboxRepository {
     fun findLatestBySlots(
         type: ItemSlotType,
         ids: Collection<Long>,
-    ): List<ItemParseOutbox>
+    ): List<ItemParseRequest>
 
-    fun findLatestBySlot(slot: ItemSlot): ItemParseOutbox?
+    fun findLatestBySlot(slot: ItemSlot): ItemParseRequest?
 }

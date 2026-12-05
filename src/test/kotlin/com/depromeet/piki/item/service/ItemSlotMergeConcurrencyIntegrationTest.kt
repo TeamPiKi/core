@@ -4,19 +4,19 @@ import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import com.depromeet.piki.image.domain.ProductImage
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ParseInput
 import com.depromeet.piki.item.domain.ParsePurpose
 import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.item.repository.ItemJpaRepository
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.deleteItems
-import com.depromeet.piki.support.deleteParseOutboxOf
+import com.depromeet.piki.support.deleteParseRequestsOf
 import com.depromeet.piki.support.deleteWishDataOf
-import com.depromeet.piki.support.latestParseOutboxIdOf
+import com.depromeet.piki.support.latestParseRequestIdOf
 import com.depromeet.piki.support.linkItem
 import com.depromeet.piki.support.parseRequestStatusOf
 import com.depromeet.piki.support.runningQueries
@@ -60,7 +60,7 @@ class ItemSlotMergeConcurrencyIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var itemJpaRepository: ItemJpaRepository
 
-    @Autowired private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
+    @Autowired private lateinit var itemParseRequestRepository: ItemParseRequestRepository
 
     @Autowired private lateinit var tournamentItemRepository: TournamentItemRepository
 
@@ -95,8 +95,8 @@ class ItemSlotMergeConcurrencyIntegrationTest : IntegrationTestSupport() {
         val entries =
             listOf("a", "b").map { suffix ->
                 val entry = tournamentItemRepository.save(TournamentItem(tournamentId = tournamentId, userId = owner, itemId = null))
-                itemParseOutboxRepository.save(
-                    ItemParseOutbox.of(entry.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse("https://short.example.com/$suffix-$tournamentId"))),
+                itemParseRequestRepository.save(
+                    ItemParseRequest.of(entry.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse("https://short.example.com/$suffix-$tournamentId"))),
                 )
                 entry.slot
             }
@@ -113,7 +113,7 @@ class ItemSlotMergeConcurrencyIntegrationTest : IntegrationTestSupport() {
                 )
             assertEquals(listOf(item.getId()), live)
         } finally {
-            jdbcTemplate.deleteParseOutboxOf(entries)
+            jdbcTemplate.deleteParseRequestsOf(entries)
             jdbcTemplate.update("DELETE FROM tournament_items WHERE tournament_id = ?", tournamentId)
             jdbcTemplate.deleteItems(listOf(item.getId()))
         }
@@ -215,7 +215,7 @@ class ItemSlotMergeConcurrencyIntegrationTest : IntegrationTestSupport() {
         try {
             val confirmations =
                 slots.map { slot ->
-                    val result = successResultOf(jdbcTemplate.latestParseOutboxIdOf(slot), finalUrl)
+                    val result = successResultOf(jdbcTemplate.latestParseRequestIdOf(slot), finalUrl)
                     executor.submit {
                         ready.countDown()
                         start.await()
