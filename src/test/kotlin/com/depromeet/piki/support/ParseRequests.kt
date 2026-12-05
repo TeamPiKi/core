@@ -25,7 +25,7 @@ fun ItemParsingService.failLatest(
 
 fun JdbcTemplate.parseRequestStatusOf(slot: ItemSlot): ParseRequestStatus =
     queryForObject(
-        "SELECT status FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ? ORDER BY id DESC LIMIT 1",
+        "SELECT status FROM item_parse_requests WHERE slot_type = ? AND slot_id = ? ORDER BY id DESC LIMIT 1",
         String::class.java,
         slot.type.name,
         slot.id,
@@ -39,7 +39,7 @@ fun JdbcTemplate.deleteItems(itemIds: Collection<Long>) {
 }
 
 fun JdbcTemplate.deleteParseRequestsOf(slots: Collection<ItemSlot>) {
-    slots.forEach { update("DELETE FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?", it.type.name, it.id) }
+    slots.forEach { update("DELETE FROM item_parse_requests WHERE slot_type = ? AND slot_id = ?", it.type.name, it.id) }
 }
 
 private fun EntityManager.latestParseRequestIdOf(slot: ItemSlot): Long {

@@ -91,7 +91,7 @@ class ItemParseResultIntegrationTest : IntegrationTestSupport() {
     @Test
     fun `기한이 지나도록 결과가 없는 요청은 실패로 닫히고 파싱 실패 사실을 발행한다`() {
         val wish = registerWish("https://www.musinsa.com/products/8300005")
-        jdbcTemplate.update("UPDATE item_parse_outbox SET created_at = created_at - INTERVAL 10 MINUTE WHERE id = ?", requestIdOf(wish))
+        jdbcTemplate.update("UPDATE item_parse_requests SET created_at = created_at - INTERVAL 10 MINUTE WHERE id = ?", requestIdOf(wish))
         entityManager.clear()
 
         parseRequestDeadline.closeOverdue(Duration.ofMinutes(7))
@@ -125,7 +125,7 @@ class ItemParseResultIntegrationTest : IntegrationTestSupport() {
     private fun requestIdOf(wish: Wish): Long {
         entityManager.flush()
         return jdbcTemplate.queryForObject(
-            "SELECT MAX(id) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
+            "SELECT MAX(id) FROM item_parse_requests WHERE slot_type = ? AND slot_id = ?",
             Long::class.java,
             wish.slot.type.name,
             wish.slot.id,
