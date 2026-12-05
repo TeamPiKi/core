@@ -444,7 +444,7 @@ class WishlistRefreshIntegrationTest : IntegrationTestSupport() {
 
     private fun countParseRequests(slot: ItemSlot): Int =
         jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
+            "SELECT COUNT(*) FROM item_parse_requests WHERE slot_type = ? AND slot_id = ?",
             Int::class.java,
             slot.type.name,
             slot.id,

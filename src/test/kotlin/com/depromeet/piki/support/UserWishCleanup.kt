@@ -23,7 +23,7 @@ fun JdbcTemplate.wishItemIdOf(wishId: Long): Long? =
 
 fun JdbcTemplate.latestParseRequestIdOf(slot: ItemSlot): Long =
     queryForObject(
-        "SELECT id FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ? ORDER BY id DESC LIMIT 1",
+        "SELECT id FROM item_parse_requests WHERE slot_type = ? AND slot_id = ? ORDER BY id DESC LIMIT 1",
         Long::class.java,
         slot.type.name,
         slot.id,

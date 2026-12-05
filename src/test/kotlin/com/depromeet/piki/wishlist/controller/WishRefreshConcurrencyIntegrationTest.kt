@@ -122,7 +122,7 @@ class WishRefreshConcurrencyIntegrationTest : IntegrationTestSupport() {
             assertEquals(0, statusOther.get())
             val requestCount =
                 jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
+                    "SELECT COUNT(*) FROM item_parse_requests WHERE slot_type = ? AND slot_id = ?",
                     Int::class.java,
                     wish.slot.type.name,
                     wish.slot.id,

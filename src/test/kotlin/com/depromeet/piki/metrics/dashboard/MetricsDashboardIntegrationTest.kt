@@ -359,7 +359,7 @@ class MetricsDashboardIntegrationTest : IntegrationTestSupport() {
         at: String,
     ) {
         jdbcTemplate.update(
-            "INSERT INTO item_parse_outbox (slot_type, slot_id, purpose, input_type, input_value, status, created_at, updated_at) " +
+            "INSERT INTO item_parse_requests (slot_type, slot_id, purpose, input_type, input_value, status, created_at, updated_at) " +
                 "VALUES (?, ?, 'REGISTER', ?, ?, ?, ?, ?)",
             slotType,
             slotId,

@@ -333,7 +333,7 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
     private fun latestRequestIdOf(slot: ItemSlot): Long {
         entityManager.flush()
         return jdbcTemplate.queryForObject(
-            "SELECT MAX(id) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
+            "SELECT MAX(id) FROM item_parse_requests WHERE slot_type = ? AND slot_id = ?",
             Long::class.java,
             slot.type.name,
             slot.id,
@@ -343,7 +343,7 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
     private fun requestCountOf(slot: ItemSlot): Int {
         entityManager.flush()
         return jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
+            "SELECT COUNT(*) FROM item_parse_requests WHERE slot_type = ? AND slot_id = ?",
             Int::class.java,
             slot.type.name,
             slot.id,
