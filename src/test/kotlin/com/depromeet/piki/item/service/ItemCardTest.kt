@@ -4,7 +4,7 @@ import com.depromeet.piki.contracts.extraction.v1.ExtractionMethod
 import com.depromeet.piki.image.domain.ProductImageKey
 import com.depromeet.piki.item.domain.ItemErrorCode
 import com.depromeet.piki.item.domain.ItemException
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ItemSnapshot
 import com.depromeet.piki.item.domain.ItemStatus
@@ -135,10 +135,10 @@ class ItemCardTest {
         assertNull(ItemCard.Resolved(item = imageItem(), display = version(), refreshing = false).sourceLink)
     }
 
-    private fun request(input: ParseInput = ParseInput.Link(ProductLink.parse("https://shop.example.com/products/1"))): ItemParseOutbox =
-        ItemParseOutbox.of(ItemSlot.wish(1L), ParsePurpose.REGISTER, input)
+    private fun request(input: ParseInput = ParseInput.Link(ProductLink.parse("https://shop.example.com/products/1"))): ItemParseRequest =
+        ItemParseRequest.of(ItemSlot.wish(1L), ParsePurpose.REGISTER, input)
 
-    private fun failedRequest(): ItemParseOutbox = request().failedBeforeSave()
+    private fun failedRequest(): ItemParseRequest = request().failedBeforeSave()
 
     private fun fullInput(): UserInput = UserInput(name = "직접 입력", price = 5_000, imageUrl = "https://img.example.com/m.png", currency = "KRW", originalPrice = null)
 

@@ -1,11 +1,11 @@
 package com.depromeet.piki.wishlist.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ParseInput
 import com.depromeet.piki.item.domain.ParsePurpose
 import com.depromeet.piki.item.domain.ItemSlot
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import com.depromeet.piki.item.service.ItemParsingService
@@ -45,7 +45,7 @@ class WishDisplayIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var itemSnapshotRepository: ItemSnapshotRepository
 
-    @Autowired private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
+    @Autowired private lateinit var itemParseRequestRepository: ItemParseRequestRepository
 
     @Autowired private lateinit var wishRepository: WishRepository
 
@@ -133,7 +133,7 @@ class WishDisplayIntegrationTest : IntegrationTestSupport() {
         val itemId = saveItem(url)
         saveVersion(itemId, "기계값", 100_000, false, by = userA)
         val wishId = saveWish(userA, itemId)
-        itemParseOutboxRepository.save(ItemParseOutbox.of(ItemSlot.wish(wishId), ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))))
+        itemParseRequestRepository.save(ItemParseRequest.of(ItemSlot.wish(wishId), ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))))
 
         mockMvc
             .perform(get("/api/v1/wishlists").header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userA)}"))
@@ -155,7 +155,7 @@ class WishDisplayIntegrationTest : IntegrationTestSupport() {
         saveVersion(itemId, "기계값", 100_000, false, by = userA)
         saveWish(userA, itemId)
         val wishOfB = saveWish(userB, itemId)
-        itemParseOutboxRepository.save(ItemParseOutbox.of(ItemSlot.wish(wishOfB), ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))))
+        itemParseRequestRepository.save(ItemParseRequest.of(ItemSlot.wish(wishOfB), ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))))
         saveVersion(itemId, "B의 미완", null, false, by = userB)
 
         mockMvc
@@ -176,8 +176,8 @@ class WishDisplayIntegrationTest : IntegrationTestSupport() {
         saveVersion(itemId, "수기 복구값", 70_000, true, by = userA)
         val wishId = saveWish(userA, itemId)
         val failedRefresh =
-            ItemParseOutbox.of(ItemSlot.wish(wishId), ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))).failedBeforeSave()
-        itemParseOutboxRepository.save(failedRefresh)
+            ItemParseRequest.of(ItemSlot.wish(wishId), ParsePurpose.REFRESH, ParseInput.Link(ProductLink.parse(url))).failedBeforeSave()
+        itemParseRequestRepository.save(failedRefresh)
 
         mockMvc
             .perform(get("/api/v1/wishlists").header(HttpHeaders.AUTHORIZATION, "Bearer ${memberToken(userA)}"))
@@ -214,7 +214,7 @@ class WishDisplayIntegrationTest : IntegrationTestSupport() {
         val shortUrl = "https://link.shorty.io/display-9"
         val finalUrl = "https://shop.example.com/products/display-9"
         val wish = wishRepository.save(Wish(userId = userA, itemId = null))
-        itemParseOutboxRepository.save(ItemParseOutbox.of(wish.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(shortUrl))))
+        itemParseRequestRepository.save(ItemParseRequest.of(wish.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(shortUrl))))
 
         expectSource(mockMvc, userA, wish.getId(), shortUrl, "shorty")
 

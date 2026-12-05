@@ -2,7 +2,7 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.item.domain.ItemStatus
 
-// 추출 결과를 아웃박스에 기록한 결과. 기록되지 않은 두 경우는 정상 흐름이라 예외가 아니다
+// 추출 결과를 파싱 요청에 반영한 결과. 반영하지 않은 두 경우도 정상 흐름이라 예외로 두지 않음
 sealed interface ExtractionSettlement {
     data class Applied(
         val status: ItemStatus,

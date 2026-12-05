@@ -2,7 +2,7 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.item.domain.Item
 import com.depromeet.piki.item.domain.ItemException
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSnapshot
 import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.item.domain.ParseInput
@@ -35,7 +35,7 @@ sealed interface ItemCard {
     }
 
     data class Unresolved(
-        private val latestRequest: ItemParseOutbox,
+        private val latestRequest: ItemParseRequest,
     ) : ItemCard {
         override val status: ItemStatus get() = if (latestRequest.isFailed()) ItemStatus.FAILED else ItemStatus.PARSING
         override val display: ItemSnapshot? get() = null

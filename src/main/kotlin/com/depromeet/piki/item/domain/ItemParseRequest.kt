@@ -11,7 +11,7 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "item_parse_outbox")
-class ItemParseOutbox(
+class ItemParseRequest(
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
@@ -65,8 +65,8 @@ class ItemParseOutbox(
             slot: ItemSlot,
             purpose: ParsePurpose,
             input: ParseInput,
-        ): ItemParseOutbox =
-            ItemParseOutbox(
+        ): ItemParseRequest =
+            ItemParseRequest(
                 slotType = slot.type,
                 slotId = slot.id,
                 purpose = purpose,

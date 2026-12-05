@@ -2,7 +2,7 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.contracts.extraction.v1.ExtractionMethod
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.item.domain.ParseInput
@@ -10,7 +10,7 @@ import com.depromeet.piki.item.domain.ParsePurpose
 import com.depromeet.piki.item.event.ItemParseRequested
 import com.depromeet.piki.item.event.ItemParsingCompleted
 import com.depromeet.piki.item.event.ItemSlotMerged
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.product.domain.ParseInputType
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.service.ProductSnapshot
@@ -72,13 +72,13 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var tournamentItemRepository: TournamentItemRepository
 
-    @Autowired private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
+    @Autowired private lateinit var itemParseRequestRepository: ItemParseRequestRepository
 
     @Test
     fun `링크로 위시를 담으면 그 요청 행의 id 와 입력으로 파싱 요청 사실을 발행한다`() {
         val result = wishPersistenceService.persist(RegisterWishFromUrlCommand(newMember(), ProductLink.parse("https://www.musinsa.com/products/8100020")))
 
-        val expected = ItemParseRequested(latestOutboxIdOf(result.wish.slot), ParseInputType.LINK, "https://www.musinsa.com/products/8100020")
+        val expected = ItemParseRequested(latestRequestIdOf(result.wish.slot), ParseInputType.LINK, "https://www.musinsa.com/products/8100020")
         assertEquals(listOf(expected), applicationEvents.stream(ItemParseRequested::class.java).toList())
     }
 
@@ -105,8 +105,8 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
         val second = wishPersistenceService.persist(RegisterWishFromUrlCommand(newMember(), ProductLink.parse(url)))
 
         assertNull(second.wish.itemId)
-        assertEquals(1, outboxCountOf(first.wish.slot))
-        assertEquals(1, outboxCountOf(second.wish.slot))
+        assertEquals(1, requestCountOf(first.wish.slot))
+        assertEquals(1, requestCountOf(second.wish.slot))
     }
 
     @Test
@@ -118,7 +118,7 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
 
         assertNull(second.wish.itemId)
         assertEquals(ItemStatus.PARSING, second.card.status)
-        assertEquals(1, outboxCountOf(second.wish.slot))
+        assertEquals(1, requestCountOf(second.wish.slot))
     }
 
     @Test
@@ -270,7 +270,7 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
         val first = tournamentItemRepository.save(TournamentItem(tournamentId = 8100012L, userId = owner, itemId = null))
         val second = tournamentItemRepository.save(TournamentItem(tournamentId = 8100012L, userId = owner, itemId = null))
         listOf(first to "https://musinsa.onelink.me/PvkC/merge0012", second to finalUrl).forEach { (entry, url) ->
-            itemParseOutboxRepository.save(ItemParseOutbox.of(entry.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))))
+            itemParseRequestRepository.save(ItemParseRequest.of(entry.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))))
         }
         complete(first.slot, finalUrl)
 
@@ -330,7 +330,7 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
     private fun publicationListenersOf(eventType: Class<*>): List<String> =
         jdbcTemplate.queryForList("SELECT LISTENER_ID FROM EVENT_PUBLICATION WHERE EVENT_TYPE = ?", String::class.java, eventType.name).filterNotNull()
 
-    private fun latestOutboxIdOf(slot: ItemSlot): Long {
+    private fun latestRequestIdOf(slot: ItemSlot): Long {
         entityManager.flush()
         return jdbcTemplate.queryForObject(
             "SELECT MAX(id) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
@@ -340,7 +340,7 @@ class ItemSharingIntegrationTest : IntegrationTestSupport() {
         ) ?: error("$slot 의 파싱 요청 행이 없다")
     }
 
-    private fun outboxCountOf(slot: ItemSlot): Int {
+    private fun requestCountOf(slot: ItemSlot): Int {
         entityManager.flush()
         return jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",

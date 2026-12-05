@@ -3,7 +3,7 @@ package com.depromeet.piki.item.service
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ItemSnapshot
 import com.depromeet.piki.item.domain.UserInputValues
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import org.springframework.stereotype.Service
@@ -15,7 +15,7 @@ import java.util.UUID
 class UserInputRecorder(
     private val itemRepository: ItemRepository,
     private val itemSnapshotRepository: ItemSnapshotRepository,
-    private val itemParseOutboxRepository: ItemParseOutboxRepository,
+    private val itemParseRequestRepository: ItemParseRequestRepository,
     private val itemResolver: ItemResolver,
     private val itemSlots: ItemSlots,
 ) {
@@ -34,7 +34,7 @@ class UserInputRecorder(
     }
 
     private fun requestedItemIdOf(slot: ItemSlot): Long {
-        val latest = itemParseOutboxRepository.findLatestBySlot(slot) ?: error("슬롯 ${slot.type} ${slot.id} 의 요청이 없다")
+        val latest = itemParseRequestRepository.findLatestBySlot(slot) ?: error("슬롯 ${slot.type} ${slot.id} 의 요청이 없다")
         return itemResolver.resolve(latest.input, finalUrl = null).getId()
     }
 }

@@ -2,11 +2,11 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.item.domain.CardQuery
 import com.depromeet.piki.item.domain.Item
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ItemSnapshot
 import com.depromeet.piki.item.domain.ItemVersions
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import org.springframework.stereotype.Component
@@ -16,7 +16,7 @@ import java.time.LocalDateTime
 class ItemCardService(
     private val itemRepository: ItemRepository,
     private val itemSnapshotRepository: ItemSnapshotRepository,
-    private val itemParseOutboxRepository: ItemParseOutboxRepository,
+    private val itemParseRequestRepository: ItemParseRequestRepository,
 ) {
     fun cardOf(query: CardQuery): ItemCard = cardsOf(listOf(query)).getValue(query)
 
@@ -43,7 +43,7 @@ class ItemCardService(
 
     private fun cardFor(
         query: CardQuery,
-        latestRequests: Map<ItemSlot, ItemParseOutbox>,
+        latestRequests: Map<ItemSlot, ItemParseRequest>,
         itemsById: Map<Long, Item>,
         versionsByScope: Map<VersionScope, ItemVersions>,
     ): ItemCard {
@@ -59,23 +59,23 @@ class ItemCardService(
     // 아이템이 없는 카드는 요청과 함께 생기므로 요청이 없을 수 없다
     private fun unresolvedCardOf(
         slot: ItemSlot,
-        latestRequests: Map<ItemSlot, ItemParseOutbox>,
+        latestRequests: Map<ItemSlot, ItemParseRequest>,
     ): ItemCard {
         val request = latestRequests[slot] ?: error("$slot 는 아이템도 요청도 없다")
         return ItemCard.Unresolved(request)
     }
 
-    // 위시를 토너먼트에 담은 카드와 아웃박스 이전에 만든 카드는 자기 요청이 없다. 요청이 없으면 새로고침 중일 수도 없다
+    // 위시를 토너먼트에 담은 카드와 파싱 요청 표 이전에 만든 카드는 자기 요청이 없다. 요청이 없으면 새로고침 중일 수도 없다
     private fun isRefreshing(
         slot: ItemSlot,
-        latestRequests: Map<ItemSlot, ItemParseOutbox>,
+        latestRequests: Map<ItemSlot, ItemParseRequest>,
     ): Boolean = latestRequests[slot]?.isInProgress() ?: false
 
-    private fun latestRequestsOf(slots: Collection<ItemSlot>): Map<ItemSlot, ItemParseOutbox> {
+    private fun latestRequestsOf(slots: Collection<ItemSlot>): Map<ItemSlot, ItemParseRequest> {
         val idsByType = slots.groupBy({ it.type }, { it.id })
         val latestRequests =
             idsByType.flatMap { (type, ids) ->
-                itemParseOutboxRepository.findLatestBySlots(type, ids.distinct())
+                itemParseRequestRepository.findLatestBySlots(type, ids.distinct())
             }
         return latestRequests.associateBy { it.slot }
     }

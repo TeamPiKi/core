@@ -47,7 +47,7 @@ class ParseResultConsumer(
         result: ParseResultMessage,
         cause: Throwable,
     ) {
-        log.warn("item.parse.error outbox={} reason={} READY 전이 거부", result.requestId, ParseFailureReason.READY_REJECTED.metricLabel, cause)
+        log.warn("item.parse.error request={} reason={} READY 전이 거부", result.requestId, ParseFailureReason.READY_REJECTED.metricLabel, cause)
         close(result, ParseFailureReason.READY_REJECTED)
     }
 

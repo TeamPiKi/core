@@ -1,12 +1,12 @@
 package com.depromeet.piki.wishlist.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
-import com.depromeet.piki.item.domain.ItemParseOutbox
+import com.depromeet.piki.item.domain.ItemParseRequest
 import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.item.domain.ParseInput
 import com.depromeet.piki.item.domain.ParsePurpose
 import com.depromeet.piki.item.repository.ItemJpaRepository
-import com.depromeet.piki.item.repository.ItemParseOutboxRepository
+import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemSnapshotJpaRepository
 import com.depromeet.piki.item.service.ExtractionSettlement
 import com.depromeet.piki.item.service.ItemParsingService
@@ -54,7 +54,7 @@ class WishRefreshConcurrencyIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var itemSnapshotJpaRepository: ItemSnapshotJpaRepository
 
-    @Autowired private lateinit var itemParseOutboxRepository: ItemParseOutboxRepository
+    @Autowired private lateinit var itemParseRequestRepository: ItemParseRequestRepository
 
     @Autowired private lateinit var itemParsingService: ItemParsingService
 
@@ -64,7 +64,7 @@ class WishRefreshConcurrencyIntegrationTest : IntegrationTestSupport() {
 
     @Test
     fun `같은 위시를 동시에 두 번 새로고침해도 행 락으로 직렬화되어 파싱 요청이 하나만 쌓인다`() {
-        // 락이 없으면 두 요청이 모두 진행 중 요청 없음을 읽고 각자 아웃박스를 쌓아 추출이 중복된다
+        // 락이 없으면 두 요청이 모두 진행 중 요청 없음을 읽고 각자 파싱 요청을 쌓아 추출이 중복된다
         val userId = UUID.randomUUID()
         userJpaRepository.save(
             User(id = userId, nickname = "refresh", profileImage = "https://cdn.example.com/o.jpg", identityType = IdentityType.MEMBER),
@@ -120,14 +120,14 @@ class WishRefreshConcurrencyIntegrationTest : IntegrationTestSupport() {
 
             assertEquals(2, status200.get(), "두 요청 모두 200 이어야 한다(생성 + 멱등)")
             assertEquals(0, statusOther.get())
-            val outboxCount =
+            val requestCount =
                 jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM item_parse_outbox WHERE slot_type = ? AND slot_id = ?",
                     Int::class.java,
                     wish.slot.type.name,
                     wish.slot.id,
                 )
-            assertEquals(1, outboxCount, "락이 없으면 동시 생성으로 2")
+            assertEquals(1, requestCount, "락이 없으면 동시 생성으로 2")
         } finally {
             jdbcTemplate.deleteWishDataOf(userId)
             jdbcTemplate.update("DELETE FROM users WHERE id = ?", uuidToBytes(userId))
@@ -142,9 +142,9 @@ class WishRefreshConcurrencyIntegrationTest : IntegrationTestSupport() {
         )
         val url = "https://shop.example.com/products/race-memo-${UUID.randomUUID()}"
         val wish = wishJpaRepository.save(Wish(userId = userId, itemId = null))
-        val outbox =
-            itemParseOutboxRepository.save(
-                ItemParseOutbox.of(wish.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))),
+        val request =
+            itemParseRequestRepository.save(
+                ItemParseRequest.of(wish.slot, ParsePurpose.REGISTER, ParseInput.Link(ProductLink.parse(url))),
             )
 
         val mockMvc =
@@ -166,7 +166,7 @@ class WishRefreshConcurrencyIntegrationTest : IntegrationTestSupport() {
                 listOf(
                     {
                         itemParsingService.applyExtracted(
-                            outbox.getId(),
+                            request.getId(),
                             ProductSnapshot(
                                 name = "확정 상품",
                                 price = 10_000,
