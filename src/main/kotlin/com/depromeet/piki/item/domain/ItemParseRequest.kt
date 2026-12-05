@@ -47,7 +47,7 @@ class ItemParseRequest(
 
     fun isRefresh(): Boolean = purpose == ParsePurpose.REFRESH
 
-    fun isInProgress(): Boolean = status == ParseRequestStatus.PENDING || status == ParseRequestStatus.PROCESSING
+    fun isInProgress(): Boolean = status == ParseRequestStatus.PENDING
 
     fun isFailed(): Boolean = status == ParseRequestStatus.FAILED
 

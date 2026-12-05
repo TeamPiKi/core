@@ -30,8 +30,8 @@ interface ItemParseRequestJpaRepository : JpaRepository<ItemParseRequest, Long> 
     ): List<ItemParseRequest>
 
     @Query(
-        "select o.id from ItemParseRequest o where o.status in (com.depromeet.piki.item.domain.ParseRequestStatus.PENDING, " +
-            "com.depromeet.piki.item.domain.ParseRequestStatus.PROCESSING) and o.createdAt < :before and o.deletedAt is null " +
+        "select o.id from ItemParseRequest o where o.status = com.depromeet.piki.item.domain.ParseRequestStatus.PENDING " +
+            "and o.createdAt < :before and o.deletedAt is null " +
             "order by o.createdAt asc, o.id asc",
     )
     fun findInProgressIdsCreatedBefore(
