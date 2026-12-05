@@ -65,7 +65,8 @@
     <h1 th:text="${ruleId} ? '규칙 #' + ${ruleId} : '새 규칙'">새 규칙</h1>
     <div class="meta" th:if="${updatedAt}">마지막 수정 <b th:text="${#temporals.format(updatedAt, 'yyyy-MM-dd HH:mm')}">-</b></div>
 
-    <div class="ok" th:if="${param.saved}">저장됐습니다. 약 1분 안에 적용됩니다.</div>
+    <div class="warn" th:if="${adminEnv != 'PROD'}">이 환경에 등록한 규칙은 추출에 쓰이지 않습니다. 추출에는 운영에 등록한 규칙이 적용됩니다.</div>
+    <div class="ok" th:if="${param.saved}" th:text="${adminEnv == 'PROD'} ? '저장됐습니다. 약 1분 안에 적용됩니다.' : '저장됐습니다.'">저장됐습니다.</div>
     <div class="err" th:if="${error}" th:text="${error}">에러</div>
 
     <div class="card" th:if="${probe}">

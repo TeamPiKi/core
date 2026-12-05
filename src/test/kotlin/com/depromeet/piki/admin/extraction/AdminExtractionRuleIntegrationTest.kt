@@ -333,6 +333,18 @@ class AdminExtractionRuleIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
+    fun `운영 밖 환경의 규칙 화면은 이 환경의 규칙이 추출에 쓰이지 않는다고 알린다`() {
+        val mockMvc = mockMvc()
+        val notice = "추출에 쓰이지 않습니다"
+
+        mockMvc.perform(get("/admin/extraction-rules")).andExpect(content().string(containsString(notice)))
+        mockMvc
+            .perform(get("/admin/extraction-rules/new").param("saved", ""))
+            .andExpect(content().string(containsString(notice)))
+            .andExpect(content().string(not(containsString("1분 안에 적용"))))
+    }
+
+    @Test
     fun `읽지 못하는 입력은 extractor 를 부르기 전에 화면 에러로 돌아오고 없는 규칙은 목록으로 돌린다`() {
         val mockMvc = mockMvc()
         probe.calls.clear()
