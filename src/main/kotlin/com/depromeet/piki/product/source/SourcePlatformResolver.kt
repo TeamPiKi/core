@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component
 // 않으므로 백오피스 수정·신규 등록이 과거 item 에도 즉시 소급된다.
 // 인터페이스/구현 분리는 DomainAccessPolicy 와 같은 구조 — 소비자의 단위 테스트가 DB 없이 대체할 수 있게 한다.
 interface SourcePlatformResolver {
-    // 이 링크의 출처 몰 표시명. 백오피스 등록값(도메인 최장 일치)이 우선하고, 없으면 host 에서 유도한 임시값
+    // 이 링크의 출처 몰 표시명. 백오피스 등록과 기본 목록(도메인 최장 일치, 같은 도메인은 등록)이 우선하고, 없으면 host 에서 유도한 임시값
     // (SourcePlatformFallback). 링크가 없거나(이미지 등록 item) host 가 없으면 null — 유도할 재료 자체가 없다.
     fun resolve(link: ProductLink?): String?
 }
@@ -29,12 +29,14 @@ class DbSourcePlatformResolver(
 
     @PostConstruct
     fun load() {
-        platforms =
-            sourcePlatformRepository
-                .findAll()
-                .map { SourcePlatformRule(it.domain, it.displayName, it.isHosting) }
-                .sortedByDescending { it.domain.length }
+        platforms = rules(sourcePlatformRepository.findAll())
     }
+
+    private fun rules(registered: List<SourcePlatformEntity>): List<SourcePlatformRule> =
+        SourcePlatformRule.merge(
+            registered.map { SourcePlatformRule(it.domain, it.displayName, it.isHosting) },
+            SourcePlatformDefaults.all,
+        )
 
     // 백오피스 수정 직후(afterCommit)와 주기 재적재가 함께 부른다. 주기 재적재는 다른 인스턴스에서 바뀐 등록을
     // 이 인스턴스가 따라잡는 유일한 경로다 (DbDomainAccessPolicy.reload 와 같은 이유·같은 stale 상한).
@@ -43,10 +45,17 @@ class DbSourcePlatformResolver(
 
     override fun resolve(link: ProductLink?): String? {
         link ?: return null
-        val host = link.normalizedHost()
-        val rule = platforms.firstOrNull { link.matchesAnyDomain(it.domains) } ?: return SourcePlatformFallback.of(host)
-        return rule.displayNameFor(host)
+        return resolve(link, platforms)
     }
+
+    // 이 도메인의 백오피스 등록을 지우면 나갈 표시명. 상세 화면의 삭제 안내가 쓴다
+    fun resolveWithoutRegistration(domain: String): String =
+        resolve(ProductLink.parse("https://$domain"), rules(sourcePlatformRepository.findAll().filterNot { it.domain == domain }))
+
+    private fun resolve(
+        link: ProductLink,
+        rules: List<SourcePlatformRule>,
+    ): String = SourcePlatformRule.displayName(link, rules) ?: SourcePlatformFallback.of(link.normalizedHost())
 
     companion object {
         // stale 상한. 표시명 변경은 사람 손의 백오피스 조작이라 분 단위 전파면 충분하다.
@@ -71,7 +80,20 @@ internal class SourcePlatformRule(
         return if (shop in OWN_SITE_LABELS) displayName else shop
     }
 
-    private companion object {
-        val OWN_SITE_LABELS = setOf("www", "m")
+    companion object {
+        private val OWN_SITE_LABELS = setOf("www", "m")
+
+        // 길이 내림차순이라 등록과 기본 중 어느 쪽에 있든 더 구체적인 도메인이 이긴다
+        fun merge(
+            registered: List<SourcePlatformRule>,
+            defaults: List<SourcePlatformDefault>,
+        ): List<SourcePlatformRule> =
+            (registered + defaults.notRegistered(registered.map { it.domain }.toSet()).map { SourcePlatformRule(it.domain, it.displayName, it.hosting) })
+                .sortedByDescending { it.domain.length }
+
+        fun displayName(
+            link: ProductLink,
+            rules: List<SourcePlatformRule>,
+        ): String? = rules.firstOrNull { link.matchesAnyDomain(it.domains) }?.displayNameFor(link.normalizedHost())
     }
 }
