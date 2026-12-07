@@ -63,7 +63,7 @@ dependencies {
     runtimeOnly("org.springframework.modulith:spring-modulith-events-jackson")
 
     runtimeOnly("io.github.m-a-king:spring-modulith-events-redis:1.0.0")
-    implementation("io.github.m-a-king:spring-redis-streams:1.0.0")
+    implementation("io.github.m-a-king:spring-redis-streams:1.0.1")
 
     // springdoc 은 Boot 마이너 버전마다 라인이 갈린다. Boot 를 올릴 땐 springdoc pom 의 parent(Boot) 버전으로 라인을 맞춘다.
     // Swagger UI 없이 /v3/api-docs 만 제공 (UI는 Stoplight Elements 사용)
