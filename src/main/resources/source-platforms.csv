@@ -1,0 +1,62 @@
+# 출처 몰 표시명의 기본 목록. 형식: 도메인,표시명[,hosting]
+# 도메인은 하위 주소를 포함하고, 겹치면 긴 도메인이 이긴다. hosting 은 하위 주소마다 가게가 다른 호스팅사.
+# 백오피스(출처 몰 표시명)에 같은 도메인을 등록하면 그 값이 이 파일보다 우선한다.
+11st.co.kr,11번가
+29cm.co.kr,29CM
+29cm.onelink.me,29CM
+a-bly.com,에이블리
+a-rt.com,ABC마트
+adidas.co.kr,아디다스
+amazon.co.jp,아마존
+amazon.com,아마존
+amzn.asia,아마존
+amzn.in,아마존
+apple.com,Apple
+asics.co.kr,아식스
+bgzt.link,번개장터
+brand.naver.com,네이버 브랜드스토어
+bunjang.co.kr,번개장터
+cafe24.com,카페24,hosting
+coupang.com,쿠팡
+daisomall.co.kr,다이소몰
+eqlstore.com,EQL
+feelway.com,필웨이
+fruitsfamily.com,후루츠패밀리
+fruitsfamilyapp.onelink.me,후루츠패밀리
+goodwearmall.com,굿웨어몰
+google.com,구글
+idus.kr,아이디어스
+imweb.me,아임웹,hosting
+instagram.com,인스타그램
+kakao.com,카카오
+kko.to,카카오
+kream.co.kr,KREAM
+lfmall.co.kr,LF몰
+locknlockmall.com,락앤락몰
+lotteon.com,롯데온
+mercari.com,메루카리
+musinsa.com,무신사
+musinsa.onelink.me,무신사
+naver.com,네이버
+naver.me,네이버
+ohora.kr,오호라
+ohou.se,오늘의집
+oliveyoung.co.kr,올리브영
+oy.run,올리브영
+ozip.me,오늘의집
+share.google,구글
+shop.blogpay.co.kr,블로그페이,hosting
+shopping.naver.com,네이버쇼핑
+smartstore.naver.com,네이버 스마트스토어
+spao.com,스파오
+spao.kr,스파오
+ssfshop.com,SSF샵
+ssgdfs.com,신세계면세점
+tb.cn,타오바오
+temu.com,테무
+toss.shopping,토스쇼핑
+uniqlo.com,유니클로
+wconcept.co.kr,W컨셉
+zara.com,ZARA
+zarahome.com,ZARA HOME
+zigzag.kr,지그재그
