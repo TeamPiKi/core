@@ -4,8 +4,10 @@ import com.depromeet.piki.admin.audit.AdminAuditAction
 import com.depromeet.piki.admin.audit.AdminAuditService
 import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.source.DbSourcePlatformResolver
+import com.depromeet.piki.product.source.SourcePlatformDefaults
 import com.depromeet.piki.product.source.SourcePlatformEntity
 import com.depromeet.piki.product.source.SourcePlatformJpaRepository
+import com.depromeet.piki.product.source.notRegistered
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -25,7 +27,18 @@ class AdminSourcePlatformService(
     private val auditService: AdminAuditService,
 ) {
     @Transactional(readOnly = true)
-    fun list(): List<SourcePlatformView> = sourcePlatformRepository.findAll().map { it.toView() }.sortedBy { it.domain }
+    fun list(): List<SourcePlatformView> {
+        val registered = sourcePlatformRepository.findAll().map { it.toView() }
+        val defaults =
+            SourcePlatformDefaults.all
+                .notRegistered(registered.map { it.domain }.toSet())
+                .map { SourcePlatformView(it.domain, it.displayName, it.hosting, registered = false, updatedAt = null) }
+        return (registered + defaults).sortedBy { it.domain }
+    }
+
+    // 상세 화면의 삭제 안내용. 등록을 지우면 기본 목록이나 URL 에서 유도한 값으로 돌아간다
+    @Transactional(readOnly = true)
+    fun displayNameAfterDelete(domain: String): String = sourcePlatformResolver.resolveWithoutRegistration(domain)
 
     @Transactional(readOnly = true)
     fun find(rawDomain: String): SourcePlatformView =
@@ -34,7 +47,7 @@ class AdminSourcePlatformService(
             .orElseThrow { IllegalArgumentException("등록된 표시명이 없는 도메인입니다: $rawDomain") }
             .toView()
 
-    private fun SourcePlatformEntity.toView() = SourcePlatformView(domain = domain, displayName = displayName, hosting = isHosting, updatedAt = updatedAt)
+    private fun SourcePlatformEntity.toView() = SourcePlatformView(domain = domain, displayName = displayName, hosting = isHosting, registered = true, updatedAt = updatedAt)
 
     // upsert — 같은 도메인이 있으면 표시명을 교체한다. "삭제 후 재추가"로 수정하게 하면 그 사이 fallback 표시명이
     // 나가는 공백 창이 생기고, 중복 검사 후 저장의 check-then-act 레이스도 남는다 — 교체 의미로 두면 둘 다 사라진다.
@@ -130,5 +143,6 @@ data class SourcePlatformView(
     val domain: String,
     val displayName: String,
     val hosting: Boolean,
-    val updatedAt: LocalDateTime,
+    val registered: Boolean,
+    val updatedAt: LocalDateTime?,
 )

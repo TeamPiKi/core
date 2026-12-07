@@ -2,6 +2,7 @@ package com.depromeet.piki.admin.sourceplatform
 
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.source.DbSourcePlatformResolver
+import com.depromeet.piki.product.source.SourcePlatformDefaults
 import com.depromeet.piki.product.source.SourcePlatformEntity
 import com.depromeet.piki.product.source.SourcePlatformJpaRepository
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -35,6 +36,9 @@ class AdminSourcePlatformIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var sourcePlatformResolver: DbSourcePlatformResolver
+
+    @Autowired
+    private lateinit var adminSourcePlatformService: AdminSourcePlatformService
 
     private fun mockMvc(): MockMvc =
         MockMvcBuilders
@@ -159,6 +163,36 @@ class AdminSourcePlatformIntegrationTest : IntegrationTestSupport() {
             assertEquals("HOSTING", sourcePlatformResolver.resolve(ProductLink.parse("https://pedlar.$hosting/p")))
         } finally {
             listOf(hosting, registeredShop).forEach { d -> sourcePlatformRepository.findById(d).ifPresent { sourcePlatformRepository.delete(it) } }
+            sourcePlatformResolver.reload()
+        }
+    }
+
+    @Test
+    fun `기본 목록의 도메인은 등록 없이 표시명이 나가고 백오피스 등록이 덮었다가 지우면 기본으로 돌아간다`() {
+        val mockMvc = mockMvc()
+        val default = SourcePlatformDefaults.all.first { !it.hosting }
+        val link = ProductLink.parse("https://www.${default.domain}/p")
+        val override = "OVERRIDE-${UUID.randomUUID()}"
+        try {
+            assertEquals(default.displayName, sourcePlatformResolver.resolve(link))
+            // 기본 항목은 고칠 대상이 아니라 상세 링크 없이 목록에만 보인다
+            val board = html(mockMvc, "/admin/source-platforms")
+            assertContains(board, default.domain)
+            assertTrue(!board.contains("/admin/source-platforms/${default.domain}\""))
+
+            mockMvc
+                .perform(post("/admin/source-platforms").with(csrf()).param("domain", default.domain).param("displayName", override))
+                .andExpect(redirectedUrl("/admin/source-platforms?updated"))
+            assertEquals(override, sourcePlatformResolver.resolve(link))
+            assertContains(html(mockMvc, "/admin/source-platforms"), "/admin/source-platforms/${default.domain}\"")
+            assertEquals(default.displayName, adminSourcePlatformService.displayNameAfterDelete(default.domain))
+
+            mockMvc
+                .perform(post("/admin/source-platforms/${default.domain}/delete").with(csrf()))
+                .andExpect(redirectedUrl("/admin/source-platforms?deleted"))
+            assertEquals(default.displayName, sourcePlatformResolver.resolve(link))
+        } finally {
+            sourcePlatformRepository.findById(default.domain).ifPresent { sourcePlatformRepository.delete(it) }
             sourcePlatformResolver.reload()
         }
     }
