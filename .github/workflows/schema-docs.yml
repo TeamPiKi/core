@@ -1,0 +1,30 @@
+name: schema docs
+
+on:
+  pull_request:
+    paths:
+      - 'src/main/resources/db/migration/**'
+      - '.tbls.yml'
+      - 'docs/schema/**'
+      - 'infra/scripts/schema-docs.sh'
+      - '.github/workflows/schema-docs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docs/schema 재생성
+        run: infra/scripts/schema-docs.sh
+
+      - name: 커밋된 문서와 비교
+        run: |
+          if [ -n "$(git status --porcelain docs/schema)" ]; then
+            git status --short docs/schema
+            echo "::error::docs/schema 가 마이그레이션과 다릅니다. infra/scripts/schema-docs.sh 를 실행해 결과를 커밋하세요."
+            exit 1
+          fi
