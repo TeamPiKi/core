@@ -1,5 +1,8 @@
 package com.depromeet.piki.item.service
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -15,6 +18,7 @@ import com.depromeet.piki.wishlist.domain.Wish
 import com.depromeet.piki.wishlist.service.WishPersistenceService
 import com.depromeet.piki.wishlist.service.dto.RegisterWishFromUrlCommand
 import org.awaitility.Awaitility.await
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Range
 import org.springframework.data.redis.core.StringRedisTemplate
@@ -65,7 +69,9 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         val userId = newMember()
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400002")
 
-        publishResult(mapOf("requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(), "code" to "BLOCKED_DOMAIN"))
+        val requestId = jdbcTemplate.latestParseRequestIdOf(wish.slot).toString()
+
+        publishResult(mapOf("requestId" to requestId, "code" to "BLOCKED_DOMAIN"))
 
         await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
         assertNull(jdbcTemplate.wishItemIdOf(wish.getId()))
@@ -77,10 +83,40 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         val userId = newMember()
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400003")
 
-        publishResult(mapOf("requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(), "name" to "code 없는 상품", "currentPrice" to "1000"))
+        val requestId = jdbcTemplate.latestParseRequestIdOf(wish.slot).toString()
+
+        publishResult(mapOf("requestId" to requestId, "name" to "code 없는 상품", "currentPrice" to "1000"))
 
         await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
         deleteMemberData(userId)
+    }
+
+    @Test
+    fun `성공 결과의 가격이 음수면 요청을 추출 품질 실패로 닫는다`() {
+        val userId = newMember()
+        val wish = registerWish(userId, "https://www.musinsa.com/products/8400009")
+        val requestId = jdbcTemplate.latestParseRequestIdOf(wish.slot)
+        val resultLogs = ListAppender<ILoggingEvent>().apply { start() }
+        val resultLogger = LoggerFactory.getLogger(ItemParseResultRecorder::class.java) as Logger
+        resultLogger.addAppender(resultLogs)
+        try {
+            publishResult(
+                mapOf(
+                    "requestId" to requestId.toString(),
+                    "code" to "OK",
+                    "name" to "음수 가격 상품",
+                    "currentPrice" to "-1",
+                ),
+            )
+
+            await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
+            val expected = "item.parse.result request=$requestId result=failed reason=extract_quality"
+            await().atMost(TIMEOUT).until { resultLogs.list.any { it.formattedMessage.startsWith(expected) } }
+            assertNull(jdbcTemplate.wishItemIdOf(wish.getId()))
+        } finally {
+            resultLogger.detachAppender(resultLogs)
+            deleteMemberData(userId)
+        }
     }
 
     @Test
@@ -105,7 +141,9 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         redis.delete(ParseResultMessage.STREAM)
         await().atMost(TIMEOUT).until { redis.hasKey(ParseResultMessage.STREAM) }
 
-        publishResult(mapOf("requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(), "code" to "BLOCKED_DOMAIN"))
+        val requestId = jdbcTemplate.latestParseRequestIdOf(wish.slot).toString()
+
+        publishResult(mapOf("requestId" to requestId, "code" to "BLOCKED_DOMAIN"))
 
         await().atMost(TIMEOUT).until { jdbcTemplate.parseRequestStatusOf(wish.slot) == ParseRequestStatus.FAILED }
         deleteMemberData(userId)
@@ -147,7 +185,10 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
             .filter { it["requestId"] == requestId }
 
     private fun pendingCount(): Long =
-        redis.opsForStream<String, String>().pending(ParseResultMessage.STREAM, ParseResultMessage.GROUP)?.totalPendingMessages ?: 0L
+        redis
+            .opsForStream<String, String>()
+            .pending(ParseResultMessage.STREAM, ParseResultMessage.GROUP)
+            ?.totalPendingMessages ?: 0L
 
     private fun registerWish(
         userId: UUID,
