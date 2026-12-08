@@ -20,7 +20,7 @@
 
 클라이언트는 core 만 부릅니다. core 는 추출 요청을 Redis Streams 에 넣고, extractor 가 이를 읽어 처리한 결과를 다시 스트림으로 돌려줍니다. JS 렌더링이 필요한 페이지는 extractor 가 renderer 에 맡깁니다.
 
-<img src="docs/architecture/piki-architecture-1-overview.png" width="100%" />
+<img src="docs/architecture/overview.svg" width="100%" />
 
 ## 설계 결정
 

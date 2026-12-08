@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "PiKi 시스템 구조",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "clients", "type": "frontend", "label": "클라이언트", "sublabel": "iOS · Android · Web", "pos": [40, 300], "size": [150, 64] },
+    { "id": "nginx", "type": "security", "label": "nginx", "sublabel": "TLS · blue-green 전환", "pos": [260, 300], "size": [150, 64] },
+    { "id": "core", "type": "backend", "label": "core", "sublabel": "Kotlin · Spring Boot", "pos": [480, 300], "size": [150, 64] },
+    { "id": "redis", "type": "messagebus", "label": "Redis", "sublabel": "토큰 · 세션 · Streams", "pos": [720, 300], "size": [150, 64] },
+    { "id": "mysql", "type": "database", "label": "MySQL", "sublabel": "Flyway 마이그레이션", "pos": [720, 470], "size": [150, 64] },
+    { "id": "s3", "type": "cloud", "label": "S3", "sublabel": "이미지", "pos": [480, 470], "size": [150, 64] },
+    { "id": "extractor", "type": "backend", "label": "extractor", "sublabel": "Java · Spring Boot", "pos": [1020, 300], "size": [150, 64] },
+    { "id": "renderer", "type": "backend", "label": "renderer", "sublabel": "Python · Chrome", "pos": [1260, 300], "size": [150, 64] },
+    { "id": "gemini", "type": "external", "label": "Gemini", "sublabel": "LLM 보완", "pos": [1020, 680], "size": [150, 64] },
+    { "id": "shop", "type": "external", "label": "쇼핑몰 페이지", "sublabel": "사용자가 붙여넣은 URL", "pos": [1260, 680], "size": [150, 64] },
+    { "id": "oauth", "type": "external", "label": "OAuth", "sublabel": "Google · Kakao · Apple", "pos": [370, 110], "size": [150, 64] },
+    { "id": "fcm", "type": "external", "label": "FCM", "sublabel": "푸시 알림", "pos": [590, 110], "size": [150, 64] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "AWS ap-northeast-2", "wraps": ["nginx", "core", "redis", "mysql", "s3", "extractor", "renderer"], "pad": 44 },
+    { "kind": "security-group", "label": "EC2 앱 박스", "wraps": ["nginx", "core"] },
+    { "kind": "security-group", "label": "EC2 DB 박스", "wraps": ["redis", "mysql"] }
+  ],
+  "connections": [
+    { "id": "client-https", "from": "clients", "to": "nginx", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "nginx-core", "from": "nginx", "to": "core" },
+    { "id": "core-stream", "from": "core", "to": "redis", "label": "추출 요청", "variant": "emphasis" },
+    { "id": "extractor-stream", "from": "extractor", "to": "redis", "label": "요청 읽기 · 결과 쓰기", "variant": "emphasis" },
+    { "id": "core-mysql", "from": "core", "to": "mysql", "label": "JPA" },
+    { "id": "core-s3", "from": "core", "to": "s3", "label": "업로드", "labelAt": [555, 410] },
+    { "id": "extractor-renderer", "from": "extractor", "to": "renderer", "label": "JS 렌더" },
+    { "id": "renderer-shop", "from": "renderer", "to": "shop", "label": "Chrome", "variant": "dashed", "labelAt": [1335, 640] },
+    { "id": "extractor-gemini", "from": "extractor", "to": "gemini", "label": "모자란 필드만", "variant": "dashed", "labelAt": [1095, 640] },
+    { "id": "core-oauth", "from": "core", "to": "oauth", "label": "로그인", "variant": "dashed", "fromSide": "top", "toSide": "bottom" },
+    { "id": "core-fcm", "from": "core", "to": "fcm", "label": "푸시", "variant": "dashed", "fromSide": "top", "toSide": "bottom" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "추출", "items": ["core 는 요청을 스트림에 넣고 기다리지 않음", "extractor 가 스트림을 읽고 결과를 스트림으로 돌려줌", "JS 렌더가 필요한 페이지만 renderer 를 거침"] },
+    { "dot": "emerald", "title": "데이터", "items": ["환경별 DB 박스에 MySQL · Redis", "테이블 간 FK 없이 ID 로만 참조"] },
+    { "dot": "violet", "title": "운영", "items": ["Discord 로 운영 알림 · 백오피스 접근 승인", "Grafana Cloud 로 메트릭 · 로그 · 트레이스"] }
+  ]
+}

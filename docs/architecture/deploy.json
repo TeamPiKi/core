@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "배포",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "트래픽 전환"
+        },
+        "backend": {
+          "label": "작업"
+        },
+        "database": {
+          "label": "시크릿 저장소"
+        },
+        "cloud": {
+          "label": "이미지"
+        },
+        "security": {
+          "label": "게이트·접근"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      60,
+      100
+    ],
+    "cols": 5,
+    "cellW": 160,
+    "cellH": 64,
+    "gapX": 100,
+    "gapY": 84
+  },
+  "components": [
+    {
+      "id": "pr_ci",
+      "type": "backend",
+      "label": "PR CI",
+      "sublabel": "build · test · nginx -t",
+      "row": 0,
+      "col": 0,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "dev_merge",
+      "type": "backend",
+      "label": "dev 머지",
+      "sublabel": "build · JAR 아티팩트 업로드",
+      "row": 0,
+      "col": 1,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "backend",
+      "label": "plan",
+      "sublabel": "승격 대상 · 다음 버전 · ff 가능",
+      "row": 0,
+      "col": 2,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "preflight",
+      "type": "security",
+      "label": "preflight",
+      "sublabel": "prod DB 읽기 전용 스캔",
+      "row": 0,
+      "col": 3,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "security",
+      "label": "수동 승인",
+      "sublabel": "recheck 뒤 main fast-forward",
+      "row": 0,
+      "col": 4,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "image",
+      "type": "cloud",
+      "label": "이미지 빌드",
+      "sublabel": "JAR 로 arm64 · ECR push",
+      "row": 1,
+      "col": 1,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "ssm",
+      "type": "security",
+      "label": "SSM 경유 SSH",
+      "sublabel": "인바운드 22 없음 · DNS 가드",
+      "row": 1,
+      "col": 2,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "params",
+      "type": "database",
+      "label": "SSM Parameter Store",
+      "sublabel": "앱 시크릿",
+      "row": 2,
+      "col": 2,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "slot",
+      "type": "backend",
+      "label": "새 슬롯 기동",
+      "sublabel": "ECR pull · Flyway · /health",
+      "row": 2,
+      "col": 3,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "switch",
+      "type": "frontend",
+      "label": "nginx 전환",
+      "sublabel": "upstream 교체 · 443 경유 검증",
+      "row": 2,
+      "col": 4,
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "rollback",
+      "type": "security",
+      "label": "새 슬롯 정리",
+      "sublabel": "구 슬롯이 계속 서빙",
+      "row": 3,
+      "col": 3,
+      "size": [
+        160,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "GitHub Actions",
+      "wraps": [
+        "pr_ci",
+        "dev_merge",
+        "plan",
+        "preflight",
+        "approval",
+        "image",
+        "ssm"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Promote · dev 에서 main",
+      "wraps": [
+        "plan",
+        "preflight",
+        "approval"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "AWS",
+      "wraps": [
+        "params",
+        "slot",
+        "switch",
+        "rollback"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "EC2 앱 박스 · blue/green",
+      "wraps": [
+        "slot",
+        "switch",
+        "rollback"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "pr_ci",
+      "to": "dev_merge",
+      "label": "squash 머지"
+    },
+    {
+      "from": "dev_merge",
+      "to": "plan",
+      "label": "수동 실행",
+      "variant": "dashed"
+    },
+    {
+      "from": "plan",
+      "to": "preflight"
+    },
+    {
+      "from": "preflight",
+      "to": "approval",
+      "label": "통과 시 버튼",
+      "variant": "security"
+    },
+    {
+      "from": "dev_merge",
+      "to": "image",
+      "label": "dev 자동",
+      "variant": "emphasis",
+      "labelDy": 24
+    },
+    {
+      "from": "approval",
+      "to": "image",
+      "label": "prod dispatch",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "image",
+      "to": "ssm"
+    },
+    {
+      "from": "ssm",
+      "to": "slot",
+      "label": "배포 스크립트",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "from": "params",
+      "to": "slot",
+      "label": "instance profile",
+      "variant": "security"
+    },
+    {
+      "from": "slot",
+      "to": "switch",
+      "label": "헬스 통과",
+      "variant": "emphasis"
+    },
+    {
+      "from": "slot",
+      "to": "rollback",
+      "label": "실패",
+      "variant": "dashed",
+      "labelDy": 24
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "두 갈래 트리거",
+      "items": [
+        "PR CI 의 test 는 Testcontainers 로 실제 MySQL 사용",
+        "dev 머지: CI 성공 뒤 dev 자동 배포, CI 의 JAR 재사용",
+        "prod: Promote 가 main 을 ff 하고 같은 sha 로 배포 dispatch",
+        "prod 배포 성공 뒤 GitHub Release 태그 생성"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "멈추는 곳",
+      "items": [
+        "preflight 가 막히면 승인 버튼 없음",
+        "승인 뒤 recheck 실패면 main 그대로",
+        "Flyway·헬스·전환 검증 실패면 새 슬롯만 정리"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "자격과 알림",
+      "items": [
+        "러너는 시크릿 값을 나르지 않음, 박스가 SSM·ECR 직접 접근",
+        "박스 보안 그룹에 22 인바운드 없음",
+        "Discord: 승인 대기 · 배포 성공 · 실패 · 릴리스"
+      ]
+    }
+  ]
+}

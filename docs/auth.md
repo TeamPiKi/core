@@ -1,6 +1,6 @@
 # 인증
 
-<img src="architecture/piki-architecture-2-auth.png" width="100%" />
+<img src="architecture/auth.svg" width="100%" />
 
 - **지원 제공자:** Google, Kakao, Apple 및 게스트 로그인
 - **토큰 관리:** Redis를 통해 재발급용 Refresh 토큰, 탈퇴 즉시 무효화를 위한 블랙리스트, CSRF 방지용 1회성 OAuth State를 관리합니다.

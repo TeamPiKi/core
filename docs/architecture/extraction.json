@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "위시 등록과 상품 추출",
+    "viewBox": [
+      1280,
+      760
+    ],
+    "column_fit": "spread",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "앱",
+      "sublabel": "링크 · 이미지 · 공유"
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "core",
+      "sublabel": "API 서버"
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL",
+      "sublabel": "위시 · 버전"
+    },
+    {
+      "id": "redis",
+      "type": "messagebus",
+      "label": "Redis Streams",
+      "sublabel": "요청 · 결과"
+    },
+    {
+      "id": "extractor",
+      "type": "backend",
+      "label": "extractor",
+      "sublabel": "추출"
+    },
+    {
+      "id": "renderer",
+      "type": "backend",
+      "label": "renderer",
+      "sublabel": "Chrome 렌더"
+    },
+    {
+      "id": "shop",
+      "type": "external",
+      "label": "쇼핑몰",
+      "sublabel": "상품 페이지"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 298,
+      "label": "접수"
+    },
+    {
+      "from": 314,
+      "to": 530,
+      "label": "추출"
+    },
+    {
+      "from": 546,
+      "to": 670,
+      "label": "반영"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "core",
+      "y": 176,
+      "label": "위시 등록",
+      "variant": "emphasis"
+    },
+    {
+      "from": "core",
+      "to": "mysql",
+      "y": 212,
+      "label": "위시 · 파싱 요청 저장",
+      "variant": "emphasis"
+    },
+    {
+      "from": "core",
+      "to": "client",
+      "y": 248,
+      "label": "카드 바로 응답",
+      "variant": "return"
+    },
+    {
+      "from": "core",
+      "to": "redis",
+      "y": 284,
+      "label": "커밋 뒤 parse:requests",
+      "variant": "dashed"
+    },
+    {
+      "from": "redis",
+      "to": "extractor",
+      "y": 336,
+      "label": "요청 읽기",
+      "variant": "emphasis"
+    },
+    {
+      "from": "extractor",
+      "to": "shop",
+      "y": 372,
+      "label": "페이지 가져오기",
+      "variant": "default"
+    },
+    {
+      "from": "extractor",
+      "to": "renderer",
+      "y": 408,
+      "label": "JS 렌더 필요 시",
+      "variant": "dashed"
+    },
+    {
+      "from": "renderer",
+      "to": "shop",
+      "y": 444,
+      "label": "Chrome 으로 렌더",
+      "variant": "dashed"
+    },
+    {
+      "from": "renderer",
+      "to": "extractor",
+      "y": 480,
+      "label": "거쳐 간 홉 목록",
+      "variant": "return"
+    },
+    {
+      "from": "extractor",
+      "to": "redis",
+      "y": 516,
+      "label": "parse:results",
+      "variant": "emphasis"
+    },
+    {
+      "from": "redis",
+      "to": "core",
+      "y": 568,
+      "label": "결과 읽기",
+      "variant": "emphasis"
+    },
+    {
+      "from": "core",
+      "to": "mysql",
+      "y": 604,
+      "label": "ItemSnapshot 버전 저장",
+      "variant": "emphasis"
+    },
+    {
+      "from": "core",
+      "to": "client",
+      "y": 640,
+      "label": "SSE · 푸시 알림",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "core",
+      "from": 170,
+      "to": 290,
+      "type": "backend"
+    },
+    {
+      "participant": "extractor",
+      "from": 330,
+      "to": 522,
+      "type": "backend"
+    },
+    {
+      "participant": "renderer",
+      "from": 402,
+      "to": 486,
+      "type": "backend"
+    },
+    {
+      "participant": "core",
+      "from": 562,
+      "to": 646,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "접수",
+      "items": [
+        "위시와 파싱 요청을 한 트랜잭션에 저장",
+        "추출을 기다리지 않고 카드를 바로 응답",
+        "요청은 커밋 뒤에만 스트림으로 나감"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "추출",
+      "items": [
+        "몰별 규칙을 먼저 적용",
+        "JSON-LD · OpenGraph 로 빈칸 채움",
+        "모자란 필드만 LLM(Gemini)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "반영",
+      "items": [
+        "결과는 덮어쓰지 않고 버전으로 쌓임",
+        "이미 닫힌 요청의 결과는 버림"
+      ]
+    }
+  ]
+}

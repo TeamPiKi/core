@@ -49,3 +49,7 @@ docs/superpowers/
 
 # 링크 검수(LinkScreening*E2ETest) 입력 — SCREENING_INPUT 이 가리키는 로컬 전용 URL 묶음, 커밋하지 않는다
 screening-input.json
+
+# archify 보기 화면과 화면 검사 결과물. 원본은 json, 문서는 svg
+docs/architecture/*.html
+docs/architecture/*.visual-check.*
