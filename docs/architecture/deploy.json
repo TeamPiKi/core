@@ -161,7 +161,7 @@
       "id": "rollback",
       "type": "security",
       "label": "새 슬롯 정리",
-      "sublabel": "구 슬롯이 계속 서빙",
+      "sublabel": "구 슬롯 유지",
       "row": 3,
       "col": 3,
       "size": [
@@ -279,36 +279,6 @@
       "label": "실패",
       "variant": "dashed",
       "labelDy": 24
-    }
-  ],
-  "cards": [
-    {
-      "dot": "emerald",
-      "title": "두 갈래 트리거",
-      "items": [
-        "PR CI 의 test 는 Testcontainers 로 실제 MySQL 사용",
-        "dev 머지: CI 성공 뒤 dev 자동 배포, CI 의 JAR 재사용",
-        "prod: Promote 가 main 을 ff 하고 같은 sha 로 배포 dispatch",
-        "prod 배포 성공 뒤 GitHub Release 태그 생성"
-      ]
-    },
-    {
-      "dot": "rose",
-      "title": "멈추는 곳",
-      "items": [
-        "preflight 가 막히면 승인 버튼 없음",
-        "승인 뒤 recheck 실패면 main 그대로",
-        "Flyway·헬스·전환 검증 실패면 새 슬롯만 정리"
-      ]
-    },
-    {
-      "dot": "cyan",
-      "title": "자격과 알림",
-      "items": [
-        "러너는 시크릿 값을 나르지 않음, 박스가 SSM·ECR 직접 접근",
-        "박스 보안 그룹에 22 인바운드 없음",
-        "Discord: 승인 대기 · 배포 성공 · 실패 · 릴리스"
-      ]
     }
   ]
 }

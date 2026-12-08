@@ -2,7 +2,7 @@
 
 # PiKi · core
 
-쌓아둔 위시템을 토너먼트로 비교해 직접 고르게 돕는 서비스 [PiKi](https://piki.day) 의 백엔드 API 서버입니다. 위시 · 토너먼트 · 사용자를 소유하고, 상품 추출을 조율합니다.
+쌓아둔 위시템을 토너먼트로 비교해 고르는 서비스 [PiKi](https://piki.day) 의 백엔드 API 서버입니다. 위시 · 토너먼트 · 사용자 API 를 제공하고 상품 추출 요청을 발행합니다.
 
 서비스 소개 · 화면 · 팀은 [TeamPiKi 조직 프로필](https://github.com/TeamPiKi)에 있습니다.
 
@@ -18,15 +18,16 @@
 | renderer <sup>private</sup> | JS 로 그려지는 페이지의 브라우저 렌더링 | Python · FastAPI · Chrome |
 | [infra](https://github.com/TeamPiKi/infra) | 서비스 간 계약 · 배포 블록 · 개발 규약의 정본 | Bash · Protobuf |
 
-클라이언트는 core 만 부릅니다. core 는 추출 요청을 Redis Streams 에 넣고, extractor 가 이를 읽어 처리한 결과를 다시 스트림으로 돌려줍니다. JS 렌더링이 필요한 페이지는 extractor 가 renderer 에 맡깁니다.
-
 <img src="docs/architecture/overview.svg" width="100%" />
+
+- DB 박스(MySQL · Redis)는 dev · prod 환경별로 분리
+- 운영 알림 · 백오피스 접근 승인은 Discord, 메트릭 · 로그 · 트레이스는 Grafana Cloud
 
 ## 설계 결정
 
 | 결정 | 버린 대안 | 근거 |
 |---|---|---|
-| 테이블 간 FK 제약 없이 ID 로만 참조하고 무결성은 서비스 계층이 지킴 | DB FK 제약 | [#134](https://github.com/TeamPiKi/core/pull/134) |
+| 테이블 간 FK 제약 없이 ID 로만 참조하고 무결성은 서비스 계층에서 검증 | DB FK 제약 | [#134](https://github.com/TeamPiKi/core/pull/134) |
 | 추출 결과를 덮어쓰지 않고 `ItemSnapshot` 버전으로 쌓음 | 상품 행 제자리 갱신 | [#362](https://github.com/TeamPiKi/core/issues/362) |
 | 대진표를 저장하지 않고 참여자 ID · 라운드 seed 로 매번 계산 | 순서 DB 저장 · 요청마다 무상태 랜덤 | [#835](https://github.com/TeamPiKi/core/pull/835) |
 | 추출 요청을 Redis Streams 로 비동기 전달 | DB 폴링 큐 · Kafka · Redis pub/sub | [#1313](https://github.com/TeamPiKi/core/pull/1313) |

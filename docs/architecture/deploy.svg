@@ -448,8 +448,8 @@ rect.c-bg-rect { fill: var(--bg); }
         <text x="1180" y="442" class="t-muted" font-size="8.7" text-anchor="middle">upstream 교체 · 443 경유 검증</text>
         </g>
 
-        <g id="node-rollback" data-node-id="rollback" data-node-label="새 슬롯 정리" tabindex="0" role="button" aria-label="Focus 새 슬롯 정리, 구 슬롯이 계속 서빙, AWS › EC2 앱 박스 · blue/green" aria-pressed="false" data-node-kind="security" data-node-sublabel="구 슬롯이 계속 서빙" data-node-context="AWS › EC2 앱 박스 · blue/green">
-          <title>새 슬롯 정리 · 구 슬롯이 계속 서빙 · AWS › EC2 앱 박스 · blue/green</title>
+        <g id="node-rollback" data-node-id="rollback" data-node-label="새 슬롯 정리" tabindex="0" role="button" aria-label="Focus 새 슬롯 정리, 구 슬롯 유지, AWS › EC2 앱 박스 · blue/green" aria-pressed="false" data-node-kind="security" data-node-sublabel="구 슬롯 유지" data-node-context="AWS › EC2 앱 박스 · blue/green">
+          <title>새 슬롯 정리 · 구 슬롯 유지 · AWS › EC2 앱 박스 · blue/green</title>
           <rect x="840" y="544" width="160" height="64" rx="6" class="c-mask"/>
           <rect x="840" y="544" width="160" height="64" rx="6" class="c-security" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(846 550) scale(0.6875)">
@@ -457,7 +457,7 @@ rect.c-bg-rect { fill: var(--bg); }
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text x="920" y="574" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">새 슬롯 정리</text>
-        <text x="920" y="590" class="t-muted" font-size="9" text-anchor="middle">구 슬롯이 계속 서빙</text>
+        <text x="920" y="590" class="t-muted" font-size="9" text-anchor="middle">구 슬롯 유지</text>
         </g>
 
         <!-- Connection labels -->

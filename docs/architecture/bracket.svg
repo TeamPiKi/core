@@ -380,15 +380,15 @@ rect.c-bg-rect { fill: var(--bg); }
         <text x="885" y="346" class="t-muted" font-size="9" text-anchor="middle">정렬 순서 유지</text>
         </g>
 
-        <g id="node-shuffle" data-node-id="shuffle" data-node-label="4 진행 순서 섞기" tabindex="0" role="button" aria-label="Focus 4 진행 순서 섞기, 같은 Random 이어 씀, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="같은 Random 이어 씀" data-node-context="Architecture component">
-          <title>4 진행 순서 섞기 · 같은 Random 이어 씀 · Architecture component</title>
+        <g id="node-shuffle" data-node-id="shuffle" data-node-label="4 진행 순서 섞기" tabindex="0" role="button" aria-label="Focus 4 진행 순서 섞기, 같은 Random 연속 사용, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="같은 Random 연속 사용" data-node-context="Architecture component">
+          <title>4 진행 순서 섞기 · 같은 Random 연속 사용 · Architecture component</title>
           <rect x="1050" y="300" width="170" height="64" rx="6" class="c-mask"/>
           <rect x="1050" y="300" width="170" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1056 306) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text x="1135" y="330" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">4 진행 순서 섞기</text>
-        <text x="1135" y="346" class="t-muted" font-size="9" text-anchor="middle">같은 Random 이어 씀</text>
+        <text x="1135" y="346" class="t-muted" font-size="9" text-anchor="middle">같은 Random 연속 사용</text>
         </g>
 
         <g id="node-bracket" data-node-id="bracket" data-node-label="RoundBracket" tabindex="0" role="button" aria-label="Focus RoundBracket, 매치 목록 · 부전승, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="매치 목록 · 부전승" data-node-context="Architecture component">
