@@ -1,5 +1,6 @@
 package com.depromeet.piki.item.service
 
+import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
@@ -31,6 +32,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
     @Autowired private lateinit var wishPersistenceService: WishPersistenceService
@@ -161,10 +163,52 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         deleteMemberData(userId)
     }
 
+    @Test
+    fun `전달 한도를 넘긴 결과는 에러 로그를 남기고 대기 목록과 스트림에서 지운다`() {
+        val requestId = "9${System.nanoTime()}"
+        val abandonedLogs = ListAppender<ILoggingEvent>().apply { start() }
+        val abandonedLogger = LoggerFactory.getLogger(ParseResultExhaustedHandler::class.java) as Logger
+        abandonedLogger.addAppender(abandonedLogs)
+        try {
+            val fields = mapOf("requestId" to requestId, "code" to "OK", "name" to "포기한 상품")
+            takeWithoutAcknowledging(fields, ADD_AND_EXHAUST)
+
+            val expected = "request=$requestId deliveries=$MAX_DELIVERIES"
+            await().atMost(TIMEOUT).until { abandonedLogs.list.any { it.formattedMessage.contains(expected) } }
+            val logged = abandonedLogs.list.first { it.formattedMessage.contains(expected) }
+            assertEquals(Level.ERROR, logged.level)
+            assertTrue(logged.formattedMessage.startsWith("item.parse.abandoned message="))
+            assertTrue(logged.formattedMessage.contains("name=포기한 상품"))
+            await().atMost(TIMEOUT).until { pendingCount() == 0L && streamEntriesOf(requestId).isEmpty() }
+        } finally {
+            abandonedLogger.detachAppender(abandonedLogs)
+        }
+    }
+
+    @Test
+    fun `요청 번호가 없는 결과는 에러 알림에 걸리는 이름으로 로그를 남긴다`() {
+        val malformedLogs = ListAppender<ILoggingEvent>().apply { start() }
+        val consumerLogger = LoggerFactory.getLogger(ParseResultConsumer::class.java) as Logger
+        consumerLogger.addAppender(malformedLogs)
+        try {
+            val messageId = redis.opsForStream<String, String>().add(ParseResultMessage.STREAM, mapOf("code" to "OK"))
+
+            val expected = "item.parse.malformed message=$messageId"
+            await().atMost(TIMEOUT).until { malformedLogs.list.any { it.formattedMessage.startsWith(expected) } }
+            val logged = malformedLogs.list.first { it.formattedMessage.startsWith(expected) }
+            assertEquals(Level.ERROR, logged.level)
+        } finally {
+            consumerLogger.detachAppender(malformedLogs)
+        }
+    }
+
     // 추가와 꺼내기를 한 스크립트로 묶어 살아 있는 소비자가 먼저 읽지 못하게 한다
-    private fun takeWithoutAcknowledging(fields: Map<String, String>) {
+    private fun takeWithoutAcknowledging(
+        fields: Map<String, String>,
+        script: String = ADD_AND_TAKE,
+    ) {
         redis.execute(
-            DefaultRedisScript(ADD_AND_TAKE, String::class.java),
+            DefaultRedisScript(script, String::class.java),
             listOf(ParseResultMessage.STREAM),
             ParseResultMessage.GROUP,
             "gone-${UUID.randomUUID()}",
@@ -220,6 +264,16 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
         private const val ADD_AND_TAKE =
             "local id = redis.call('XADD', KEYS[1], '*', unpack(ARGV, 3)) " +
                 "redis.call('XREADGROUP', 'GROUP', ARGV[1], ARGV[2], 'STREAMS', KEYS[1], '>') " +
+                "return id"
+
+        // event-publication.properties 의 redis-streams.reclaim.max-deliveries
+        private const val MAX_DELIVERIES = 6
+
+        // 꺼낸 뒤 전달 횟수를 한도로 올려 다음 이어받기에서 포기하게 한다
+        private const val ADD_AND_EXHAUST =
+            "local id = redis.call('XADD', KEYS[1], '*', unpack(ARGV, 3)) " +
+                "redis.call('XREADGROUP', 'GROUP', ARGV[1], ARGV[2], 'STREAMS', KEYS[1], '>') " +
+                "redis.call('XCLAIM', KEYS[1], ARGV[1], ARGV[2], 0, id, 'RETRYCOUNT', $MAX_DELIVERIES, 'JUSTID') " +
                 "return id"
         private val TIMEOUT = Duration.ofSeconds(5)
     }
