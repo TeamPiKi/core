@@ -30,6 +30,23 @@
     .badge.render{background:var(--accent-soft);color:#0369a1;}
     .note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:9px 14px;font-size:13px;margin-bottom:16px;}
     .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;}
+    h2{font-size:16px;font-weight:800;letter-spacing:-.01em;margin:34px 0 6px;}
+    .section-lede{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.65;}
+    .crow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--border);font-size:13px;}
+    .crow:first-child{border-top:none;}
+    .crow .domain{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700;min-width:150px;}
+    .crow .read{flex:1;min-width:0;}
+    .crow .read a{color:inherit;}
+    .crow .sub{color:var(--muted);font-size:12px;margin-top:2px;}
+    .crow form{margin:0;}
+    .link-btn{background:none;border:none;color:var(--danger);font:inherit;font-size:12px;cursor:pointer;padding:0;}
+    .add{padding:16px;display:grid;grid-template-columns:180px 1fr;gap:10px;}
+    .add input{font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;min-width:0;}
+    .add .wide{grid-column:1 / -1;}
+    .add .actions{grid-column:1 / -1;display:flex;align-items:center;gap:12px;}
+    .add button.btn{cursor:pointer;}
+    .seen{grid-column:1 / -1;background:#f7f8fa;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7;}
+    @media (max-width:640px){.add{grid-template-columns:1fr;}.crow{flex-wrap:wrap;}}
   </style>
 </head>
 <body>
@@ -59,6 +76,48 @@
         <span class="when" th:text="${#temporals.format(r.updatedAt, 'yyyy-MM-dd HH:mm')}">-</span>
       </a>
     </div>
+
+    <h2 id="common">공통 규칙으로 처리</h2>
+    <p class="section-lede">확인해 보니 몰별 규칙이 필요 없던 도메인입니다. 값은 확인한 날 공통 규칙이 읽은 것입니다.</p>
+    <div class="ok" th:if="${param.commonSaved}">등록됐습니다.</div>
+    <div class="ok" th:if="${param.commonDeleted}">삭제됐습니다.</div>
+    <div class="err" th:if="${commonError}" th:text="${commonError}">에러</div>
+
+    <div class="card">
+      <div class="empty" th:if="${#lists.isEmpty(commonDomains)}">등록된 도메인이 없습니다.</div>
+      <div class="crow" th:each="d : ${commonDomains}">
+        <span class="domain" th:text="${d.domain}">musinsa.com</span>
+        <div class="read">
+          <div>
+            <a th:href="${d.sampleUrl}" target="_blank" rel="noopener noreferrer" th:text="${d.productName}">상품명</a>
+            · 판매가 <b th:text="${#numbers.formatInteger(d.currentPrice, 1, 'COMMA')}">0</b>
+            · 정가 <b th:text="${d.originalPrice != null} ? ${#numbers.formatInteger(d.originalPrice, 1, 'COMMA')} : '없음'">0</b>
+          </div>
+          <div class="sub" th:if="${!#strings.isEmpty(d.memo)}" th:text="${d.memo}">메모</div>
+        </div>
+        <span class="when" th:text="${#temporals.format(d.confirmedAt, 'yyyy-MM-dd')} + ' ' + ${d.confirmedBy}">-</span>
+        <form method="post" th:action="@{/admin/extraction-rules/common-domains/{id}/delete(id=${d.id})}">
+          <button class="link-btn" type="submit">삭제</button>
+        </form>
+      </div>
+    </div>
+
+    <form class="card add" method="post" th:action="@{/admin/extraction-rules/common-domains} + '#common'" style="margin-top:12px">
+      <input type="text" name="domain" placeholder="musinsa.com" aria-label="도메인" autocomplete="off" spellcheck="false" maxlength="253" required th:value="${commonDraft.domain}">
+      <input type="url" name="sampleUrl" placeholder="확인에 쓸 상품 주소" aria-label="상품 주소" autocomplete="off" maxlength="2048" required th:value="${commonDraft.sampleUrl}">
+      <input class="wide" type="text" name="memo" placeholder="메모 (선택)" aria-label="메모" autocomplete="off" maxlength="200" th:value="${commonDraft.memo}">
+      <div class="seen" th:if="${commonReading}">
+        공통 규칙이 읽은 값입니다. 상품 페이지와 같으면 한 번 더 눌러 주세요.<br>
+        <b th:text="${commonReading.name}">상품명</b>
+        · 판매가 <b th:text="${#numbers.formatInteger(commonReading.currentPrice, 1, 'COMMA')}">0</b>
+        · 정가 <b th:text="${commonReading.originalPrice != null} ? ${#numbers.formatInteger(commonReading.originalPrice, 1, 'COMMA')} : '없음'">0</b>
+        <input type="hidden" name="confirmation" th:value="${commonReading.confirmation}">
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit" th:text="${commonReading} ? '등록' : '읽어 보기'">읽어 보기</button>
+        <span class="when">같은 도메인을 다시 등록하면 그날 읽은 값으로 바뀝니다.</span>
+      </div>
+    </form>
   </div>
 </body>
 </html>
