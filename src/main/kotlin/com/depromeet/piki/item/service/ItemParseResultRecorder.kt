@@ -3,6 +3,7 @@ package com.depromeet.piki.item.service
 import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.product.domain.ParseInputType
+import com.depromeet.piki.product.service.ProductSnapshot
 import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -18,16 +19,25 @@ class ItemParseResultRecorder(
     private val log = LoggerFactory.getLogger(javaClass)
 
     fun recordSettled(
-        requestId: Long,
+        result: ParseResultMessage,
         status: ItemStatus,
-        fields: String,
+        extracted: ProductSnapshot,
     ) {
+        val requestId = result.requestId
+        val fields = codeOf(result) + missingOf(extracted, status)
         when (status) {
-            ItemStatus.READY -> record(requestId, ItemParsingMetrics.RESULT_READY, ItemParsingMetrics.REASON_NONE, fields)
-            ItemStatus.INCOMPLETE -> record(requestId, ItemParsingMetrics.RESULT_INCOMPLETE, ItemParsingMetrics.REASON_NONE, fields)
+            ItemStatus.READY -> recordSucceeded(requestId, ItemParsingMetrics.RESULT_READY, fields)
+            ItemStatus.INCOMPLETE -> recordSucceeded(requestId, ItemParsingMetrics.RESULT_INCOMPLETE, fields)
             ItemStatus.FAILED -> recordFailed(requestId, ParseFailureReason.EXTRACT_QUALITY, fields)
             ItemStatus.PARSING -> error("추출 전이가 만들 수 없는 상태 $status")
         }
+    }
+
+    fun recordFailed(
+        result: ParseResultMessage,
+        reason: ParseFailureReason,
+    ) {
+        recordFailed(result.requestId, reason, codeOf(result))
     }
 
     fun recordFailed(
@@ -38,15 +48,40 @@ class ItemParseResultRecorder(
         record(requestId, ItemParsingMetrics.RESULT_FAILED, reason.metricLabel, fields)
     }
 
+    private fun recordSucceeded(
+        requestId: Long,
+        result: String,
+        fields: String,
+    ) {
+        record(requestId, result, ItemParsingMetrics.REASON_NONE, fields)
+    }
+
     private fun record(
         requestId: Long,
         result: String,
         reason: String,
         fields: String,
     ) {
-        log.info("item.parse.result request={} result={} reason={} {}{}", requestId, result, reason, subjectOf(requestId), fields)
+        log.info(
+            "item.parse.result request={} result={} reason={} {}{}",
+            requestId,
+            result,
+            reason,
+            subjectOf(requestId),
+            fields,
+        )
         // 라벨 키 집합이 경로마다 다르면 Prometheus 가 뒤 시계열을 조용히 버림(#465). host 는 카디널리티가 무한이라 라벨 대신 로그로 봄
         meterRegistry.counter(METRIC, TAG_RESULT, result, TAG_REASON, reason).increment()
+    }
+
+    private fun codeOf(result: ParseResultMessage): String = "code=${result.code}"
+
+    private fun missingOf(
+        extracted: ProductSnapshot,
+        status: ItemStatus,
+    ): String {
+        if (status != ItemStatus.INCOMPLETE) return ""
+        return " missing=${ItemParsingMetrics.missingFieldsOf(extracted)}"
     }
 
     // latency 는 요청을 만든 때부터 결과를 반영한 때까지. 스트림에서 기다린 시간이 들어감
