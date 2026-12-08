@@ -63,6 +63,13 @@ internal object ExtractionRuleJson {
         return builder.build()
     }
 
+    // 아무 값도 바꾸지 않는 규칙. 시험 추출에 실으면 공통 규칙이 그 페이지에서 읽는 값만 돌아온다
+    fun hostOnly(host: String): ExtractionRule {
+        val rule = ExtractionRule.newBuilder().setHost(host).build()
+        validateTarget(rule)
+        return rule
+    }
+
     // 대상만 적은 규칙은 extractor 의 시험 추출을 "적용됨" 으로 통과하지만 아무 값도 바꾸지 않는다.
     private fun doesSomething(rule: ExtractionRule): Boolean =
         rule.hasName() ||

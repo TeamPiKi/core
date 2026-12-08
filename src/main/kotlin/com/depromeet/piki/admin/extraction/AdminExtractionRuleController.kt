@@ -28,10 +28,62 @@ import org.springframework.web.bind.annotation.RequestParam
 @RequestMapping("/admin/extraction-rules")
 class AdminExtractionRuleController(
     private val adminExtractionRuleService: AdminExtractionRuleService,
+    private val adminCommonRuleDomainService: AdminCommonRuleDomainService,
 ) {
     @GetMapping
-    fun list(model: Model): String {
+    fun list(model: Model): String = listView(model, CommonRuleDomainDraft("", "", ""))
+
+    // 확인 값이 없거나 그 사이 읽힌 값이 달라졌으면 저장하지 않고 읽힌 값을 목록 화면에 보여 준다
+    @PostMapping("/common-domains")
+    fun registerCommonDomain(
+        @RequestParam(defaultValue = "") domain: String,
+        @RequestParam(defaultValue = "") sampleUrl: String,
+        @RequestParam(defaultValue = "") memo: String,
+        @RequestParam(defaultValue = "") confirmation: String,
+        request: HttpServletRequest,
+        model: Model,
+    ): String {
+        val draft = CommonRuleDomainDraft(domain, sampleUrl, memo)
+        return try {
+            when (
+                val outcome =
+                    adminCommonRuleDomainService.register(draft, confirmation, AdminSession.actorName(request), ClientIp.of(request))
+            ) {
+                is CommonRuleDomainOutcome.Saved -> "redirect:/admin/extraction-rules?commonSaved#common"
+                is CommonRuleDomainOutcome.NeedsConfirmation -> listView(model, draft, reading = outcome.reading, previous = outcome.previous)
+            }
+        } catch (e: IllegalArgumentException) {
+            listView(model, draft, commonError = e.message)
+        }
+    }
+
+    @PostMapping("/common-domains/{id}/delete")
+    fun deleteCommonDomain(
+        @PathVariable id: String,
+        request: HttpServletRequest,
+    ): String {
+        val domainId = id.toLongOrNull() ?: return REDIRECT_MISSING
+        return try {
+            adminCommonRuleDomainService.delete(domainId, AdminSession.actorName(request), ClientIp.of(request))
+            "redirect:/admin/extraction-rules?commonDeleted#common"
+        } catch (e: IllegalArgumentException) {
+            REDIRECT_MISSING
+        }
+    }
+
+    private fun listView(
+        model: Model,
+        commonDraft: CommonRuleDomainDraft,
+        reading: CommonRuleReading? = null,
+        previous: CommonRuleDomainView? = null,
+        commonError: String? = null,
+    ): String {
         model.addAttribute("rules", adminExtractionRuleService.list())
+        model.addAttribute("commonDomains", adminCommonRuleDomainService.list())
+        model.addAttribute("commonDraft", commonDraft)
+        model.addAttribute("commonReading", reading)
+        model.addAttribute("commonPrevious", previous)
+        model.addAttribute("commonError", commonError)
         return "admin/extraction-rules"
     }
 

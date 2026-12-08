@@ -49,7 +49,7 @@ class AdminExtractionRuleService(
     fun probe(draft: ExtractionRuleDraft): ProbedExtractionRule {
         store.check(draft.toCommand(actor = ""))
         val canonical = ExtractionRuleJson.canonical(draft.ruleJson)
-        val link = parseLink(draft.sampleUrl)
+        val link = parseSampleLink(draft.sampleUrl)
         return ProbedExtractionRule(probe.probe(link, ExtractionRuleJson.parse(canonical)), confirmationOf(canonical, link))
     }
 
@@ -114,14 +114,6 @@ class AdminExtractionRuleService(
         return SaveOutcome.NeedsConfirmation(probed)
     }
 
-    // 링크 형식 오류는 공개 API 의 계약 예외(BaseException)로 나온다. 이 화면의 방식(화면 에러)으로 바꾼다
-    private fun parseLink(sampleUrl: String): ProductLink =
-        try {
-            ProductLink.parse(sampleUrl.trim())
-        } catch (e: BaseException) {
-            throw IllegalArgumentException("시험에 쓸 상품 주소를 확인해 주세요 (https 로 시작하는 상품 페이지 주소).")
-        }
-
     // 비밀이 아니다. 운영자는 공격자가 아니고, 이 값은 "화면에 나온 시험 결과가 지금 저장하려는 본문의 것인가" 만 가른다.
     private fun confirmationOf(
         canonicalRuleJson: String,
@@ -138,6 +130,14 @@ class AdminExtractionRuleService(
         internal const val MESSAGE_STALE = "이 화면을 연 뒤 다른 운영자가 규칙을 고쳤습니다. 목록에서 다시 열어 주세요."
     }
 }
+
+// 링크 형식 오류는 공개 API 의 계약 예외(BaseException)로 나온다. 이 화면의 방식(화면 에러)으로 바꾼다
+internal fun parseSampleLink(sampleUrl: String): ProductLink =
+    try {
+        ProductLink.parse(sampleUrl.trim())
+    } catch (e: BaseException) {
+        throw IllegalArgumentException("시험에 쓸 상품 주소를 확인해 주세요 (https 로 시작하는 상품 페이지 주소).")
+    }
 
 data class ExtractionRuleDraft(
     val label: String,
