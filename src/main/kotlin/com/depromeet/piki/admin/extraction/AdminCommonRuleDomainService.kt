@@ -54,9 +54,10 @@ class AdminCommonRuleDomainService(
                 originalPrice = result.byCommon.originalPrice,
                 confirmation = "",
             ).let { it.copy(confirmation = confirmationOf(domain, link.value.toString(), it)) }
-        if (confirmation != reading.confirmation) return CommonRuleDomainOutcome.NeedsConfirmation(reading)
-
         val existing = repository.findByDomain(domain)
+        if (confirmation != reading.confirmation) {
+            return CommonRuleDomainOutcome.NeedsConfirmation(reading, existing?.let { CommonRuleDomainView.from(it) })
+        }
         val before = existing?.let { " (이전 ${prices(it.currentPrice, it.originalPrice)})" } ?: ""
         val entity =
             existing?.apply { reconfirm(link.value.toString(), reading.name, reading.currentPrice, reading.originalPrice, memo, actor) }
@@ -135,6 +136,7 @@ sealed interface CommonRuleDomainOutcome {
 
     data class NeedsConfirmation(
         val reading: CommonRuleReading,
+        val previous: CommonRuleDomainView?,
     ) : CommonRuleDomainOutcome
 }
 

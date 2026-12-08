@@ -50,7 +50,7 @@ class AdminExtractionRuleController(
                     adminCommonRuleDomainService.register(draft, confirmation, AdminSession.actorName(request), ClientIp.of(request))
             ) {
                 is CommonRuleDomainOutcome.Saved -> "redirect:/admin/extraction-rules?commonSaved#common"
-                is CommonRuleDomainOutcome.NeedsConfirmation -> listView(model, draft, reading = outcome.reading)
+                is CommonRuleDomainOutcome.NeedsConfirmation -> listView(model, draft, reading = outcome.reading, previous = outcome.previous)
             }
         } catch (e: IllegalArgumentException) {
             listView(model, draft, commonError = e.message)
@@ -75,12 +75,14 @@ class AdminExtractionRuleController(
         model: Model,
         commonDraft: CommonRuleDomainDraft,
         reading: CommonRuleReading? = null,
+        previous: CommonRuleDomainView? = null,
         commonError: String? = null,
     ): String {
         model.addAttribute("rules", adminExtractionRuleService.list())
         model.addAttribute("commonDomains", adminCommonRuleDomainService.list())
         model.addAttribute("commonDraft", commonDraft)
         model.addAttribute("commonReading", reading)
+        model.addAttribute("commonPrevious", previous)
         model.addAttribute("commonError", commonError)
         return "admin/extraction-rules"
     }

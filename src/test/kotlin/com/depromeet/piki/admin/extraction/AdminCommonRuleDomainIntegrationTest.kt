@@ -195,6 +195,11 @@ class AdminCommonRuleDomainIntegrationTest : IntegrationTestSupport() {
         assertNull(repository.findAll().single().originalPrice)
 
         probe.behavior = { _, _ -> read(currentPrice = 35_000, originalPrice = 59_000) }
+        mockMvc
+            .perform(form())
+            .andExpect(content().string(containsString("지난 확인")))
+            .andExpect(content().string(containsString("39,000")))
+            .andExpect(content().string(containsString("35,000")))
         register(mockMvc)
 
         val saved = repository.findAll().single()

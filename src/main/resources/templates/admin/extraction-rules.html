@@ -40,6 +40,8 @@
     .crow .sub{color:var(--muted);font-size:12px;margin-top:2px;}
     .crow form{margin:0;}
     .link-btn{background:none;border:none;color:var(--danger);font:inherit;font-size:12px;cursor:pointer;padding:0;}
+    .link-btn.plain{color:#0369a1;}
+    .seen .prev{color:var(--muted);}
     .add{padding:16px;display:grid;grid-template-columns:180px 1fr;gap:10px;}
     .add input{font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;min-width:0;}
     .add .wide{grid-column:1 / -1;}
@@ -96,6 +98,12 @@
           <div class="sub" th:if="${!#strings.isEmpty(d.memo)}" th:text="${d.memo}">메모</div>
         </div>
         <span class="when" th:text="${#temporals.format(d.confirmedAt, 'yyyy-MM-dd')} + ' ' + ${d.confirmedBy}">-</span>
+        <form method="post" th:action="@{/admin/extraction-rules/common-domains} + '#common'">
+          <input type="hidden" name="domain" th:value="${d.domain}">
+          <input type="hidden" name="sampleUrl" th:value="${d.sampleUrl}">
+          <input type="hidden" name="memo" th:value="${d.memo}">
+          <button class="link-btn plain" type="submit">다시 읽기</button>
+        </form>
         <form method="post" th:action="@{/admin/extraction-rules/common-domains/{id}/delete(id=${d.id})}">
           <button class="link-btn" type="submit">삭제</button>
         </form>
@@ -111,11 +119,17 @@
         <b th:text="${commonReading.name}">상품명</b>
         · 판매가 <b th:text="${#numbers.formatInteger(commonReading.currentPrice, 1, 'COMMA')}">0</b>
         · 정가 <b th:text="${commonReading.originalPrice != null} ? ${#numbers.formatInteger(commonReading.originalPrice, 1, 'COMMA')} : '없음'">0</b>
+        <div class="prev" th:if="${commonPrevious}">
+          지난 확인 <span th:text="${#temporals.format(commonPrevious.confirmedAt, 'yyyy-MM-dd')}">-</span>
+          · <span th:text="${commonPrevious.productName}">상품명</span>
+          · 판매가 <span th:text="${#numbers.formatInteger(commonPrevious.currentPrice, 1, 'COMMA')}">0</span>
+          · 정가 <span th:text="${commonPrevious.originalPrice != null} ? ${#numbers.formatInteger(commonPrevious.originalPrice, 1, 'COMMA')} : '없음'">0</span>
+        </div>
         <input type="hidden" name="confirmation" th:value="${commonReading.confirmation}">
       </div>
       <div class="actions">
         <button class="btn" type="submit" th:text="${commonReading} ? '등록' : '읽어 보기'">읽어 보기</button>
-        <span class="when">같은 도메인을 다시 등록하면 그날 읽은 값으로 바뀝니다.</span>
+        <span class="when">이미 등록한 도메인은 그날 읽은 값으로 바뀝니다.</span>
       </div>
     </form>
   </div>
