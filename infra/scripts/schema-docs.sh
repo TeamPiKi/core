@@ -13,9 +13,10 @@ cleanup() {
 trap cleanup EXIT
 
 docker network create "$net" >/dev/null
+# tbls 가 서버 버전을 schema.json 에 적어서 패치까지 고정해야 로컬과 CI 결과가 같다.
 docker run -d --name "$db" --network "$net" \
   -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=piki \
-  mysql:8.4 >/dev/null
+  mysql:8.4.13 >/dev/null
 
 # 초기화 중엔 임시 서버가 TCP 없이 떠서 소켓 ping 은 너무 일찍 성공한다. TCP 접속으로 기다린다.
 for _ in $(seq 1 90); do

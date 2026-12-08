@@ -3497,7 +3497,7 @@
   ],
   "driver": {
     "name": "mysql",
-    "database_version": "8.4.9",
+    "database_version": "8.4.13",
     "meta": {
       "dict": {
         "Functions": "Stored procedures and functions"
