@@ -1,4 +1,4 @@
-<svg viewBox="0 0 1280 760" role="img" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" style="" width="1280" height="760" xmlns="http://www.w3.org/2000/svg"><style>@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
+<svg viewBox="0 0 1440 1060" role="img" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" style="" width="1440" height="1060" xmlns="http://www.w3.org/2000/svg"><style>@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 500; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 600; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
@@ -305,148 +305,219 @@ rect.c-bg-rect { fill: var(--bg); }
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Time Segments -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="0" x="48" y="150" width="1184" height="148" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="0" x="48" y="150" width="1344" height="254" rx="10" class="c-lane" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="1" x="48" y="314" width="1184" height="216" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="1" x="48" y="420" width="1344" height="288" rx="10" class="c-lane" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="2" x="48" y="546" width="1184" height="124" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="2" x="48" y="724" width="1344" height="150" rx="10" class="c-lane" stroke-width="1"/>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="segment" data-composition-frame-id="3" x="48" y="890" width="1344" height="70" rx="10" class="c-lane" stroke-width="1"/>
 
         <!-- Lifelines -->
-        <path d="M 132.5 142 L 132.5 695" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
-        <path d="M 305.33333333333337 142 L 305.33333333333337 695" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
-        <path d="M 478.1666666666667 142 L 478.1666666666667 695" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
-        <path d="M 651 142 L 651 695" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
-        <path d="M 823.8333333333334 142 L 823.8333333333334 695" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
-        <path d="M 996.6666666666667 142 L 996.6666666666667 695" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
-        <path d="M 1169.5 142 L 1169.5 695" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 132.5 142 L 132.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 303.5 142 L 303.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 474.5 142 L 474.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 645.5 142 L 645.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 816.5 142 L 816.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 987.5 142 L 987.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 1158.5 142 L 1158.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+        <path d="M 1329.5 142 L 1329.5 995" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
 
         <!-- Activations -->
-        <rect x="300.33333333333337" y="170" width="10" height="120" rx="3" class="c-mask"/>
-        <rect x="300.33333333333337" y="170" width="10" height="120" rx="3" class="c-backend" stroke-width="1"/>
-        <rect x="818.8333333333334" y="330" width="10" height="192" rx="3" class="c-mask"/>
-        <rect x="818.8333333333334" y="330" width="10" height="192" rx="3" class="c-backend" stroke-width="1"/>
-        <rect x="991.6666666666667" y="402" width="10" height="84" rx="3" class="c-mask"/>
-        <rect x="991.6666666666667" y="402" width="10" height="84" rx="3" class="c-backend" stroke-width="1"/>
-        <rect x="300.33333333333337" y="562" width="10" height="84" rx="3" class="c-mask"/>
-        <rect x="300.33333333333337" y="562" width="10" height="84" rx="3" class="c-backend" stroke-width="1"/>
+        <rect x="298.5" y="170" width="10" height="216" rx="3" class="c-mask"/>
+        <rect x="298.5" y="170" width="10" height="216" rx="3" class="c-backend" stroke-width="1"/>
+        <rect x="811.5" y="440" width="10" height="250" rx="3" class="c-mask"/>
+        <rect x="811.5" y="440" width="10" height="250" rx="3" class="c-backend" stroke-width="1"/>
+        <rect x="982.5" y="508" width="10" height="80" rx="3" class="c-mask"/>
+        <rect x="982.5" y="508" width="10" height="80" rx="3" class="c-backend" stroke-width="1"/>
+        <rect x="298.5" y="744" width="10" height="114" rx="3" class="c-mask"/>
+        <rect x="298.5" y="744" width="10" height="114" rx="3" class="c-backend" stroke-width="1"/>
 
         <!-- Messages -->
-        <g data-edge-from="client" data-edge-to="core" data-edge-label="위시 등록" data-edge-key="0">
-          <path data-composition-edge-from="client" data-composition-edge-to="core" data-composition-points="139.5,176;298.33333333333337,176" d="M 139.5 176 L 298.33333333333337 176" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-edge-from="client" data-edge-to="core" data-edge-label="POST /api/v1/wishlists" data-edge-key="0">
+          <path data-composition-edge-from="client" data-composition-edge-to="core" data-composition-points="139.5,176;296.5,176" d="M 139.5 176 L 296.5 176" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <g>
-          <rect x="189.51666666666668" y="156" width="58.800000000000004" height="16" rx="3" class="c-mask"/>
-          <text x="218.91666666666669" y="166" class="t-backend" font-size="9" text-anchor="middle">위시 등록</text>
+          <rect x="154.8" y="156" width="126.4" height="16" rx="3" class="c-mask"/>
+          <text x="218" y="166" class="t-backend" font-size="9" text-anchor="middle">POST /api/v1/wishlists</text>
         </g>
         </g>
 
-        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="위시 · 파싱 요청 저장" data-edge-key="1">
-          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="312.33333333333337,212;471.1666666666667,212" d="M 312.33333333333337 212 L 471.1666666666667 212" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="중복 확인 (정체 URL · 정규화 입력)" data-edge-key="1">
+          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="310.5,210;467.5,210" d="M 310.5 210 L 467.5 210" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <g>
-          <rect x="331.15" y="192" width="121.2" height="16" rx="3" class="c-mask"/>
-          <text x="391.75" y="202" class="t-backend" font-size="9" text-anchor="middle">위시 · 파싱 요청 저장</text>
+          <rect x="294.6" y="190" width="188.8" height="16" rx="3" class="c-mask"/>
+          <text x="389" y="200" class="t-backend" font-size="9" text-anchor="middle">중복 확인 (정체 URL · 정규화 입력)</text>
         </g>
         </g>
 
-        <g data-edge-from="core" data-edge-to="client" data-edge-label="카드 바로 응답" data-edge-key="2">
-          <path data-composition-edge-from="core" data-composition-edge-to="client" data-composition-points="298.33333333333337,248;139.5,248" d="M 298.33333333333337 248 L 139.5 248" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
+        <g data-edge-from="core" data-edge-to="redis" data-edge-label="접근 정책 통과 뒤 할당량 차감" data-edge-key="2">
+          <path data-composition-edge-from="core" data-composition-edge-to="redis" data-composition-points="310.5,244;638.5,244" d="M 310.5 244 L 638.5 244" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <g>
-          <rect x="176.51666666666668" y="228" width="84.8" height="16" rx="3" class="c-mask"/>
-          <text x="218.91666666666669" y="238" class="t-muted" font-size="9" text-anchor="middle">카드 바로 응답</text>
+          <rect x="393.1" y="224" width="162.8" height="16" rx="3" class="c-mask"/>
+          <text x="474.5" y="234" class="t-backend" font-size="9" text-anchor="middle">접근 정책 통과 뒤 할당량 차감</text>
         </g>
         </g>
 
-        <g data-edge-from="core" data-edge-to="redis" data-edge-label="커밋 뒤 parse:requests" data-edge-key="3">
-          <path data-composition-edge-from="core" data-composition-edge-to="redis" data-composition-points="312.33333333333337,284;644,284" d="M 312.33333333333337 284 L 644 284" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="사용자 행 FOR UPDATE · 중복 재확인" data-edge-key="3">
+          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="310.5,278;467.5,278" d="M 310.5 278 L 467.5 278" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <g>
-          <rect x="414.9666666666667" y="264" width="126.4" height="16" rx="3" class="c-mask"/>
-          <text x="478.1666666666667" y="274" class="t-messagebus" font-size="9" text-anchor="middle">커밋 뒤 parse:requests</text>
+          <rect x="294.6" y="258" width="188.8" height="16" rx="3" class="c-mask"/>
+          <text x="389" y="268" class="t-backend" font-size="9" text-anchor="middle">사용자 행 FOR UPDATE · 중복 재확인</text>
         </g>
         </g>
 
-        <g data-edge-from="redis" data-edge-to="extractor" data-edge-label="요청 읽기" data-edge-key="4">
-          <path data-composition-edge-from="redis" data-composition-edge-to="extractor" data-composition-points="658,336;816.8333333333334,336" d="M 658 336 L 816.8333333333334 336" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="카드 · 파싱 요청 · 이벤트 기록 (한 트랜잭션)" data-edge-key="4">
+          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="310.5,312;467.5,312" d="M 310.5 312 L 467.5 312" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <g>
-          <rect x="708.0166666666668" y="316" width="58.800000000000004" height="16" rx="3" class="c-mask"/>
-          <text x="737.4166666666667" y="326" class="t-backend" font-size="9" text-anchor="middle">요청 읽기</text>
+          <rect x="268.6" y="292" width="240.8" height="16" rx="3" class="c-mask"/>
+          <text x="389" y="302" class="t-backend" font-size="9" text-anchor="middle">카드 · 파싱 요청 · 이벤트 기록 (한 트랜잭션)</text>
         </g>
         </g>
 
-        <g data-edge-from="extractor" data-edge-to="shop" data-edge-label="페이지 가져오기" data-edge-key="5">
-          <path data-composition-edge-from="extractor" data-composition-edge-to="shop" data-composition-points="830.8333333333334,372;1162.5,372" d="M 830.8333333333334 372 L 1162.5 372" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <g data-edge-from="core" data-edge-to="client" data-edge-label="카드 응답 (PARSING)" data-edge-key="5">
+          <path data-composition-edge-from="core" data-composition-edge-to="client" data-composition-points="296.5,346;139.5,346" d="M 296.5 346 L 139.5 346" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
         <g>
-          <rect x="951.6666666666667" y="352" width="90" height="16" rx="3" class="c-mask"/>
-          <text x="996.6666666666667" y="362" class="t-backend" font-size="9" text-anchor="middle">페이지 가져오기</text>
+          <rect x="162.6" y="326" width="110.8" height="16" rx="3" class="c-mask"/>
+          <text x="218" y="336" class="t-muted" font-size="9" text-anchor="middle">카드 응답 (PARSING)</text>
         </g>
         </g>
 
-        <g data-edge-from="extractor" data-edge-to="renderer" data-edge-label="JS 렌더 필요 시" data-edge-key="6">
-          <path data-composition-edge-from="extractor" data-composition-edge-to="renderer" data-composition-points="830.8333333333334,408;989.6666666666667,408" d="M 830.8333333333334 408 L 989.6666666666667 408" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <g data-edge-from="core" data-edge-to="redis" data-edge-label="커밋 뒤 XADD parse:requests" data-edge-key="6">
+          <path data-composition-edge-from="core" data-composition-edge-to="redis" data-composition-points="310.5,380;638.5,380" d="M 310.5 380 L 638.5 380" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <g>
-          <rect x="865.25" y="388" width="90" height="16" rx="3" class="c-mask"/>
-          <text x="910.25" y="398" class="t-messagebus" font-size="9" text-anchor="middle">JS 렌더 필요 시</text>
+          <rect x="398.3" y="360" width="152.4" height="16" rx="3" class="c-mask"/>
+          <text x="474.5" y="370" class="t-messagebus" font-size="9" text-anchor="middle">커밋 뒤 XADD parse:requests</text>
         </g>
         </g>
 
-        <g data-edge-from="renderer" data-edge-to="shop" data-edge-label="Chrome 으로 렌더" data-edge-key="7">
-          <path data-composition-edge-from="renderer" data-composition-edge-to="shop" data-composition-points="1003.6666666666667,444;1162.5,444" d="M 1003.6666666666667 444 L 1162.5 444" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <g data-edge-from="redis" data-edge-to="extractor" data-edge-label="처리 권한 확보 뒤 XREADGROUP" data-edge-key="7">
+          <path data-composition-edge-from="redis" data-composition-edge-to="extractor" data-composition-points="652.5,446;809.5,446" d="M 652.5 446 L 809.5 446" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <g>
-          <rect x="1035.4833333333336" y="424" width="95.2" height="16" rx="3" class="c-mask"/>
-          <text x="1083.0833333333335" y="434" class="t-messagebus" font-size="9" text-anchor="middle">Chrome 으로 렌더</text>
+          <rect x="652.2" y="426" width="157.6" height="16" rx="3" class="c-mask"/>
+          <text x="731" y="436" class="t-backend" font-size="9" text-anchor="middle">처리 권한 확보 뒤 XREADGROUP</text>
         </g>
         </g>
 
-        <g data-edge-from="renderer" data-edge-to="extractor" data-edge-label="거쳐 간 홉 목록" data-edge-key="8">
-          <path data-composition-edge-from="renderer" data-composition-edge-to="extractor" data-composition-points="989.6666666666667,480;830.8333333333334,480" d="M 989.6666666666667 480 L 830.8333333333334 480" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
+        <g data-edge-from="extractor" data-edge-to="shop" data-edge-label="정적 가져오기 (홉마다 차단 도메인 · SSRF)" data-edge-key="8">
+          <path data-composition-edge-from="extractor" data-composition-edge-to="shop" data-composition-points="823.5,480;1151.5,480" d="M 823.5 480 L 1151.5 480" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <g>
-          <rect x="865.25" y="460" width="90" height="16" rx="3" class="c-mask"/>
-          <text x="910.25" y="470" class="t-muted" font-size="9" text-anchor="middle">거쳐 간 홉 목록</text>
+          <rect x="874.9" y="460" width="225.20000000000002" height="16" rx="3" class="c-mask"/>
+          <text x="987.5" y="470" class="t-backend" font-size="9" text-anchor="middle">정적 가져오기 (홉마다 차단 도메인 · SSRF)</text>
         </g>
         </g>
 
-        <g data-edge-from="extractor" data-edge-to="redis" data-edge-label="parse:results" data-edge-key="9">
-          <path data-composition-edge-from="extractor" data-composition-edge-to="redis" data-composition-points="816.8333333333334,516;658,516" d="M 816.8333333333334 516 L 658 516" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-edge-from="extractor" data-edge-to="renderer" data-edge-label="렌더 규칙 · 빈 페이지 · 필드 누락 시" data-edge-key="9">
+          <path data-composition-edge-from="extractor" data-composition-edge-to="renderer" data-composition-points="823.5,514;980.5,514" d="M 823.5 514 L 980.5 514" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <g>
-          <rect x="697.6166666666668" y="496" width="79.60000000000001" height="16" rx="3" class="c-mask"/>
-          <text x="737.4166666666667" y="506" class="t-backend" font-size="9" text-anchor="middle">parse:results</text>
+          <rect x="802.4" y="494" width="199.20000000000002" height="16" rx="3" class="c-mask"/>
+          <text x="902" y="504" class="t-messagebus" font-size="9" text-anchor="middle">렌더 규칙 · 빈 페이지 · 필드 누락 시</text>
         </g>
         </g>
 
-        <g data-edge-from="redis" data-edge-to="core" data-edge-label="결과 읽기" data-edge-key="10">
-          <path data-composition-edge-from="redis" data-composition-edge-to="core" data-composition-points="644,568;312.33333333333337,568" d="M 644 568 L 312.33333333333337 568" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-edge-from="renderer" data-edge-to="shop" data-edge-label="Chrome 렌더" data-edge-key="10">
+          <path data-composition-edge-from="renderer" data-composition-edge-to="shop" data-composition-points="994.5,548;1151.5,548" d="M 994.5 548 L 1151.5 548" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <g>
-          <rect x="448.7666666666667" y="548" width="58.800000000000004" height="16" rx="3" class="c-mask"/>
-          <text x="478.1666666666667" y="558" class="t-backend" font-size="9" text-anchor="middle">결과 읽기</text>
+          <rect x="1038.4" y="528" width="69.2" height="16" rx="3" class="c-mask"/>
+          <text x="1073" y="538" class="t-messagebus" font-size="9" text-anchor="middle">Chrome 렌더</text>
         </g>
         </g>
 
-        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="ItemSnapshot 버전 저장" data-edge-key="11">
-          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="312.33333333333337,604;471.1666666666667,604" d="M 312.33333333333337 604 L 471.1666666666667 604" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g data-edge-from="renderer" data-edge-to="extractor" data-edge-label="홉 목록 (DOM · 원문)" data-edge-key="11">
+          <path data-composition-edge-from="renderer" data-composition-edge-to="extractor" data-composition-points="980.5,582;823.5,582" d="M 980.5 582 L 823.5 582" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
         <g>
-          <rect x="328.55" y="584" width="126.4" height="16" rx="3" class="c-mask"/>
-          <text x="391.75" y="594" class="t-backend" font-size="9" text-anchor="middle">ItemSnapshot 버전 저장</text>
+          <rect x="844" y="562" width="116" height="16" rx="3" class="c-mask"/>
+          <text x="902" y="572" class="t-muted" font-size="9" text-anchor="middle">홉 목록 (DOM · 원문)</text>
         </g>
         </g>
 
-        <g data-edge-from="core" data-edge-to="client" data-edge-label="SSE · 푸시 알림" data-edge-key="12">
-          <path data-composition-edge-from="core" data-composition-edge-to="client" data-composition-points="298.33333333333337,640;139.5,640" d="M 298.33333333333337 640 L 139.5 640" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <g data-edge-from="extractor" data-edge-to="gemini" data-edge-label="공통 데이터 · 몰별 규칙 뒤 모자란 필드만" data-edge-key="12">
+          <path data-composition-edge-from="extractor" data-composition-edge-to="gemini" data-composition-points="823.5,616;1322.5,616" d="M 823.5 616 L 1322.5 616" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <g>
-          <rect x="173.91666666666669" y="620" width="90" height="16" rx="3" class="c-mask"/>
-          <text x="218.91666666666669" y="630" class="t-messagebus" font-size="9" text-anchor="middle">SSE · 푸시 알림</text>
+          <rect x="963" y="596" width="220" height="16" rx="3" class="c-mask"/>
+          <text x="1073" y="606" class="t-messagebus" font-size="9" text-anchor="middle">공통 데이터 · 몰별 규칙 뒤 모자란 필드만</text>
+        </g>
+        </g>
+
+        <g data-edge-from="extractor" data-edge-to="redis" data-edge-label="XADD parse:results" data-edge-key="13">
+          <path data-composition-edge-from="extractor" data-composition-edge-to="redis" data-composition-points="809.5,650;652.5,650" d="M 809.5 650 L 652.5 650" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g>
+          <rect x="678.2" y="630" width="105.60000000000001" height="16" rx="3" class="c-mask"/>
+          <text x="731" y="640" class="t-backend" font-size="9" text-anchor="middle">XADD parse:results</text>
+        </g>
+        </g>
+
+        <g data-edge-from="extractor" data-edge-to="redis" data-edge-label="그 뒤 XACKDEL parse:requests" data-edge-key="14">
+          <path data-composition-edge-from="extractor" data-composition-edge-to="redis" data-composition-points="809.5,684;652.5,684" d="M 809.5 684 L 652.5 684" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <g>
+          <rect x="652.2" y="664" width="157.6" height="16" rx="3" class="c-mask"/>
+          <text x="731" y="674" class="t-backend" font-size="9" text-anchor="middle">그 뒤 XACKDEL parse:requests</text>
+        </g>
+        </g>
+
+        <g data-edge-from="redis" data-edge-to="core" data-edge-label="결과 읽기 (group core)" data-edge-key="15">
+          <path data-composition-edge-from="redis" data-composition-edge-to="core" data-composition-points="638.5,750;310.5,750" d="M 638.5 750 L 310.5 750" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g>
+          <rect x="411.3" y="730" width="126.4" height="16" rx="3" class="c-mask"/>
+          <text x="474.5" y="740" class="t-backend" font-size="9" text-anchor="middle">결과 읽기 (group core)</text>
+        </g>
+        </g>
+
+        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="요청(PENDING만) · 카드 · item 순서로 잠금" data-edge-key="16">
+          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="310.5,784;467.5,784" d="M 310.5 784 L 467.5 784" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g>
+          <rect x="276.4" y="764" width="225.20000000000002" height="16" rx="3" class="c-mask"/>
+          <text x="389" y="774" class="t-backend" font-size="9" text-anchor="middle">요청(PENDING만) · 카드 · item 순서로 잠금</text>
+        </g>
+        </g>
+
+        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="버전 추가 · 카드 채우기 또는 병합" data-edge-key="17">
+          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="310.5,818;467.5,818" d="M 310.5 818 L 467.5 818" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <g>
+          <rect x="297.2" y="798" width="183.6" height="16" rx="3" class="c-mask"/>
+          <text x="389" y="808" class="t-backend" font-size="9" text-anchor="middle">버전 추가 · 카드 채우기 또는 병합</text>
+        </g>
+        </g>
+
+        <g data-edge-from="core" data-edge-to="client" data-edge-label="커밋 뒤 SSE · 푸시" data-edge-key="18">
+          <path data-composition-edge-from="core" data-composition-edge-to="client" data-composition-points="296.5,852;139.5,852" d="M 296.5 852 L 139.5 852" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <g>
+          <rect x="165.2" y="832" width="105.60000000000001" height="16" rx="3" class="c-mask"/>
+          <text x="218" y="842" class="t-messagebus" font-size="9" text-anchor="middle">커밋 뒤 SSE · 푸시</text>
+        </g>
+        </g>
+
+        <g data-edge-from="extractor" data-edge-to="redis" data-edge-label="ack 없이 150초 지난 요청 XCLAIM" data-edge-key="19">
+          <path data-composition-edge-from="extractor" data-composition-edge-to="redis" data-composition-points="809.5,912;652.5,912" d="M 809.5 912 L 652.5 912" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <g>
+          <rect x="644.4" y="892" width="173.20000000000002" height="16" rx="3" class="c-mask"/>
+          <text x="731" y="902" class="t-messagebus" font-size="9" text-anchor="middle">ack 없이 150초 지난 요청 XCLAIM</text>
+        </g>
+        </g>
+
+        <g data-edge-from="core" data-edge-to="mysql" data-edge-label="600초 넘은 PENDING 을 FAILED 로" data-edge-key="20">
+          <path data-composition-edge-from="core" data-composition-edge-to="mysql" data-composition-points="310.5,946;467.5,946" d="M 310.5 946 L 467.5 946" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <g>
+          <rect x="302.4" y="926" width="173.20000000000002" height="16" rx="3" class="c-mask"/>
+          <text x="389" y="936" class="t-messagebus" font-size="9" text-anchor="middle">600초 넘은 PENDING 을 FAILED 로</text>
         </g>
         </g>
 
         <!-- Segment Labels -->
         <g data-graph-role="segment-label" data-segment-id="0">
           <rect x="56" y="128" width="42" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="141" class="t-dim" font-size="9" font-weight="600">접수</text>
+          <text x="62" y="141" class="t-dim" font-size="9" font-weight="600">등록</text>
         </g>
         <g data-graph-role="segment-label" data-segment-id="1">
-          <rect x="56" y="292" width="42" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="305" class="t-dim" font-size="9" font-weight="600">추출</text>
+          <rect x="56" y="398" width="42" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="411" class="t-dim" font-size="9" font-weight="600">추출</text>
         </g>
         <g data-graph-role="segment-label" data-segment-id="2">
-          <rect x="56" y="524" width="42" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="537" class="t-dim" font-size="9" font-weight="600">반영</text>
+          <rect x="56" y="702" width="42" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="715" class="t-dim" font-size="9" font-weight="600">반영</text>
+        </g>
+        <g data-graph-role="segment-label" data-segment-id="3">
+          <rect x="56" y="868" width="42" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="881" class="t-dim" font-size="9" font-weight="600">복구</text>
         </g>
 
         <!-- Participants -->
@@ -466,93 +537,105 @@ rect.c-bg-rect { fill: var(--bg); }
 
         <g id="node-core" data-node-id="core" data-node-label="core" tabindex="0" role="button" aria-label="Focus core, API 서버, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="API 서버" data-node-context="Sequence participant">
           <title>core · API 서버 · Sequence participant</title>
-          <rect x="234.83333333333337" y="72" width="141" height="54" rx="6" class="c-mask"/>
-          <rect x="234.83333333333337" y="72" width="141" height="54" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(240.83333333333337 78) scale(0.6875)">
+          <rect x="233" y="72" width="141" height="54" rx="6" class="c-mask"/>
+          <rect x="233" y="72" width="141" height="54" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(239 78) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text x="305.33333333333337" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">core</text>
-          <text x="305.33333333333337" y="111" class="t-muted" font-size="7" text-anchor="middle">API 서버</text>
+          <text x="303.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">core</text>
+          <text x="303.5" y="111" class="t-muted" font-size="7" text-anchor="middle">API 서버</text>
         </g>
 
-        <g id="node-mysql" data-node-id="mysql" data-node-label="MySQL" tabindex="0" role="button" aria-label="Focus MySQL, 위시 · 버전, Sequence participant" aria-pressed="false" data-node-kind="database" data-node-sublabel="위시 · 버전" data-node-context="Sequence participant">
-          <title>MySQL · 위시 · 버전 · Sequence participant</title>
-          <rect x="407.6666666666667" y="72" width="141" height="54" rx="6" class="c-mask"/>
-          <rect x="407.6666666666667" y="72" width="141" height="54" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(413.6666666666667 78) scale(0.6875)">
+        <g id="node-mysql" data-node-id="mysql" data-node-label="MySQL" tabindex="0" role="button" aria-label="Focus MySQL, 카드 · 요청 · 버전, Sequence participant" aria-pressed="false" data-node-kind="database" data-node-sublabel="카드 · 요청 · 버전" data-node-context="Sequence participant">
+          <title>MySQL · 카드 · 요청 · 버전 · Sequence participant</title>
+          <rect x="404" y="72" width="141" height="54" rx="6" class="c-mask"/>
+          <rect x="404" y="72" width="141" height="54" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(410 78) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text x="478.1666666666667" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL</text>
-          <text x="478.1666666666667" y="111" class="t-muted" font-size="7" text-anchor="middle">위시 · 버전</text>
+          <text x="474.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL</text>
+          <text x="474.5" y="111" class="t-muted" font-size="7" text-anchor="middle">카드 · 요청 · 버전</text>
         </g>
 
-        <g id="node-redis" data-node-id="redis" data-node-label="Redis Streams" tabindex="0" role="button" aria-label="Focus Redis Streams, 요청 · 결과, Sequence participant" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="요청 · 결과" data-node-context="Sequence participant">
-          <title>Redis Streams · 요청 · 결과 · Sequence participant</title>
-          <rect x="580.5" y="72" width="141" height="54" rx="6" class="c-mask"/>
-          <rect x="580.5" y="72" width="141" height="54" rx="6" class="c-messagebus" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(586.5 78) scale(0.6875)">
+        <g id="node-redis" data-node-id="redis" data-node-label="Redis" tabindex="0" role="button" aria-label="Focus Redis, Streams · 할당량, Sequence participant" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="Streams · 할당량" data-node-context="Sequence participant">
+          <title>Redis · Streams · 할당량 · Sequence participant</title>
+          <rect x="575" y="72" width="141" height="54" rx="6" class="c-mask"/>
+          <rect x="575" y="72" width="141" height="54" rx="6" class="c-messagebus" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(581 78) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text x="651" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Redis Streams</text>
-          <text x="651" y="111" class="t-muted" font-size="7" text-anchor="middle">요청 · 결과</text>
+          <text x="645.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Redis</text>
+          <text x="645.5" y="111" class="t-muted" font-size="7" text-anchor="middle">Streams · 할당량</text>
         </g>
 
         <g id="node-extractor" data-node-id="extractor" data-node-label="extractor" tabindex="0" role="button" aria-label="Focus extractor, 추출, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="추출" data-node-context="Sequence participant">
           <title>extractor · 추출 · Sequence participant</title>
-          <rect x="753.3333333333334" y="72" width="141" height="54" rx="6" class="c-mask"/>
-          <rect x="753.3333333333334" y="72" width="141" height="54" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(759.3333333333334 78) scale(0.6875)">
+          <rect x="746" y="72" width="141" height="54" rx="6" class="c-mask"/>
+          <rect x="746" y="72" width="141" height="54" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(752 78) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text x="823.8333333333334" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">extractor</text>
-          <text x="823.8333333333334" y="111" class="t-muted" font-size="7" text-anchor="middle">추출</text>
+          <text x="816.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">extractor</text>
+          <text x="816.5" y="111" class="t-muted" font-size="7" text-anchor="middle">추출</text>
         </g>
 
         <g id="node-renderer" data-node-id="renderer" data-node-label="renderer" tabindex="0" role="button" aria-label="Focus renderer, Chrome 렌더, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Chrome 렌더" data-node-context="Sequence participant">
           <title>renderer · Chrome 렌더 · Sequence participant</title>
-          <rect x="926.1666666666667" y="72" width="141" height="54" rx="6" class="c-mask"/>
-          <rect x="926.1666666666667" y="72" width="141" height="54" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(932.1666666666667 78) scale(0.6875)">
+          <rect x="917" y="72" width="141" height="54" rx="6" class="c-mask"/>
+          <rect x="917" y="72" width="141" height="54" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(923 78) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text x="996.6666666666667" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">renderer</text>
-          <text x="996.6666666666667" y="111" class="t-muted" font-size="7" text-anchor="middle">Chrome 렌더</text>
+          <text x="987.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">renderer</text>
+          <text x="987.5" y="111" class="t-muted" font-size="7" text-anchor="middle">Chrome 렌더</text>
         </g>
 
         <g id="node-shop" data-node-id="shop" data-node-label="쇼핑몰" tabindex="0" role="button" aria-label="Focus 쇼핑몰, 상품 페이지, Sequence participant" aria-pressed="false" data-node-kind="external" data-node-sublabel="상품 페이지" data-node-context="Sequence participant">
           <title>쇼핑몰 · 상품 페이지 · Sequence participant</title>
-          <rect x="1099" y="72" width="141" height="54" rx="6" class="c-mask"/>
-          <rect x="1099" y="72" width="141" height="54" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1105 78) scale(0.6875)">
+          <rect x="1088" y="72" width="141" height="54" rx="6" class="c-mask"/>
+          <rect x="1088" y="72" width="141" height="54" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1094 78) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text x="1169.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">쇼핑몰</text>
-          <text x="1169.5" y="111" class="t-muted" font-size="7" text-anchor="middle">상품 페이지</text>
+          <text x="1158.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">쇼핑몰</text>
+          <text x="1158.5" y="111" class="t-muted" font-size="7" text-anchor="middle">상품 페이지</text>
+        </g>
+
+        <g id="node-gemini" data-node-id="gemini" data-node-label="Gemini" tabindex="0" role="button" aria-label="Focus Gemini, LLM, Sequence participant" aria-pressed="false" data-node-kind="external" data-node-sublabel="LLM" data-node-context="Sequence participant">
+          <title>Gemini · LLM · Sequence participant</title>
+          <rect x="1259" y="72" width="141" height="54" rx="6" class="c-mask"/>
+          <rect x="1259" y="72" width="141" height="54" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1265 78) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text x="1329.5" y="94" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Gemini</text>
+          <text x="1329.5" y="111" class="t-muted" font-size="7" text-anchor="middle">LLM</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="686" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="706" data-legend-width="78">
-            <path d="M 40 703 L 74 703" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-            <text x="83" y="706" class="t-muted" font-size="10" font-weight="500">request</text>
+          <text x="40" y="986" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="1006" data-legend-width="78">
+            <path d="M 40 1003 L 74 1003" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+            <text x="83" y="1006" class="t-muted" font-size="10" font-weight="500">request</text>
           </g>
-          <g data-legend-semantic-kind="return" data-legend-x="140" data-legend-baseline="706" data-legend-width="73">
-            <path d="M 140 703 L 174 703" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
-            <text x="183" y="706" class="t-muted" font-size="10" font-weight="500">return</text>
+          <g data-legend-semantic-kind="return" data-legend-x="140" data-legend-baseline="1006" data-legend-width="73">
+            <path d="M 140 1003 L 174 1003" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
+            <text x="183" y="1006" class="t-muted" font-size="10" font-weight="500">return</text>
           </g>
-          <g data-legend-semantic-kind="dashed" data-legend-x="235" data-legend-baseline="706" data-legend-width="98">
-            <path d="M 235 703 L 269 703" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-            <text x="278" y="706" class="t-muted" font-size="10" font-weight="500">async trace</text>
+          <g data-legend-semantic-kind="dashed" data-legend-x="235" data-legend-baseline="1006" data-legend-width="98">
+            <path d="M 235 1003 L 269 1003" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+            <text x="278" y="1006" class="t-muted" font-size="10" font-weight="500">async trace</text>
           </g>
-          <g data-legend-semantic-kind="default" data-legend-x="355" data-legend-baseline="706" data-legend-width="118">
-            <path d="M 355 703 L 389 703" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-            <text x="398" y="706" class="t-muted" font-size="10" font-weight="500">default message</text>
+          <g data-legend-semantic-kind="default" data-legend-x="355" data-legend-baseline="1006" data-legend-width="118">
+            <path d="M 355 1003 L 389 1003" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="398" y="1006" class="t-muted" font-size="10" font-weight="500">default message</text>
           </g>
         </g>
       </svg>

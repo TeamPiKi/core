@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "파싱 요청 수명",
+    "viewBox": [1140, 630],
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "start": { "label": "시작" },
+        "active": { "label": "진행" },
+        "decision": { "label": "판정" },
+        "success": { "label": "성공 종료" },
+        "failure": { "label": "실패 · 재배달" },
+        "neutral": { "label": "버림" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "main", "label": "요청 흐름" },
+    { "id": "retry", "label": "재배달 · 늦은 결과" },
+    { "id": "terminal", "label": "FAILED 종료" }
+  ],
+  "states": [
+    { "id": "pending", "type": "start", "label": "PENDING", "sublabel": "등록 · 새로고침", "lane": "main", "col": 0, "step": "01", "tag": "core" },
+    { "id": "sent", "type": "active", "label": "parse:requests", "sublabel": "커밋 뒤 전송", "lane": "main", "col": 1, "step": "02", "tag": "core" },
+    { "id": "extracting", "type": "active", "label": "추출", "sublabel": "제한 120초", "lane": "main", "col": 2, "step": "03", "tag": "extractor" },
+    { "id": "applying", "type": "decision", "label": "결과 반영", "sublabel": "PENDING 일 때만", "lane": "main", "col": 3, "step": "04", "tag": "core" },
+    { "id": "succeeded", "type": "success", "label": "SUCCEEDED", "sublabel": "item 버전 추가", "lane": "main", "col": 4, "step": "05", "tag": "종료" },
+    { "id": "unacked", "type": "failure", "label": "ack 없음", "sublabel": "처리 중 종료", "lane": "retry", "col": 0, "tag": "배달 최대 2회" },
+    { "id": "discarded", "type": "neutral", "label": "결과 버림", "sublabel": "Superseded", "lane": "retry", "col": 2, "tag": "이미 닫힘" },
+    { "id": "failedDeadline", "type": "failure", "label": "FAILED", "sublabel": "deadline=exceeded", "lane": "terminal", "col": 0, "tag": "INTERNAL_ERROR" },
+    { "id": "failedResult", "type": "failure", "label": "FAILED", "sublabel": "실패 결과 · 슬롯 삭제", "lane": "terminal", "col": 1, "tag": "결과 코드" },
+    { "id": "failedBlocked", "type": "failure", "label": "FAILED", "sublabel": "전송 없음", "lane": "terminal", "col": 2, "tag": "BLOCKED" }
+  ],
+  "transitions": [
+    { "id": "crash", "from": "extracting", "to": "unacked", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "id": "reclaim", "from": "unacked", "to": "extracting", "label": "150초 뒤 XCLAIM", "variant": "emphasis", "fromSide": "top", "toSide": "bottom", "labelDx": 56 },
+    { "id": "exhausted", "from": "unacked", "to": "failedResult", "label": "DELIVERY_EXHAUSTED", "variant": "dashed", "fromSide": "right", "toSide": "left", "via": [[480, 307], [480, 479]] },
+    { "id": "late", "from": "applying", "to": "discarded", "label": "닫힌 요청", "variant": "dashed", "fromSide": "top", "toSide": "right", "via": [[556, 96], [810, 96], [810, 307]] },
+    { "id": "blocked", "from": "pending", "to": "failedBlocked", "label": "BLOCKED 입력", "variant": "security", "fromSide": "left", "toSide": "bottom", "via": [[16, 157], [16, 536], [710, 536]], "labelAt": [200, 536] },
+    { "id": "deadline", "from": "sent", "to": "failedDeadline", "label": "600초 초과 · 60초 점검", "variant": "security", "fromSide": "bottom", "toSide": "left", "via": [[248, 479]], "labelAt": [248, 400] },
+    { "id": "fail", "from": "applying", "to": "failedResult", "label": "실패 결과", "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "straight", "labelAt": [556, 232] }
+  ]
+}

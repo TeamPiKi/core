@@ -32,7 +32,7 @@
 | 대진표를 저장하지 않고 참여자 ID · 라운드 seed 로 매번 계산 | 순서 DB 저장 · 요청마다 무상태 랜덤 | [#835](https://github.com/TeamPiKi/core/pull/835) |
 | 추출 요청을 Redis Streams 로 비동기 전달 | DB 폴링 큐 · Kafka · Redis pub/sub | [#1313](https://github.com/TeamPiKi/core/pull/1313) |
 | 서비스마다 실제 연결 주소를 검사하고 서버 방화벽이 내부 대역을 막음. 내부 대역 목록은 infra 한 곳 | 앱에서 DNS 를 먼저 풀어 검사 | [extractor#112](https://github.com/TeamPiKi/extractor/pull/112) · [infra#138](https://github.com/TeamPiKi/infra/pull/138) |
-| 차단 도메인 목록을 추출 요청마다 실어 리다이렉트 목적지까지 차단 | Redis 공유 차단 목록 조회 | [#1284](https://github.com/TeamPiKi/core/pull/1284) |
+| 차단 도메인 목록은 core 가 원장. extractor 는 Redis 정책 배포본에서 읽고 renderer 에는 요청마다 실어 리다이렉트 목적지까지 차단 | renderer 도 Redis 에서 조회 (렌더 서버에 저장소 접속 경로가 생김) | [#1284](https://github.com/TeamPiKi/core/pull/1284) · [#1313](https://github.com/TeamPiKi/core/pull/1313) |
 | 서비스 간 요청 · 응답 모양을 infra 의 protobuf 정본에서 생성. 전송은 JSON 유지 | 레포마다 DTO 손 복제 | [infra#88](https://github.com/TeamPiKi/infra/pull/88) |
 | 배포 작업이 AWS SSM 으로 서버에 접속하고 SSH 포트는 열지 않음 | 배포 때 러너 IP 에 SSH 임시 개방 | [#1209](https://github.com/TeamPiKi/core/pull/1209) |
 | prod 는 `dev` 커밋을 `main` 으로 fast-forward 승격 | squash 승격 PR | [#603](https://github.com/TeamPiKi/core/pull/603) |
