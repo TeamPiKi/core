@@ -1,0 +1,3507 @@
+{
+  "name": "piki",
+  "tables": [
+    {
+      "name": "EVENT_PUBLICATION",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "ID",
+          "type": "varchar(36)",
+          "nullable": false
+        },
+        {
+          "name": "LISTENER_ID",
+          "type": "varchar(512)",
+          "nullable": false
+        },
+        {
+          "name": "EVENT_TYPE",
+          "type": "varchar(512)",
+          "nullable": false
+        },
+        {
+          "name": "SERIALIZED_EVENT",
+          "type": "varchar(4000)",
+          "nullable": false
+        },
+        {
+          "name": "PUBLICATION_DATE",
+          "type": "timestamp(6)",
+          "nullable": false
+        },
+        {
+          "name": "COMPLETION_DATE",
+          "type": "timestamp(6)",
+          "nullable": true
+        },
+        {
+          "name": "STATUS",
+          "type": "varchar(20)",
+          "nullable": true
+        },
+        {
+          "name": "COMPLETION_ATTEMPTS",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "LAST_RESUBMISSION_DATE",
+          "type": "timestamp(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "EVENT_PUBLICATION_BY_COMPLETION_DATE_IDX",
+          "def": "KEY EVENT_PUBLICATION_BY_COMPLETION_DATE_IDX (COMPLETION_DATE) USING BTREE",
+          "table": "EVENT_PUBLICATION",
+          "columns": [
+            "COMPLETION_DATE"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (ID) USING BTREE",
+          "table": "EVENT_PUBLICATION",
+          "columns": [
+            "ID"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (ID)",
+          "table": "EVENT_PUBLICATION",
+          "columns": [
+            "ID"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `EVENT_PUBLICATION` (\n  `ID` varchar(36) NOT NULL,\n  `LISTENER_ID` varchar(512) NOT NULL,\n  `EVENT_TYPE` varchar(512) NOT NULL,\n  `SERIALIZED_EVENT` varchar(4000) NOT NULL,\n  `PUBLICATION_DATE` timestamp(6) NOT NULL,\n  `COMPLETION_DATE` timestamp(6) NULL DEFAULT NULL,\n  `STATUS` varchar(20) DEFAULT NULL,\n  `COMPLETION_ATTEMPTS` int DEFAULT NULL,\n  `LAST_RESUBMISSION_DATE` timestamp(6) NULL DEFAULT NULL,\n  PRIMARY KEY (`ID`),\n  KEY `EVENT_PUBLICATION_BY_COMPLETION_DATE_IDX` (`COMPLETION_DATE`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "admin_audit_logs",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "actor",
+          "type": "varchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "varchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "detail",
+          "type": "varchar(500)",
+          "nullable": false
+        },
+        {
+          "name": "client_ip",
+          "type": "varchar(45)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_admin_audit_logs_created_at",
+          "def": "KEY idx_admin_audit_logs_created_at (created_at) USING BTREE",
+          "table": "admin_audit_logs",
+          "columns": [
+            "created_at"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "admin_audit_logs",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "admin_audit_logs",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `admin_audit_logs` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `actor` varchar(50) NOT NULL,\n  `action` varchar(50) NOT NULL,\n  `detail` varchar(500) NOT NULL,\n  `client_ip` varchar(45) DEFAULT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_admin_audit_logs_created_at` (`created_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "announcement_deliveries",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "announcement_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "fcm_code",
+          "type": "varchar(50)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_announcement_deliveries_user",
+          "def": "KEY idx_announcement_deliveries_user (user_id) USING BTREE",
+          "table": "announcement_deliveries",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "announcement_deliveries",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_announcement_deliveries_announcement_user",
+          "def": "UNIQUE KEY uk_announcement_deliveries_announcement_user (announcement_id, user_id) USING BTREE",
+          "table": "announcement_deliveries",
+          "columns": [
+            "announcement_id",
+            "user_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "announcement_deliveries",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_announcement_deliveries_announcement_user",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_announcement_deliveries_announcement_user (announcement_id, user_id)",
+          "table": "announcement_deliveries",
+          "columns": [
+            "announcement_id",
+            "user_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `announcement_deliveries` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `announcement_id` bigint NOT NULL,\n  `user_id` binary(16) NOT NULL,\n  `status` varchar(20) NOT NULL,\n  `fcm_code` varchar(50) DEFAULT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_announcement_deliveries_announcement_user` (`announcement_id`,`user_id`),\n  KEY `idx_announcement_deliveries_user` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "announcements",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "title",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "target",
+          "type": "varchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "recipient_count",
+          "type": "int",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "sent_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "sent_by",
+          "type": "varchar(50)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "scheduled_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "total_count",
+          "type": "int",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "success_count",
+          "type": "int",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "failure_count",
+          "type": "int",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "skipped_count",
+          "type": "int",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "push_enabled",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "default": "1"
+        },
+        {
+          "name": "push_title",
+          "type": "varchar(255)",
+          "nullable": false,
+          "default": ""
+        },
+        {
+          "name": "push_body",
+          "type": "varchar(255)",
+          "nullable": false,
+          "default": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_announcements_created_at",
+          "def": "KEY idx_announcements_created_at (created_at) USING BTREE",
+          "table": "announcements",
+          "columns": [
+            "created_at"
+          ]
+        },
+        {
+          "name": "idx_announcements_status_scheduled",
+          "def": "KEY idx_announcements_status_scheduled (status, scheduled_at) USING BTREE",
+          "table": "announcements",
+          "columns": [
+            "status",
+            "scheduled_at"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "announcements",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "announcements",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `announcements` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `title` varchar(255) NOT NULL,\n  `body` text NOT NULL,\n  `target` varchar(50) NOT NULL,\n  `recipient_count` int NOT NULL DEFAULT '0',\n  `status` varchar(20) NOT NULL,\n  `sent_at` datetime(6) DEFAULT NULL,\n  `sent_by` varchar(50) DEFAULT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `scheduled_at` datetime(6) DEFAULT NULL,\n  `total_count` int NOT NULL DEFAULT '0',\n  `success_count` int NOT NULL DEFAULT '0',\n  `failure_count` int NOT NULL DEFAULT '0',\n  `skipped_count` int NOT NULL DEFAULT '0',\n  `push_enabled` tinyint(1) NOT NULL DEFAULT '1',\n  `push_title` varchar(255) NOT NULL DEFAULT '',\n  `push_body` varchar(255) NOT NULL DEFAULT '',\n  PRIMARY KEY (`id`),\n  KEY `idx_announcements_created_at` (`created_at`),\n  KEY `idx_announcements_status_scheduled` (`status`,`scheduled_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "common_rule_domains",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "domain",
+          "type": "varchar(253)",
+          "nullable": false
+        },
+        {
+          "name": "sample_url",
+          "type": "varchar(2048)",
+          "nullable": false
+        },
+        {
+          "name": "product_name",
+          "type": "varchar(500)",
+          "nullable": false
+        },
+        {
+          "name": "current_price",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "original_price",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "memo",
+          "type": "varchar(200)",
+          "nullable": false
+        },
+        {
+          "name": "confirmed_by",
+          "type": "varchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "confirmed_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "common_rule_domains",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_common_rule_domains_domain",
+          "def": "UNIQUE KEY uk_common_rule_domains_domain (domain) USING BTREE",
+          "table": "common_rule_domains",
+          "columns": [
+            "domain"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "common_rule_domains",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_common_rule_domains_domain",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_common_rule_domains_domain (domain)",
+          "table": "common_rule_domains",
+          "columns": [
+            "domain"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `common_rule_domains` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `domain` varchar(253) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `sample_url` varchar(2048) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `product_name` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `current_price` int NOT NULL,\n  `original_price` int DEFAULT NULL,\n  `memo` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `confirmed_by` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `confirmed_at` datetime(6) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_common_rule_domains_domain` (`domain`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "developers",
+      "type": "BASE TABLE",
+      "comment": "운영 통계 대시보드 집계 제외 대상(개발진) 유저",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false,
+          "comment": "UUID V4 — users.id 논리 참조(FK 미사용)"
+        },
+        {
+          "name": "note",
+          "type": "varchar(100)",
+          "nullable": true,
+          "comment": "식별 메모(누구 계정인지)"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(6)",
+          "extra_def": "DEFAULT_GENERATED",
+          "comment": "명단 추가 시각"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (user_id) USING BTREE",
+          "table": "developers",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (user_id)",
+          "table": "developers",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `developers` (\n  `user_id` binary(16) NOT NULL COMMENT 'UUID V4 — users.id 논리 참조(FK 미사용)',\n  `note` varchar(100) DEFAULT NULL COMMENT '식별 메모(누구 계정인지)',\n  `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '명단 추가 시각',\n  PRIMARY KEY (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영 통계 대시보드 집계 제외 대상(개발진) 유저'"
+    },
+    {
+      "name": "domain_access_policies",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "domain",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "access",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "varchar(255)",
+          "nullable": true
+        },
+        {
+          "name": "permission_ref",
+          "type": "varchar(255)",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (domain) USING BTREE",
+          "table": "domain_access_policies",
+          "columns": [
+            "domain"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (domain)",
+          "table": "domain_access_policies",
+          "columns": [
+            "domain"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `domain_access_policies` (\n  `domain` varchar(255) NOT NULL,\n  `access` varchar(16) NOT NULL,\n  `reason` varchar(255) DEFAULT NULL,\n  `permission_ref` varchar(255) DEFAULT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  PRIMARY KEY (`domain`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "extraction_identity_settings",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "tinyint",
+          "nullable": false,
+          "default": "1"
+        },
+        {
+          "name": "identity",
+          "type": "varchar(40)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "extraction_identity_settings",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "extraction_identity_settings",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ck_extraction_identity_settings_single_row",
+          "type": "CHECK",
+          "def": "CHECK ((`id` = 1))",
+          "table": "extraction_identity_settings"
+        }
+      ],
+      "def": "CREATE TABLE `extraction_identity_settings` (\n  `id` tinyint NOT NULL DEFAULT '1',\n  `identity` varchar(40) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `ck_extraction_identity_settings_single_row` CHECK ((`id` = 1))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "extraction_models",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "target",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "model",
+          "type": "varchar(100)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (target) USING BTREE",
+          "table": "extraction_models",
+          "columns": [
+            "target"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (target)",
+          "table": "extraction_models",
+          "columns": [
+            "target"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `extraction_models` (\n  `target` varchar(16) NOT NULL,\n  `model` varchar(100) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  PRIMARY KEY (`target`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "extraction_rule_revisions",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "extraction_rule_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "change_type",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "type": "varchar(100)",
+          "nullable": false
+        },
+        {
+          "name": "rule_json",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "sample_url",
+          "type": "varchar(2048)",
+          "nullable": false
+        },
+        {
+          "name": "enabled",
+          "type": "tinyint(1)",
+          "nullable": false
+        },
+        {
+          "name": "actor",
+          "type": "varchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "extraction_rule_revisions",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "extraction_rule_revisions",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `extraction_rule_revisions` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `extraction_rule_id` bigint NOT NULL,\n  `change_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `label` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `rule_json` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `sample_url` varchar(2048) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `enabled` tinyint(1) NOT NULL,\n  `actor` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "extraction_rules",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "label",
+          "type": "varchar(100)",
+          "nullable": false
+        },
+        {
+          "name": "rule_json",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "sample_url",
+          "type": "varchar(2048)",
+          "nullable": false
+        },
+        {
+          "name": "enabled",
+          "type": "tinyint(1)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "extraction_rules",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "extraction_rules",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `extraction_rules` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `label` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `rule_json` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `sample_url` varchar(2048) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `enabled` tinyint(1) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "folder_wishes",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "folder_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "wish_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_folder_wishes_wish_id",
+          "def": "KEY idx_folder_wishes_wish_id (wish_id) USING BTREE",
+          "table": "folder_wishes",
+          "columns": [
+            "wish_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "folder_wishes",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_folder_wishes_folder_id_wish_id",
+          "def": "UNIQUE KEY uk_folder_wishes_folder_id_wish_id (folder_id, wish_id) USING BTREE",
+          "table": "folder_wishes",
+          "columns": [
+            "folder_id",
+            "wish_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "folder_wishes",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_folder_wishes_folder_id_wish_id",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_folder_wishes_folder_id_wish_id (folder_id, wish_id)",
+          "table": "folder_wishes",
+          "columns": [
+            "folder_id",
+            "wish_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `folder_wishes` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `folder_id` bigint NOT NULL,\n  `wish_id` bigint NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_folder_wishes_folder_id_wish_id` (`folder_id`,`wish_id`),\n  KEY `idx_folder_wishes_wish_id` (`wish_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "folders",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar(100)",
+          "nullable": false
+        },
+        {
+          "name": "is_public",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "default": "1"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_folders_user_id",
+          "def": "KEY idx_folders_user_id (user_id) USING BTREE",
+          "table": "folders",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "folders",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "folders",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `folders` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `is_public` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_folders_user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "friendships",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "friend_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_friendships_friend_id",
+          "def": "KEY idx_friendships_friend_id (friend_id) USING BTREE",
+          "table": "friendships",
+          "columns": [
+            "friend_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "friendships",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_friendships_user_id_friend_id",
+          "def": "UNIQUE KEY uk_friendships_user_id_friend_id (user_id, friend_id) USING BTREE",
+          "table": "friendships",
+          "columns": [
+            "user_id",
+            "friend_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "friendships",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_friendships_user_id_friend_id",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_friendships_user_id_friend_id (user_id, friend_id)",
+          "table": "friendships",
+          "columns": [
+            "user_id",
+            "friend_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `friendships` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `friend_id` binary(16) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_friendships_user_id_friend_id` (`user_id`,`friend_id`),\n  KEY `idx_friendships_friend_id` (`friend_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "item_parse_requests",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "slot_type",
+          "type": "varchar(32)",
+          "nullable": false
+        },
+        {
+          "name": "slot_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "purpose",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "input_type",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "input_value",
+          "type": "varchar(768)",
+          "nullable": false
+        },
+        {
+          "name": "normalized_input",
+          "type": "varchar(768)",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_item_parse_requests_slot",
+          "def": "KEY idx_item_parse_requests_slot (slot_type, slot_id) USING BTREE",
+          "table": "item_parse_requests",
+          "columns": [
+            "slot_type",
+            "slot_id"
+          ]
+        },
+        {
+          "name": "idx_item_parse_requests_status_created_at",
+          "def": "KEY idx_item_parse_requests_status_created_at (status, created_at) USING BTREE",
+          "table": "item_parse_requests",
+          "columns": [
+            "status",
+            "created_at"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "item_parse_requests",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "item_parse_requests",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `item_parse_requests` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `slot_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `slot_id` bigint NOT NULL,\n  `purpose` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `input_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `input_value` varchar(768) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `normalized_input` varchar(768) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,\n  `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_item_parse_requests_slot` (`slot_type`,`slot_id`),\n  KEY `idx_item_parse_requests_status_created_at` (`status`,`created_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "item_quota_settings",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "tinyint",
+          "nullable": false,
+          "default": "1"
+        },
+        {
+          "name": "enabled",
+          "type": "tinyint(1)",
+          "nullable": true
+        },
+        {
+          "name": "user_limit",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "capacity_limit",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "capacity_alert_percent",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "item_quota_settings",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "item_quota_settings",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ck_item_quota_settings_single_row",
+          "type": "CHECK",
+          "def": "CHECK ((`id` = 1))",
+          "table": "item_quota_settings"
+        }
+      ],
+      "def": "CREATE TABLE `item_quota_settings` (\n  `id` tinyint NOT NULL DEFAULT '1',\n  `enabled` tinyint(1) DEFAULT NULL,\n  `user_limit` int DEFAULT NULL,\n  `capacity_limit` int DEFAULT NULL,\n  `capacity_alert_percent` int DEFAULT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `ck_item_quota_settings_single_row` CHECK ((`id` = 1))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "item_snapshots",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "item_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar(512)",
+          "nullable": true
+        },
+        {
+          "name": "image_url",
+          "type": "varchar(2048)",
+          "nullable": true
+        },
+        {
+          "name": "price",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "original_price",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "currency",
+          "type": "varchar(8)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "method",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "created_by",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "user_input",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "default": "0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_item_snapshots_item_id",
+          "def": "KEY idx_item_snapshots_item_id (item_id) USING BTREE",
+          "table": "item_snapshots",
+          "columns": [
+            "item_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "item_snapshots",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "item_snapshots",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `item_snapshots` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `item_id` bigint NOT NULL,\n  `name` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `image_url` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `price` int DEFAULT NULL,\n  `original_price` int DEFAULT NULL,\n  `currency` varchar(8) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `method` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `created_by` binary(16) NOT NULL,\n  `user_input` tinyint(1) NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `idx_item_snapshots_item_id` (`item_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "items",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "canonical_url",
+          "type": "varchar(768)",
+          "nullable": false
+        },
+        {
+          "name": "source_type",
+          "type": "varchar(16)",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "items",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uq_items_canonical_url",
+          "def": "UNIQUE KEY uq_items_canonical_url (canonical_url) USING BTREE",
+          "table": "items",
+          "columns": [
+            "canonical_url"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "items",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uq_items_canonical_url",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uq_items_canonical_url (canonical_url)",
+          "table": "items",
+          "columns": [
+            "canonical_url"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `items` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `canonical_url` varchar(768) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,\n  `source_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_items_canonical_url` (`canonical_url`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "notification_templates",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "type",
+          "type": "varchar(64)",
+          "nullable": false
+        },
+        {
+          "name": "title_template",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "body_template",
+          "type": "varchar(500)",
+          "nullable": false,
+          "default": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "push_enabled",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "default": "1"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (type) USING BTREE",
+          "table": "notification_templates",
+          "columns": [
+            "type"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (type)",
+          "table": "notification_templates",
+          "columns": [
+            "type"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `notification_templates` (\n  `type` varchar(64) NOT NULL,\n  `title_template` varchar(255) NOT NULL,\n  `body_template` varchar(500) NOT NULL DEFAULT '',\n  `updated_at` datetime(6) NOT NULL,\n  `push_enabled` tinyint(1) NOT NULL DEFAULT '1',\n  PRIMARY KEY (`type`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "notifications",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "type",
+          "type": "varchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "body",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "ref_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "is_read",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "kind",
+          "type": "varchar(20)",
+          "nullable": true
+        },
+        {
+          "name": "tournament_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "tournament_item_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "actor_image_url",
+          "type": "varchar(2048)",
+          "nullable": true
+        },
+        {
+          "name": "wish_id",
+          "type": "bigint",
+          "nullable": true,
+          "comment": "위시 상세 딥링크 대상(wishId). WISH 라우팅에서만 채워지며 과거 행은 NULL."
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_notifications_created_at",
+          "def": "KEY idx_notifications_created_at (created_at) USING BTREE",
+          "table": "notifications",
+          "columns": [
+            "created_at"
+          ]
+        },
+        {
+          "name": "idx_notifications_user_id_id",
+          "def": "KEY idx_notifications_user_id_id (user_id, id) USING BTREE",
+          "table": "notifications",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        },
+        {
+          "name": "idx_notifications_user_id_is_read",
+          "def": "KEY idx_notifications_user_id_is_read (user_id, is_read) USING BTREE",
+          "table": "notifications",
+          "columns": [
+            "user_id",
+            "is_read"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "notifications",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "notifications",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `notifications` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `body` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `ref_id` bigint NOT NULL,\n  `is_read` tinyint(1) NOT NULL DEFAULT '0',\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `kind` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `tournament_id` bigint DEFAULT NULL,\n  `tournament_item_id` bigint DEFAULT NULL,\n  `actor_image_url` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `wish_id` bigint DEFAULT NULL COMMENT '위시 상세 딥링크 대상(wishId). WISH 라우팅에서만 채워지며 과거 행은 NULL.',\n  PRIMARY KEY (`id`),\n  KEY `idx_notifications_user_id_is_read` (`user_id`,`is_read`),\n  KEY `idx_notifications_user_id_id` (`user_id`,`id`),\n  KEY `idx_notifications_created_at` (`created_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "source_platforms",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "domain",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "is_hosting",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (domain) USING BTREE",
+          "table": "source_platforms",
+          "columns": [
+            "domain"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (domain)",
+          "table": "source_platforms",
+          "columns": [
+            "domain"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `source_platforms` (\n  `domain` varchar(255) NOT NULL,\n  `display_name` varchar(255) NOT NULL,\n  `is_hosting` tinyint(1) NOT NULL DEFAULT '0',\n  `updated_at` datetime(6) NOT NULL,\n  PRIMARY KEY (`domain`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "tournament_histories",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "tournament_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "current_round",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "first_tournament_item_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "second_tournament_item_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "selected_tournament_item_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "tournament_user_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_tournament_histories_tid_tuid",
+          "def": "KEY idx_tournament_histories_tid_tuid (tournament_id, tournament_user_id) USING BTREE",
+          "table": "tournament_histories",
+          "columns": [
+            "tournament_id",
+            "tournament_user_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "tournament_histories",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "tournament_histories",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `tournament_histories` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `tournament_id` bigint NOT NULL,\n  `current_round` int NOT NULL,\n  `first_tournament_item_id` bigint NOT NULL,\n  `second_tournament_item_id` bigint NOT NULL,\n  `selected_tournament_item_id` bigint NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `tournament_user_id` bigint DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_tournament_histories_tid_tuid` (`tournament_id`,`tournament_user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "tournament_items",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "tournament_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "snapshot_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "item_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "live",
+          "type": "tinyint",
+          "nullable": true,
+          "extra_def": "GENERATED ALWAYS AS if(((`deleted_at` is null) and (`snapshot_id` is null)),1,NULL) VIRTUAL"
+        },
+        {
+          "name": "active_snapshot_id",
+          "type": "bigint",
+          "nullable": true,
+          "extra_def": "GENERATED ALWAYS AS if((`deleted_at` is null),`snapshot_id`,NULL) VIRTUAL"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_tournament_items_item_id",
+          "def": "KEY idx_tournament_items_item_id (item_id) USING BTREE",
+          "table": "tournament_items",
+          "columns": [
+            "item_id"
+          ]
+        },
+        {
+          "name": "idx_tournament_items_snapshot_id",
+          "def": "KEY idx_tournament_items_snapshot_id (snapshot_id) USING BTREE",
+          "table": "tournament_items",
+          "columns": [
+            "snapshot_id"
+          ]
+        },
+        {
+          "name": "idx_tournament_items_tournament_id",
+          "def": "KEY idx_tournament_items_tournament_id (tournament_id) USING BTREE",
+          "table": "tournament_items",
+          "columns": [
+            "tournament_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "tournament_items",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_tournament_items_active",
+          "def": "UNIQUE KEY uk_tournament_items_active (tournament_id, active_snapshot_id) USING BTREE",
+          "table": "tournament_items",
+          "columns": [
+            "tournament_id",
+            "active_snapshot_id"
+          ]
+        },
+        {
+          "name": "uq_tournament_items_tournament_id_item_id_live",
+          "def": "UNIQUE KEY uq_tournament_items_tournament_id_item_id_live (tournament_id, item_id, live) USING BTREE",
+          "table": "tournament_items",
+          "columns": [
+            "tournament_id",
+            "item_id",
+            "live"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "tournament_items",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_tournament_items_active",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_tournament_items_active (tournament_id, active_snapshot_id)",
+          "table": "tournament_items",
+          "columns": [
+            "tournament_id",
+            "active_snapshot_id"
+          ]
+        },
+        {
+          "name": "uq_tournament_items_tournament_id_item_id_live",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uq_tournament_items_tournament_id_item_id_live (tournament_id, item_id, live)",
+          "table": "tournament_items",
+          "columns": [
+            "tournament_id",
+            "item_id",
+            "live"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `tournament_items` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `tournament_id` bigint NOT NULL,\n  `user_id` binary(16) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `snapshot_id` bigint DEFAULT NULL,\n  `item_id` bigint DEFAULT NULL,\n  `live` tinyint GENERATED ALWAYS AS (if(((`deleted_at` is null) and (`snapshot_id` is null)),1,NULL)) VIRTUAL,\n  `active_snapshot_id` bigint GENERATED ALWAYS AS (if((`deleted_at` is null),`snapshot_id`,NULL)) VIRTUAL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_tournament_items_tournament_id_item_id_live` (`tournament_id`,`item_id`,`live`),\n  UNIQUE KEY `uk_tournament_items_active` (`tournament_id`,`active_snapshot_id`),\n  KEY `idx_tournament_items_tournament_id` (`tournament_id`),\n  KEY `idx_tournament_items_snapshot_id` (`snapshot_id`),\n  KEY `idx_tournament_items_item_id` (`item_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "tournament_users",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "tournament_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "nickname",
+          "type": "varchar(10)",
+          "nullable": true,
+          "comment": "토너먼트 전용 표시명 — NULL 이면 users.nickname 폴백(레거시)"
+        },
+        {
+          "name": "status",
+          "type": "varchar(50)",
+          "nullable": false,
+          "default": "PENDING"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_tournament_users_user_id",
+          "def": "KEY idx_tournament_users_user_id (user_id) USING BTREE",
+          "table": "tournament_users",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "tournament_users",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_tournament_users",
+          "def": "UNIQUE KEY uk_tournament_users (tournament_id, user_id) USING BTREE",
+          "table": "tournament_users",
+          "columns": [
+            "tournament_id",
+            "user_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "tournament_users",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_tournament_users",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_tournament_users (tournament_id, user_id)",
+          "table": "tournament_users",
+          "columns": [
+            "tournament_id",
+            "user_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `tournament_users` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `tournament_id` bigint NOT NULL,\n  `user_id` binary(16) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `completed_at` datetime(6) DEFAULT NULL,\n  `nickname` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '토너먼트 전용 표시명 — NULL 이면 users.nickname 폴백(레거시)',\n  `status` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_tournament_users` (`tournament_id`,`user_id`),\n  KEY `idx_tournament_users_user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "tournaments",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "owner_tournament_user_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "varchar(50)",
+          "nullable": false,
+          "default": "PENDING"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "invite_code",
+          "type": "varchar(6)",
+          "nullable": false,
+          "default": "000000"
+        },
+        {
+          "name": "invite_expires_at",
+          "type": "datetime(6)",
+          "nullable": false,
+          "default": "2000-01-01 00:00:00.000000"
+        },
+        {
+          "name": "play_link_expires_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "source_tournament_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "active_invite_code",
+          "type": "varchar(6)",
+          "nullable": true,
+          "extra_def": "GENERATED ALWAYS AS if((`deleted_at` is null),`invite_code`,NULL) STORED"
+        },
+        {
+          "name": "started_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_tournaments_source_tournament_id",
+          "def": "KEY idx_tournaments_source_tournament_id (source_tournament_id) USING BTREE",
+          "table": "tournaments",
+          "columns": [
+            "source_tournament_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "tournaments",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_tournaments_active_invite_code",
+          "def": "UNIQUE KEY uk_tournaments_active_invite_code (active_invite_code) USING BTREE",
+          "table": "tournaments",
+          "columns": [
+            "active_invite_code"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "tournaments",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_tournaments_active_invite_code",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_tournaments_active_invite_code (active_invite_code)",
+          "table": "tournaments",
+          "columns": [
+            "active_invite_code"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `tournaments` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `owner_tournament_user_id` bigint NOT NULL,\n  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `status` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `invite_code` varchar(6) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '000000',\n  `invite_expires_at` datetime(6) NOT NULL DEFAULT '2000-01-01 00:00:00.000000',\n  `play_link_expires_at` datetime(6) DEFAULT NULL,\n  `source_tournament_id` bigint DEFAULT NULL,\n  `active_invite_code` varchar(6) COLLATE utf8mb4_unicode_ci GENERATED ALWAYS AS (if((`deleted_at` is null),`invite_code`,NULL)) STORED,\n  `started_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_tournaments_active_invite_code` (`active_invite_code`),\n  KEY `idx_tournaments_source_tournament_id` (`source_tournament_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "user_blocks",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "blocked_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_blocks_blocked_id",
+          "def": "KEY idx_user_blocks_blocked_id (blocked_id) USING BTREE",
+          "table": "user_blocks",
+          "columns": [
+            "blocked_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "user_blocks",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_user_blocks_user_id_blocked_id",
+          "def": "UNIQUE KEY uk_user_blocks_user_id_blocked_id (user_id, blocked_id) USING BTREE",
+          "table": "user_blocks",
+          "columns": [
+            "user_id",
+            "blocked_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "user_blocks",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_user_blocks_user_id_blocked_id",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_user_blocks_user_id_blocked_id (user_id, blocked_id)",
+          "table": "user_blocks",
+          "columns": [
+            "user_id",
+            "blocked_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `user_blocks` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `blocked_id` binary(16) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_user_blocks_user_id_blocked_id` (`user_id`,`blocked_id`),\n  KEY `idx_user_blocks_blocked_id` (`blocked_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "user_daily_activity",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "active_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_daily_activity_active_date",
+          "def": "KEY idx_user_daily_activity_active_date (active_date) USING BTREE",
+          "table": "user_daily_activity",
+          "columns": [
+            "active_date"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (user_id, active_date) USING BTREE",
+          "table": "user_daily_activity",
+          "columns": [
+            "user_id",
+            "active_date"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (user_id, active_date)",
+          "table": "user_daily_activity",
+          "columns": [
+            "user_id",
+            "active_date"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `user_daily_activity` (\n  `user_id` binary(16) NOT NULL,\n  `active_date` date NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  PRIMARY KEY (`user_id`,`active_date`),\n  KEY `idx_user_daily_activity_active_date` (`active_date`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "user_details",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false,
+          "comment": "UUID V4"
+        },
+        {
+          "name": "provider",
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "social_id",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (user_id) USING BTREE",
+          "table": "user_details",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "uk_user_details_provider_social",
+          "def": "UNIQUE KEY uk_user_details_provider_social (provider, social_id) USING BTREE",
+          "table": "user_details",
+          "columns": [
+            "provider",
+            "social_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (user_id)",
+          "table": "user_details",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "uk_user_details_provider_social",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_user_details_provider_social (provider, social_id)",
+          "table": "user_details",
+          "columns": [
+            "provider",
+            "social_id"
+          ]
+        },
+        {
+          "name": "user_details_chk_1",
+          "type": "CHECK",
+          "def": "CHECK ((`provider` in (_utf8mb4\\'KAKAO\\',_utf8mb4\\'GOOGLE\\',_utf8mb4\\'APPLE\\')))",
+          "table": "user_details"
+        }
+      ],
+      "def": "CREATE TABLE `user_details` (\n  `user_id` binary(16) NOT NULL COMMENT 'UUID V4',\n  `provider` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `social_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  PRIMARY KEY (`user_id`),\n  UNIQUE KEY `uk_user_details_provider_social` (`provider`,`social_id`),\n  CONSTRAINT `user_details_chk_1` CHECK ((`provider` in (_utf8mb4'KAKAO',_utf8mb4'GOOGLE',_utf8mb4'APPLE')))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "user_devices",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "device_id",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "fcm_token",
+          "type": "varchar(512)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "user_devices",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_user_devices_fcm_token",
+          "def": "UNIQUE KEY uk_user_devices_fcm_token (fcm_token) USING BTREE",
+          "table": "user_devices",
+          "columns": [
+            "fcm_token"
+          ]
+        },
+        {
+          "name": "uk_user_devices_user_device",
+          "def": "UNIQUE KEY uk_user_devices_user_device (user_id, device_id) USING BTREE",
+          "table": "user_devices",
+          "columns": [
+            "user_id",
+            "device_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "user_devices",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_user_devices_fcm_token",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_user_devices_fcm_token (fcm_token)",
+          "table": "user_devices",
+          "columns": [
+            "fcm_token"
+          ]
+        },
+        {
+          "name": "uk_user_devices_user_device",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_user_devices_user_device (user_id, device_id)",
+          "table": "user_devices",
+          "columns": [
+            "user_id",
+            "device_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `user_devices` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `device_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `fcm_token` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_user_devices_fcm_token` (`fcm_token`),\n  UNIQUE KEY `uk_user_devices_user_device` (`user_id`,`device_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "user_milestone_announcements",
+      "type": "BASE TABLE",
+      "comment": "사용자 수 마일스톤 알림 발송 기록 — 임계값당 1회 발송 보장",
+      "columns": [
+        {
+          "name": "threshold",
+          "type": "bigint",
+          "nullable": false,
+          "comment": "도달한 사용자 수 임계값"
+        },
+        {
+          "name": "announced_at",
+          "type": "datetime(6)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(6)",
+          "extra_def": "DEFAULT_GENERATED",
+          "comment": "알림 발송(claim) 시각"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (threshold) USING BTREE",
+          "table": "user_milestone_announcements",
+          "columns": [
+            "threshold"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (threshold)",
+          "table": "user_milestone_announcements",
+          "columns": [
+            "threshold"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `user_milestone_announcements` (\n  `threshold` bigint NOT NULL COMMENT '도달한 사용자 수 임계값',\n  `announced_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '알림 발송(claim) 시각',\n  PRIMARY KEY (`threshold`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='사용자 수 마일스톤 알림 발송 기록 — 임계값당 1회 발송 보장'"
+    },
+    {
+      "name": "user_reports",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "reporter_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "reported_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "varchar(50)",
+          "nullable": false
+        },
+        {
+          "name": "detail",
+          "type": "varchar(300)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_reports_created_at",
+          "def": "KEY idx_user_reports_created_at (created_at) USING BTREE",
+          "table": "user_reports",
+          "columns": [
+            "created_at"
+          ]
+        },
+        {
+          "name": "idx_user_reports_reported_id",
+          "def": "KEY idx_user_reports_reported_id (reported_id) USING BTREE",
+          "table": "user_reports",
+          "columns": [
+            "reported_id"
+          ]
+        },
+        {
+          "name": "idx_user_reports_reporter_id",
+          "def": "KEY idx_user_reports_reporter_id (reporter_id) USING BTREE",
+          "table": "user_reports",
+          "columns": [
+            "reporter_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "user_reports",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "user_reports",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `user_reports` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `reporter_id` binary(16) NOT NULL,\n  `reported_id` binary(16) NOT NULL,\n  `reason` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `detail` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_user_reports_reported_id` (`reported_id`),\n  KEY `idx_user_reports_reporter_id` (`reporter_id`),\n  KEY `idx_user_reports_created_at` (`created_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "users",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "binary(16)",
+          "nullable": false,
+          "comment": "UUID V4"
+        },
+        {
+          "name": "nickname",
+          "type": "varchar(10)",
+          "nullable": false
+        },
+        {
+          "name": "profile_image",
+          "type": "varchar(2048)",
+          "nullable": false,
+          "default": "https://api.dicebear.com/9.x/bottts/svg?seed=default"
+        },
+        {
+          "name": "identity_type",
+          "type": "varchar(10)",
+          "nullable": false
+        },
+        {
+          "name": "is_profile_public",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "default": "1"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "users",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "users",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "users_chk_1",
+          "type": "CHECK",
+          "def": "CHECK ((`identity_type` in (_utf8mb4\\'GUEST\\',_utf8mb4\\'MEMBER\\')))",
+          "table": "users"
+        }
+      ],
+      "def": "CREATE TABLE `users` (\n  `id` binary(16) NOT NULL COMMENT 'UUID V4',\n  `nickname` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `profile_image` varchar(2048) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'https://api.dicebear.com/9.x/bottts/svg?seed=default',\n  `identity_type` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `is_profile_public` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `users_chk_1` CHECK ((`identity_type` in (_utf8mb4'GUEST',_utf8mb4'MEMBER')))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "wish_external_entries",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "wish_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "entry_point",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_wish_external_entries_entry_point_created_at",
+          "def": "KEY idx_wish_external_entries_entry_point_created_at (entry_point, created_at) USING BTREE",
+          "table": "wish_external_entries",
+          "columns": [
+            "entry_point",
+            "created_at"
+          ]
+        },
+        {
+          "name": "idx_wish_external_entries_wish_id",
+          "def": "KEY idx_wish_external_entries_wish_id (wish_id) USING BTREE",
+          "table": "wish_external_entries",
+          "columns": [
+            "wish_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "wish_external_entries",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "wish_external_entries",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `wish_external_entries` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `wish_id` bigint NOT NULL,\n  `entry_point` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_wish_external_entries_entry_point_created_at` (`entry_point`,`created_at`),\n  KEY `idx_wish_external_entries_wish_id` (`wish_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "wish_memos",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "wish_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "content",
+          "type": "varchar(100)",
+          "nullable": true
+        },
+        {
+          "name": "written_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_wish_memos_wish_id_written_at",
+          "def": "KEY idx_wish_memos_wish_id_written_at (wish_id, written_at) USING BTREE",
+          "table": "wish_memos",
+          "columns": [
+            "wish_id",
+            "written_at"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "wish_memos",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "wish_memos",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `wish_memos` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `wish_id` bigint NOT NULL,\n  `content` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `written_at` datetime(6) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_wish_memos_wish_id_written_at` (`wish_id`,`written_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
+      "name": "wishes",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        },
+        {
+          "name": "item_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "live",
+          "type": "tinyint",
+          "nullable": true,
+          "extra_def": "GENERATED ALWAYS AS if((`deleted_at` is null),1,NULL) VIRTUAL"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_wishes_item_id",
+          "def": "KEY idx_wishes_item_id (item_id) USING BTREE",
+          "table": "wishes",
+          "columns": [
+            "item_id"
+          ]
+        },
+        {
+          "name": "idx_wishes_user_deleted_id",
+          "def": "KEY idx_wishes_user_deleted_id (user_id, deleted_at, id) USING BTREE",
+          "table": "wishes",
+          "columns": [
+            "user_id",
+            "deleted_at",
+            "id"
+          ]
+        },
+        {
+          "name": "idx_wishes_user_id",
+          "def": "KEY idx_wishes_user_id (user_id) USING BTREE",
+          "table": "wishes",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "wishes",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uq_wishes_user_id_item_id_live",
+          "def": "UNIQUE KEY uq_wishes_user_id_item_id_live (user_id, item_id, live) USING BTREE",
+          "table": "wishes",
+          "columns": [
+            "user_id",
+            "item_id",
+            "live"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "wishes",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uq_wishes_user_id_item_id_live",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uq_wishes_user_id_item_id_live (user_id, item_id, live)",
+          "table": "wishes",
+          "columns": [
+            "user_id",
+            "item_id",
+            "live"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `wishes` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  `item_id` bigint DEFAULT NULL,\n  `live` tinyint GENERATED ALWAYS AS (if((`deleted_at` is null),1,NULL)) VIRTUAL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_wishes_user_id_item_id_live` (`user_id`,`item_id`,`live`),\n  KEY `idx_wishes_user_id` (`user_id`),\n  KEY `idx_wishes_user_deleted_id` (`user_id`,`deleted_at`,`id`),\n  KEY `idx_wishes_item_id` (`item_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    }
+  ],
+  "relations": [
+    {
+      "table": "friendships",
+      "columns": [
+        "friend_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "user_blocks",
+      "columns": [
+        "blocked_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "user_reports",
+      "columns": [
+        "reporter_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "user_reports",
+      "columns": [
+        "reported_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournaments",
+      "columns": [
+        "owner_tournament_user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournament_users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournaments",
+      "columns": [
+        "source_tournament_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournaments",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_items",
+      "columns": [
+        "snapshot_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "item_snapshots",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_items",
+      "columns": [
+        "active_snapshot_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "item_snapshots",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_histories",
+      "columns": [
+        "first_tournament_item_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournament_items",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_histories",
+      "columns": [
+        "second_tournament_item_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournament_items",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_histories",
+      "columns": [
+        "selected_tournament_item_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournament_items",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Additional Relation",
+      "virtual": true
+    },
+    {
+      "table": "announcement_deliveries",
+      "columns": [
+        "announcement_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "announcements",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "announcement_deliveries",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "developers",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_one",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "extraction_rule_revisions",
+      "columns": [
+        "extraction_rule_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "extraction_rules",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "folder_wishes",
+      "columns": [
+        "folder_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "folders",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "folder_wishes",
+      "columns": [
+        "wish_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "wishes",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "folders",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "friendships",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "item_snapshots",
+      "columns": [
+        "item_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "items",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "notifications",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "notifications",
+      "columns": [
+        "tournament_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournaments",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "notifications",
+      "columns": [
+        "tournament_item_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournament_items",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "notifications",
+      "columns": [
+        "wish_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "wishes",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_histories",
+      "columns": [
+        "tournament_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournaments",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_histories",
+      "columns": [
+        "tournament_user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournament_users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_items",
+      "columns": [
+        "tournament_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournaments",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_items",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_items",
+      "columns": [
+        "item_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "items",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_users",
+      "columns": [
+        "tournament_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "tournaments",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "tournament_users",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "user_blocks",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "user_daily_activity",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "user_details",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_one",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "user_devices",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "wish_external_entries",
+      "columns": [
+        "wish_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "wishes",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "wish_memos",
+      "columns": [
+        "wish_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "wishes",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "wishes",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "wishes",
+      "columns": [
+        "item_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "items",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "Detected Relation",
+      "virtual": true
+    }
+  ],
+  "driver": {
+    "name": "mysql",
+    "database_version": "8.4.13",
+    "meta": {
+      "dict": {
+        "Functions": "Stored procedures and functions"
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+docPath: docs/schema
+
+er:
+  format: mermaid
+
+exclude:
+  - flyway_schema_history
+
+# FK 제약이 없어 관계는 컬럼 이름으로 추정한다. `테이블명_id` 는 자동, 역할 접두사가 붙은 컬럼만 아래에 둔다.
+# item_parse_requests.slot_id · notifications.ref_id 는 대상 테이블이 행마다 달라 넣지 않는다.
+detectVirtualRelations:
+  enabled: true
+  strategy: default
+
+relations:
+  - table: friendships
+    columns: [friend_id]
+    parentTable: users
+    parentColumns: [id]
+  - table: user_blocks
+    columns: [blocked_id]
+    parentTable: users
+    parentColumns: [id]
+  - table: user_reports
+    columns: [reporter_id]
+    parentTable: users
+    parentColumns: [id]
+  - table: user_reports
+    columns: [reported_id]
+    parentTable: users
+    parentColumns: [id]
+  - table: tournaments
+    columns: [owner_tournament_user_id]
+    parentTable: tournament_users
+    parentColumns: [id]
+  - table: tournaments
+    columns: [source_tournament_id]
+    parentTable: tournaments
+    parentColumns: [id]
+  - table: tournament_items
+    columns: [snapshot_id]
+    parentTable: item_snapshots
+    parentColumns: [id]
+  - table: tournament_items
+    columns: [active_snapshot_id]
+    parentTable: item_snapshots
+    parentColumns: [id]
+  - table: tournament_histories
+    columns: [first_tournament_item_id]
+    parentTable: tournament_items
+    parentColumns: [id]
+  - table: tournament_histories
+    columns: [second_tournament_item_id]
+    parentTable: tournament_items
+    parentColumns: [id]
+  - table: tournament_histories
+    columns: [selected_tournament_item_id]
+    parentTable: tournament_items
+    parentColumns: [id]

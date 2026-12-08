@@ -57,7 +57,7 @@
 | [토너먼트](docs/tournament.md) | 대진 매칭, 진행 상태 분리 |
 | [배포와 운영](docs/deploy.md) | 배포 · 승격, 백오피스 |
 | [실시간 알림 (SSE)](docs/notification-sse.md) | 클라이언트용 SSE 명세 |
-| [스키마](src/main/resources/db/migration) | Flyway 마이그레이션이 정본 |
+| [스키마](docs/schema) | 테이블 · 관계 ER, Flyway 마이그레이션에서 자동 생성 |
 | [서비스 간 계약](https://github.com/TeamPiKi/infra) | infra 의 protobuf 정본 |
 
 ## 스택

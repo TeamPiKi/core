@@ -12,3 +12,4 @@
 - **Forward-only.** Flyway down migration / 롤백 SQL 을 작성하지 않는다. 잘못된 마이그레이션을 되돌리려면 **새 timestamp 로 보정 마이그레이션** 을 추가한다.
 - **DROP / RENAME 류 destructive 작업은 단계적으로.** 단일 마이그레이션에서 끝내면 (a) 데이터 손실 위험, (b) 배포 중 옛 코드와 새 스키마가 잠시 공존하는 동안 깨진다. 가능한 한 **add → backfill → drop** 3단계로 나눠 배포한다.
 - 변경 의도가 한눈에 드러나는 description 을 쓴다.
+- **스키마 문서를 함께 갱신한다.** 마이그레이션을 추가하면 `infra/scripts/schema-docs.sh` 를 실행해 `docs/schema` 를 커밋한다. 마이그레이션과 문서가 다르면 `schema docs` 워크플로가 PR 을 실패시킨다. 역할 접두사가 붙은 `_id` 컬럼(`owner_tournament_user_id` 등)은 이름으로 관계를 추정하지 못하므로 루트 `.tbls.yml` 의 `relations` 에 추가한다.

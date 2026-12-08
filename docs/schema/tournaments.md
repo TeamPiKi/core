@@ -1,0 +1,147 @@
+# tournaments
+
+## Description
+
+<details>
+<summary><strong>Table Definition</strong></summary>
+
+```sql
+CREATE TABLE `tournaments` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_tournament_user_id` bigint NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDING',
+  `created_at` datetime(6) NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  `deleted_at` datetime(6) DEFAULT NULL,
+  `invite_code` varchar(6) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '000000',
+  `invite_expires_at` datetime(6) NOT NULL DEFAULT '2000-01-01 00:00:00.000000',
+  `play_link_expires_at` datetime(6) DEFAULT NULL,
+  `source_tournament_id` bigint DEFAULT NULL,
+  `active_invite_code` varchar(6) COLLATE utf8mb4_unicode_ci GENERATED ALWAYS AS (if((`deleted_at` is null),`invite_code`,NULL)) STORED,
+  `started_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_tournaments_active_invite_code` (`active_invite_code`),
+  KEY `idx_tournaments_source_tournament_id` (`source_tournament_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+```
+
+</details>
+
+## Columns
+
+| Name | Type | Default | Nullable | Extra Definition | Children | Parents | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | -------- | ------- | ------- |
+| id | bigint |  | false | auto_increment | [tournaments](tournaments.md) [notifications](notifications.md) [tournament_histories](tournament_histories.md) [tournament_items](tournament_items.md) [tournament_users](tournament_users.md) |  |  |
+| owner_tournament_user_id | bigint |  | false |  |  | [tournament_users](tournament_users.md) |  |
+| name | varchar(255) |  | false |  |  |  |  |
+| status | varchar(50) | PENDING | false |  |  |  |  |
+| created_at | datetime(6) |  | false |  |  |  |  |
+| updated_at | datetime(6) |  | false |  |  |  |  |
+| deleted_at | datetime(6) |  | true |  |  |  |  |
+| invite_code | varchar(6) | 000000 | false |  |  |  |  |
+| invite_expires_at | datetime(6) | 2000-01-01 00:00:00.000000 | false |  |  |  |  |
+| play_link_expires_at | datetime(6) |  | true |  |  |  |  |
+| source_tournament_id | bigint |  | true |  |  | [tournaments](tournaments.md) |  |
+| active_invite_code | varchar(6) |  | true | GENERATED ALWAYS AS if((`deleted_at` is null),`invite_code`,NULL) STORED |  |  |  |
+| started_at | datetime(6) |  | true |  |  |  |  |
+
+## Constraints
+
+| Name | Type | Definition |
+| ---- | ---- | ---------- |
+| PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
+| uk_tournaments_active_invite_code | UNIQUE | UNIQUE KEY uk_tournaments_active_invite_code (active_invite_code) |
+
+## Indexes
+
+| Name | Definition |
+| ---- | ---------- |
+| idx_tournaments_source_tournament_id | KEY idx_tournaments_source_tournament_id (source_tournament_id) USING BTREE |
+| PRIMARY | PRIMARY KEY (id) USING BTREE |
+| uk_tournaments_active_invite_code | UNIQUE KEY uk_tournaments_active_invite_code (active_invite_code) USING BTREE |
+
+## Relations
+
+```mermaid
+erDiagram
+
+"tournaments" }o--o| "tournaments" : "Additional Relation"
+"notifications" }o--o| "tournaments" : "Detected Relation"
+"tournament_histories" }o--|| "tournaments" : "Detected Relation"
+"tournament_items" }o--|| "tournaments" : "Detected Relation"
+"tournament_users" }o--|| "tournaments" : "Detected Relation"
+"tournaments" }o--|| "tournament_users" : "Additional Relation"
+
+"tournaments" {
+  bigint id PK
+  bigint owner_tournament_user_id
+  varchar_255_ name
+  varchar_50_ status
+  datetime_6_ created_at
+  datetime_6_ updated_at
+  datetime_6_ deleted_at
+  varchar_6_ invite_code
+  datetime_6_ invite_expires_at
+  datetime_6_ play_link_expires_at
+  bigint source_tournament_id
+  varchar_6_ active_invite_code
+  datetime_6_ started_at
+}
+"notifications" {
+  bigint id PK
+  binary_16_ user_id
+  varchar_50_ type
+  varchar_255_ title
+  varchar_255_ body
+  bigint ref_id
+  tinyint_1_ is_read
+  datetime_6_ created_at
+  datetime_6_ updated_at
+  datetime_6_ deleted_at
+  varchar_20_ kind
+  bigint tournament_id
+  bigint tournament_item_id
+  varchar_2048_ actor_image_url
+  bigint wish_id
+}
+"tournament_histories" {
+  bigint id PK
+  bigint tournament_id
+  int current_round
+  bigint first_tournament_item_id
+  bigint second_tournament_item_id
+  bigint selected_tournament_item_id
+  datetime_6_ created_at
+  datetime_6_ updated_at
+  datetime_6_ deleted_at
+  bigint tournament_user_id
+}
+"tournament_items" {
+  bigint id PK
+  bigint tournament_id
+  binary_16_ user_id
+  datetime_6_ created_at
+  datetime_6_ updated_at
+  datetime_6_ deleted_at
+  bigint snapshot_id
+  bigint item_id
+  tinyint live
+  bigint active_snapshot_id
+}
+"tournament_users" {
+  bigint id PK
+  bigint tournament_id
+  binary_16_ user_id
+  datetime_6_ created_at
+  datetime_6_ updated_at
+  datetime_6_ deleted_at
+  datetime_6_ completed_at
+  varchar_10_ nickname
+  varchar_50_ status
+}
+```
+
+---
+
+> Generated by [tbls](https://github.com/k1LoW/tbls)
