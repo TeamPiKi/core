@@ -24,6 +24,10 @@ internal object ExtractionRuleJson {
     private val HOST = Regex("[a-z0-9_-]+(\\.[a-z0-9_-]+)+")
     private const val EXPRESSION_MAX_LENGTH = 500
 
+    // 정본은 계약(extraction.proto)의 FirstOf
+    private const val FIRST_OF_SOURCES_MIN = 2
+    private const val FIRST_OF_SOURCES_MAX = 5
+
     // 정규형은 id 를 뺀다. id 는 행의 PK 가 원장이라 본문에 적힌 값과 어긋날 수 있다.
     fun canonical(rawJson: String): String {
         val rule = parse(rawJson)
@@ -33,10 +37,10 @@ internal object ExtractionRuleJson {
             "absentOriginalPrice 값을 읽지 못했습니다."
         }
         require(doesSomething(rule)) { "규칙이 하는 일이 없습니다. 필드의 출처·fetch·absentOriginalPrice 가운데 하나는 적어 주세요." }
-        if (rule.hasName()) validateSource(rule.name, "name")
-        if (rule.hasImageUrl()) validateSource(rule.imageUrl, "imageUrl")
-        if (rule.hasCurrentPrice()) validateSource(rule.currentPrice, "currentPrice")
-        if (rule.hasOriginalPrice()) validateSource(rule.originalPrice, "originalPrice")
+        if (rule.hasName()) validateSources(rule.name, "name")
+        if (rule.hasImageUrl()) validateSources(rule.imageUrl, "imageUrl")
+        if (rule.hasCurrentPrice()) validateSources(rule.currentPrice, "currentPrice")
+        if (rule.hasOriginalPrice()) validateSources(rule.originalPrice, "originalPrice")
         // 계약 프린터는 = 와 ' 를 =·' 로 찍는다. 편집 화면에 그대로 보이므로 읽히는 모양으로 다시 쓴다
         val canonical = MAPPER.writeValueAsString(MAPPER.readTree(printer.print(rule.toBuilder().clearId())))
         require(canonical.length <= ExtractionRuleEntity.RULE_JSON_MAX_LENGTH) {
@@ -89,6 +93,21 @@ internal object ExtractionRuleJson {
         }
     }
 
+    private fun validateSources(
+        source: FieldSource,
+        field: String,
+    ) {
+        if (source.sourceCase != FieldSource.SourceCase.FIRST_OF) {
+            validateSource(source, field)
+            return
+        }
+        val candidates = source.firstOf.sourcesList
+        require(candidates.size in FIRST_OF_SOURCES_MIN..FIRST_OF_SOURCES_MAX) {
+            "$field 의 firstOf 에는 자리를 ${FIRST_OF_SOURCES_MIN}개 이상 ${FIRST_OF_SOURCES_MAX}개 이하로 적어 주세요."
+        }
+        candidates.forEachIndexed { index, candidate -> validateSource(candidate, "$field 의 ${index + 1}번째 자리") }
+    }
+
     private fun validateSource(
         source: FieldSource,
         field: String,
@@ -100,6 +119,8 @@ internal object ExtractionRuleJson {
                 validateExpression(source.json.pointer, "$field 의 pointer")
                 require(source.json.pointer.startsWith("/")) { "$field 의 pointer 는 / 로 시작해야 합니다." }
             }
+            FieldSource.SourceCase.FIRST_OF ->
+                throw IllegalArgumentException("$field 에는 firstOf 를 넣을 수 없습니다.")
             FieldSource.SourceCase.SOURCE_NOT_SET ->
                 throw IllegalArgumentException("$field 의 출처(css 또는 json)를 적어 주세요.")
         }
