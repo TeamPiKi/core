@@ -16,6 +16,7 @@ class ParseResultConsumer(
         stream = ParseResultMessage.STREAM,
         group = ParseResultMessage.GROUP,
         acknowledgeMode = AcknowledgeMode.ACKNOWLEDGE_AND_DELETE,
+        exhaustedHandler = ParseResultExhaustedHandler.BEAN_NAME,
     )
     fun onMessage(message: MapRecord<String, String, String>) {
         val result = ParseResultMessage.of(message.value) ?: return logMalformed(message)
@@ -23,6 +24,7 @@ class ParseResultConsumer(
     }
 
     private fun logMalformed(message: MapRecord<String, String, String>) {
-        log.error("item.parse.result.malformed message={} fields={}", message.id, message.value.keys)
+        // 에러 알림 규칙이 item.parse.result 가 들어간 줄을 제외해 그 이름을 피함
+        log.error("item.parse.malformed message={} fields={}", message.id, message.value.keys)
     }
 }
