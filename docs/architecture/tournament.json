@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "토너먼트",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "create",
+      "type": "frontend",
+      "label": "토너먼트 생성",
+      "sublabel": "회원만 · 초대 코드 발급",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "join",
+      "type": "frontend",
+      "label": "초대로 합류",
+      "sublabel": "게스트는 가입 없이",
+      "pos": [
+        290,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "add_items",
+      "type": "backend",
+      "label": "후보 담기",
+      "sublabel": "위시·링크·이미지",
+      "pos": [
+        540,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "start",
+      "type": "security",
+      "label": "시작",
+      "sublabel": "후보 2-32개 · 가격 필수",
+      "pos": [
+        790,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "play",
+      "type": "backend",
+      "label": "1:1 대결",
+      "sublabel": "참여자별 독립 진행",
+      "pos": [
+        1040,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "result",
+      "type": "frontend",
+      "label": "결과",
+      "sublabel": "영수증 · 그룹 결과",
+      "pos": [
+        1290,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "play_link",
+      "type": "external",
+      "label": "플레이 링크",
+      "sublabel": "주최자 완주 뒤 14일",
+      "pos": [
+        1290,
+        120
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "t_tournaments",
+      "type": "database",
+      "label": "tournaments",
+      "sublabel": "정의·초대 코드·만료",
+      "pos": [
+        40,
+        500
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "t_users",
+      "type": "database",
+      "label": "tournament_users",
+      "sublabel": "참여·진행 상태",
+      "pos": [
+        290,
+        500
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "t_items",
+      "type": "database",
+      "label": "tournament_items",
+      "sublabel": "출전 후보",
+      "pos": [
+        540,
+        500
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "t_histories",
+      "type": "database",
+      "label": "tournament_histories",
+      "sublabel": "참여자별 대결 기록",
+      "pos": [
+        1040,
+        500
+      ],
+      "size": [
+        180,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "저장 (MySQL)",
+      "wraps": [
+        "t_tournaments",
+        "t_users",
+        "t_items",
+        "t_histories"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "invite",
+      "from": "create",
+      "to": "join",
+      "label": "초대 코드·링크",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pick",
+      "from": "join",
+      "to": "add_items"
+    },
+    {
+      "id": "begin",
+      "from": "add_items",
+      "to": "start",
+      "label": "주최자"
+    },
+    {
+      "id": "pin",
+      "from": "start",
+      "to": "play",
+      "label": "버전 고정",
+      "variant": "emphasis"
+    },
+    {
+      "id": "finish",
+      "from": "play",
+      "to": "result",
+      "label": "결승 기록"
+    },
+    {
+      "id": "share",
+      "from": "result",
+      "to": "play_link",
+      "label": "주최자 완주",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "reenter",
+      "from": "play_link",
+      "to": "play",
+      "label": "링크·같은 코드로 입장",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "top"
+    },
+    {
+      "id": "w_tournaments",
+      "from": "create",
+      "to": "t_tournaments",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "w_users",
+      "from": "join",
+      "to": "t_users",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "w_items",
+      "from": "add_items",
+      "to": "t_items",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "w_histories",
+      "from": "play",
+      "to": "t_histories",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}

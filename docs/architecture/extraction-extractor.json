@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "extractor 추출 전략",
+    "quality_profile": "showcase",
+    "viewBox": [
+      2306,
+      820
+    ]
+  },
+  "components": [
+    {
+      "id": "policy",
+      "type": "database",
+      "label": "추출 정책",
+      "sublabel": "piki:extraction:policy",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "image",
+      "type": "backend",
+      "label": "IMAGE 입력",
+      "sublabel": "S3·Gemini·크롭·업로드",
+      "pos": [
+        347,
+        100
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "intake",
+      "type": "messagebus",
+      "label": "요청 읽기",
+      "sublabel": "XREADGROUP parse:requests · 처리 권한 4개",
+      "pos": [
+        347,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "reclaim",
+      "type": "security",
+      "label": "미확인 요청 회수",
+      "sublabel": "150초 뒤 XCLAIM · 배달 2회 소진 시 DELIVERY_EXHAUSTED",
+      "pos": [
+        40,
+        500
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "renderFirst",
+      "type": "backend",
+      "label": "렌더 우선 규칙",
+      "sublabel": "첫 host 의 RENDER 규칙 · LINK 85초",
+      "pos": [
+        624,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "fetch",
+      "type": "backend",
+      "label": "정적 가져오기",
+      "sublabel": "홉마다 차단·SSRF·GET · 최대 5홉 · 사이트별 2개",
+      "pos": [
+        901,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "judge",
+      "type": "backend",
+      "label": "렌더 승격 판정",
+      "sublabel": "규칙·빈 페이지·누락·정가 · 실패 시 정적·부분 결과",
+      "pos": [
+        1179,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "parse",
+      "type": "backend",
+      "label": "파싱",
+      "sublabel": "공통 규칙 다음 몰별 규칙 · JSON-LD·OpenGraph",
+      "pos": [
+        1456,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "external",
+      "label": "LLM 보강",
+      "sublabel": "Gemini · 200k자 · 30초 · 규칙 값 유지",
+      "pos": [
+        1733,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "result",
+      "type": "messagebus",
+      "label": "parse:results",
+      "sublabel": "XADD 뒤 XACKDEL · 실패 코드 영구·일시",
+      "pos": [
+        2011,
+        300
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "render",
+      "type": "external",
+      "label": "renderer 렌더",
+      "sublabel": "Chrome · 홉 목록 응답",
+      "pos": [
+        901,
+        500
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "렌더 응답 검사",
+      "sublabel": "내부 주소·차단 도메인·홉 없음",
+      "pos": [
+        901,
+        680
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "candidate",
+      "type": "backend",
+      "label": "후보 선택",
+      "sublabel": "DOM 다음 원문 · 마지막 홉부터 · 구조화 데이터 첫 후보",
+      "pos": [
+        1456,
+        680
+      ],
+      "size": [
+        200,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "policy-refresh",
+      "from": "policy",
+      "to": "intake",
+      "label": "60초마다",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "link-input",
+      "from": "intake",
+      "to": "renderFirst",
+      "label": "LINK",
+      "variant": "emphasis"
+    },
+    {
+      "id": "image-input",
+      "from": "intake",
+      "to": "image",
+      "label": "IMAGE",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "image-result",
+      "from": "image",
+      "to": "result",
+      "label": "이미지 결과",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "no-render-rule",
+      "from": "renderFirst",
+      "to": "fetch",
+      "label": "규칙 없음",
+      "variant": "emphasis"
+    },
+    {
+      "id": "render-rule",
+      "from": "renderFirst",
+      "to": "render",
+      "label": "RENDER 규칙",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "fetched",
+      "from": "fetch",
+      "to": "judge",
+      "variant": "emphasis"
+    },
+    {
+      "id": "static-doc",
+      "from": "judge",
+      "to": "parse",
+      "label": "정적 문서",
+      "variant": "emphasis"
+    },
+    {
+      "id": "promote",
+      "from": "judge",
+      "to": "render",
+      "label": "승격",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "right"
+    },
+    {
+      "id": "render-hops",
+      "from": "render",
+      "to": "guard"
+    },
+    {
+      "id": "guard-pass",
+      "from": "guard",
+      "to": "candidate",
+      "label": "통과"
+    },
+    {
+      "id": "candidate-parse",
+      "from": "candidate",
+      "to": "parse",
+      "label": "구조화 데이터 우선",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "ready",
+      "from": "parse",
+      "to": "result",
+      "label": "READY",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    },
+    {
+      "id": "missing-fields",
+      "from": "parse",
+      "to": "llm",
+      "label": "필드 누락"
+    },
+    {
+      "id": "llm-result",
+      "from": "llm",
+      "to": "result",
+      "label": "보강 결과"
+    },
+    {
+      "id": "reclaim-pending",
+      "from": "reclaim",
+      "to": "intake",
+      "label": "ack 없는 요청",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "bottom"
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "등록 시 중복 제거 순서",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "입력"
+        },
+        "backend": {
+          "label": "처리"
+        },
+        "security": {
+          "label": "확인"
+        },
+        "database": {
+          "label": "저장"
+        },
+        "messagebus": {
+          "label": "스트림"
+        },
+        "external": {
+          "label": "종료 경로"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "normalize",
+      "type": "frontend",
+      "label": "링크 정규화",
+      "sublabel": "추적 파라미터 제거 · 정렬",
+      "pos": [
+        40,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "member",
+      "type": "security",
+      "label": "회원 · 폴더 확인",
+      "sublabel": "requireMember · 폴더 소유",
+      "pos": [
+        300,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "precheck",
+      "type": "security",
+      "label": "이미 등록 확인",
+      "sublabel": "읽기만 · 정체 URL · 정규화 입력",
+      "pos": [
+        560,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "도메인 접근 정책",
+      "sublabel": "ALLOWED · BLOCKED",
+      "pos": [
+        840,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "quota",
+      "type": "backend",
+      "label": "등록 할당량 차감",
+      "sublabel": "Redis · 오류 시 통과",
+      "pos": [
+        1100,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "early_stop",
+      "type": "external",
+      "label": "등록 전 종료",
+      "sublabel": "409 · 400 · 폴더 지정 시 폴더에만 연결",
+      "pos": [
+        610,
+        60
+      ],
+      "size": [
+        360,
+        64
+      ]
+    },
+    {
+      "id": "lock",
+      "type": "security",
+      "label": "사용자 행 잠금",
+      "sublabel": "FOR UPDATE · 트랜잭션 첫 문장",
+      "pos": [
+        1090,
+        430
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "recheck",
+      "type": "security",
+      "label": "중복 재확인",
+      "sublabel": "같은 두 키",
+      "pos": [
+        840,
+        430
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "create",
+      "type": "database",
+      "label": "카드 · 파싱 요청 · 이벤트 기록",
+      "sublabel": "wishes · item_parse_requests · event_publication",
+      "pos": [
+        470,
+        430
+      ],
+      "size": [
+        280,
+        64
+      ]
+    },
+    {
+      "id": "stream",
+      "type": "messagebus",
+      "label": "parse:requests",
+      "sublabel": "Redis Stream",
+      "pos": [
+        200,
+        430
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "locked_stop",
+      "type": "external",
+      "label": "잠금 뒤 종료",
+      "sublabel": "409 · 폴더 지정 시 폴더에만 연결",
+      "pos": [
+        795,
+        610
+      ],
+      "size": [
+        260,
+        64
+      ]
+    },
+    {
+      "id": "blocked",
+      "type": "external",
+      "label": "BLOCKED 입력",
+      "sublabel": "바로 FAILED · 전송 없음",
+      "pos": [
+        510,
+        610
+      ],
+      "size": [
+        200,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "트랜잭션",
+      "wraps": [
+        "lock",
+        "recheck",
+        "create",
+        "locked_stop",
+        "blocked"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "n_to_member",
+      "from": "normalize",
+      "to": "member",
+      "variant": "emphasis"
+    },
+    {
+      "id": "member_to_pre",
+      "from": "member",
+      "to": "precheck",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pre_to_policy",
+      "from": "precheck",
+      "to": "policy",
+      "label": "없음",
+      "variant": "emphasis"
+    },
+    {
+      "id": "policy_to_quota",
+      "from": "policy",
+      "to": "quota",
+      "label": "ALLOWED",
+      "variant": "emphasis"
+    },
+    {
+      "id": "quota_to_lock",
+      "from": "quota",
+      "to": "lock",
+      "label": "트랜잭션 시작",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        1185,
+        362
+      ]
+    },
+    {
+      "id": "lock_to_recheck",
+      "from": "lock",
+      "to": "recheck",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "recheck_to_create",
+      "from": "recheck",
+      "to": "create",
+      "label": "없음",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "create_to_stream",
+      "from": "create",
+      "to": "stream",
+      "label": "커밋 뒤",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "pre_dup",
+      "from": "precheck",
+      "to": "early_stop",
+      "label": "이미 등록",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "policy_blocked",
+      "from": "policy",
+      "to": "early_stop",
+      "label": "BLOCKED",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "recheck_dup",
+      "from": "recheck",
+      "to": "locked_stop",
+      "label": "이미 등록",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 24
+    },
+    {
+      "id": "create_blocked",
+      "from": "create",
+      "to": "blocked",
+      "label": "주로 새로고침",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 24
+    }
+  ]
+}

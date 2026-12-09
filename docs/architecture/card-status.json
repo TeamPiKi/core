@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "카드 상태",
+    "viewBox": [1140, 630],
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "start": { "label": "시작" },
+        "active": { "label": "진행" },
+        "decision": { "label": "판정" },
+        "success": { "label": "완성" },
+        "waiting": { "label": "미완 · 대기" },
+        "failure": { "label": "실패" },
+        "neutral": { "label": "고정" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "main", "label": "카드 상태" },
+    { "id": "side", "label": "미완 · 새로고침" },
+    { "id": "terminal", "label": "실패 · 고정" }
+  ],
+  "states": [
+    { "id": "parsing", "type": "start", "label": "PARSING", "sublabel": "요청 PENDING", "lane": "main", "col": 0, "step": "01", "tag": "item 없음" },
+    { "id": "linked", "type": "active", "label": "item 연결", "sublabel": "첫 결과 SUCCEEDED", "lane": "main", "col": 1, "step": "02" },
+    { "id": "display", "type": "decision", "label": "표시 버전", "sublabel": "내 버전 · 기계 READY", "lane": "main", "col": 2, "step": "03", "tag": "새것" },
+    { "id": "ready", "type": "success", "label": "READY", "sublabel": "이름 · 이미지 · 현재가", "lane": "main", "col": 3, "step": "04" },
+    { "id": "refreshing", "type": "waiting", "label": "refreshing", "sublabel": "새 요청 PENDING", "lane": "main", "col": 4, "step": "05" },
+    { "id": "incomplete", "type": "waiting", "label": "INCOMPLETE", "sublabel": "빈 값 표시", "lane": "side", "col": 0 },
+    { "id": "refreshFailed", "type": "failure", "label": "REFRESH_FAILED", "sublabel": "기존 버전 유지", "lane": "side", "col": 2 },
+    { "id": "failed", "type": "failure", "label": "FAILED", "sublabel": "요청 FAILED", "lane": "terminal", "col": 0, "tag": "item 없음" },
+    { "id": "frozen", "type": "neutral", "label": "토너먼트 고정", "sublabel": "시작 시각 버전", "lane": "terminal", "col": 1 }
+  ],
+  "transitions": [
+    { "id": "missing", "from": "display", "to": "incomplete", "label": "하나라도 빠짐", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "route": "straight", "labelAt": [402, 232] },
+    { "id": "recovered", "from": "incomplete", "to": "ready", "label": "남의 READY 버전", "variant": "emphasis", "fromSide": "right", "toSide": "bottom" },
+    { "id": "newVersion", "from": "refreshing", "to": "display", "label": "새 버전", "variant": "emphasis", "fromSide": "top", "toSide": "top", "via": [[710, 96], [402, 96]] },
+    { "id": "refreshFail", "from": "refreshing", "to": "refreshFailed", "label": "요청 FAILED", "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "straight", "labelAt": [710, 232] },
+    { "id": "keep", "from": "refreshFailed", "to": "ready", "label": "기존 버전", "variant": "dashed", "fromSide": "left", "toSide": "bottom" },
+    { "id": "freeze", "from": "ready", "to": "frozen", "label": "토너먼트 시작", "variant": "default", "fromSide": "bottom", "toSide": "top" },
+    { "id": "parseFail", "from": "parsing", "to": "failed", "label": "요청 FAILED", "variant": "security", "fromSide": "left", "toSide": "bottom", "via": [[16, 157], [16, 536], [402, 536]], "labelAt": [200, 536] },
+    { "id": "manualFill", "from": "failed", "to": "linked", "label": "직접 입력 · item 생성", "variant": "emphasis", "fromSide": "left", "toSide": "bottom", "via": [[248, 479]] }
+  ]
+}

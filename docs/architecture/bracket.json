@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "대진표 계산",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "round_items",
+      "type": "external",
+      "label": "라운드 시작 시점 후보",
+      "sublabel": "이전 라운드 패자만 제외",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "seed",
+      "type": "security",
+      "label": "seed",
+      "sublabel": "tournamentUserId + round",
+      "pos": [
+        540,
+        120
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "sort",
+      "type": "backend",
+      "label": "1 가격 오름차순",
+      "sublabel": "null 먼저 · 같으면 id",
+      "pos": [
+        290,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "byes",
+      "type": "backend",
+      "label": "2 부전승 뽑기",
+      "sublabel": "seed 랜덤 · 가격 편향 제거",
+      "pos": [
+        540,
+        300
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "pair",
+      "type": "backend",
+      "label": "3 인접 2개씩 묶기",
+      "sublabel": "정렬 순서 유지",
+      "pos": [
+        800,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "shuffle",
+      "type": "backend",
+      "label": "4 진행 순서 섞기",
+      "sublabel": "같은 Random 연속 사용",
+      "pos": [
+        1050,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "bracket",
+      "type": "frontend",
+      "label": "RoundBracket",
+      "sublabel": "매치 목록 · 부전승",
+      "pos": [
+        1300,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "request",
+      "type": "frontend",
+      "label": "매치 기록 요청",
+      "sublabel": "두 후보 · 고른 쪽",
+      "pos": [
+        540,
+        500
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "idem",
+      "type": "security",
+      "label": "이미 기록된 조합?",
+      "sublabel": "같은 승자면 그대로 응답",
+      "pos": [
+        800,
+        500
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "check",
+      "type": "security",
+      "label": "파생 페어 확인",
+      "sublabel": "진행 순서는 검증 안 함",
+      "pos": [
+        1050,
+        500
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "save",
+      "type": "database",
+      "label": "tournament_histories",
+      "sublabel": "참여자별 대결 기록",
+      "pos": [
+        1300,
+        500
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "reject",
+      "type": "external",
+      "label": "거부",
+      "sublabel": "400 · 409",
+      "pos": [
+        1050,
+        680
+      ],
+      "size": [
+        170,
+        64
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "in",
+      "from": "round_items",
+      "to": "sort",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s1",
+      "from": "sort",
+      "to": "byes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s2",
+      "from": "byes",
+      "to": "pair",
+      "label": "남은 후보",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s3",
+      "from": "pair",
+      "to": "shuffle",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s4",
+      "from": "shuffle",
+      "to": "bracket",
+      "variant": "emphasis"
+    },
+    {
+      "id": "seed_byes",
+      "from": "seed",
+      "to": "byes",
+      "label": "Random(seed)",
+      "labelAt": [
+        630,
+        198
+      ],
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "seed_shuffle",
+      "from": "seed",
+      "to": "shuffle",
+      "label": "같은 Random",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "r1",
+      "from": "request",
+      "to": "idem"
+    },
+    {
+      "id": "r2",
+      "from": "idem",
+      "to": "check",
+      "label": "처음"
+    },
+    {
+      "id": "pairs",
+      "from": "bracket",
+      "to": "check",
+      "label": "페어 집합",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ok",
+      "from": "check",
+      "to": "save",
+      "label": "있음"
+    },
+    {
+      "id": "no_pair",
+      "from": "check",
+      "to": "reject",
+      "label": "없음 400",
+      "labelAt": [
+        1135,
+        578
+      ],
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "flip",
+      "from": "idem",
+      "to": "reject",
+      "label": "다른 승자 409",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "left"
+    }
+  ]
+}
