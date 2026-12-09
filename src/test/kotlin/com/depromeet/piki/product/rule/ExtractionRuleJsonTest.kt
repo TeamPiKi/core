@@ -44,6 +44,30 @@ class ExtractionRuleJsonTest {
     }
 
     @Test
+    fun `firstOf 는 적힌 자리 순서를 지킨 채 정규형으로 남긴다`() {
+        val canonical =
+            ExtractionRuleJson.canonical(
+                """
+                {"host": "zigzag.kr", "originalPrice": {"firstOf": {"sources": [
+                  {"json": {"script": "#__NEXT_DATA__", "pointer": "/a/max_price_info/price"}},
+                  {"json": {"script": "#__NEXT_DATA__", "pointer": "/b/max_price/price"}}]}}}
+                """.trimIndent(),
+            )
+
+        assertEquals(
+            """{"host":"zigzag.kr","originalPrice":{"firstOf":{"sources":[""" +
+                """{"json":{"script":"#__NEXT_DATA__","pointer":"/a/max_price_info/price"}},""" +
+                """{"json":{"script":"#__NEXT_DATA__","pointer":"/b/max_price/price"}}]}}}""",
+            canonical,
+        )
+    }
+
+    @Test
+    fun `firstOf 는 자리를 5개까지 받는다`() {
+        ExtractionRuleJson.canonical(headingNameFirstOf(5))
+    }
+
+    @Test
     fun `필드 이름의 오타는 무시하지 않고 거절한다`() {
         val failure =
             assertFailsWith<IllegalArgumentException> {
@@ -68,6 +92,11 @@ class ExtractionRuleJsonTest {
             """{"host": "a.com", "name": {"json": {"script": "", "pointer": "/props/name"}}}""",
             """{"host": "a.com", "name": {"css": {"selector": "${"div > ".repeat(200)}div"}}}""",
             """{"host": "a.com", "fetch": 5}""",
+            """{"host": "a.com", "name": {"firstOf": {}}}""",
+            headingNameFirstOf(1),
+            headingNameFirstOf(6),
+            """{"host": "a.com", "name": {"firstOf": {"sources": [{"css": {"selector": "h1"}}, {"firstOf": {"sources": [{"css": {"selector": "h2"}}, {"css": {"selector": "h3"}}]}}]}}}""",
+            """{"host": "a.com", "name": {"firstOf": {"sources": [{"css": {"selector": "h1"}}, {"json": {"script": "script", "pointer": "props"}}]}}}""",
             """{"host": "a.com"}""",
             """{"marker": "meta[name='generator']", "fetch": "FETCH_MODE_UNSPECIFIED"}""",
             """{"host": "a.com", "fetch": "BROWSER"}""",
@@ -76,5 +105,10 @@ class ExtractionRuleJsonTest {
         ).forEach { input ->
             assertFailsWith<IllegalArgumentException>("거절해야 하는 입력: $input") { ExtractionRuleJson.canonical(input) }
         }
+    }
+
+    private fun headingNameFirstOf(count: Int): String {
+        val sources = (1..count).joinToString(", ") { """{"css": {"selector": "h$it"}}""" }
+        return """{"host": "a.com", "name": {"firstOf": {"sources": [$sources]}}}"""
     }
 }
