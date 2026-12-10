@@ -18,6 +18,7 @@
 | [folder_wishes](folder_wishes.md) | 6 |  | BASE TABLE |
 | [folders](folders.md) | 7 |  | BASE TABLE |
 | [friendships](friendships.md) | 6 |  | BASE TABLE |
+| [giveaway_entries](giveaway_entries.md) | 9 |  | BASE TABLE |
 | [item_parse_requests](item_parse_requests.md) | 11 |  | BASE TABLE |
 | [item_quota_settings](item_quota_settings.md) | 6 |  | BASE TABLE |
 | [item_snapshots](item_snapshots.md) | 13 |  | BASE TABLE |
@@ -64,6 +65,7 @@ erDiagram
 "folder_wishes" }o--|| "wishes" : "Detected Relation"
 "folders" }o--|| "users" : "Detected Relation"
 "friendships" }o--|| "users" : "Detected Relation"
+"giveaway_entries" |o--|| "users" : "Detected Relation"
 "item_snapshots" }o--|| "items" : "Detected Relation"
 "notifications" }o--|| "users" : "Detected Relation"
 "notifications" }o--o| "tournaments" : "Detected Relation"
@@ -217,6 +219,17 @@ erDiagram
   bigint id PK
   binary_16_ user_id
   binary_16_ friend_id
+  datetime_6_ created_at
+  datetime_6_ updated_at
+  datetime_6_ deleted_at
+}
+"giveaway_entries" {
+  bigint id PK
+  binary_16_ user_id
+  varchar_30_ instagram_id
+  varchar_254_ email
+  varchar_255_ capture_image_key
+  tinyint_1_ marketing_agreed
   datetime_6_ created_at
   datetime_6_ updated_at
   datetime_6_ deleted_at

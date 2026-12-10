@@ -3,6 +3,7 @@ package com.depromeet.piki.user.service
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
 import com.depromeet.piki.auth.infrastructure.redis.WithdrawnTokenStore
 import com.depromeet.piki.common.storage.ImageStorage
+import com.depromeet.piki.giveaway.domain.GiveawayCaptureKey
 import com.depromeet.piki.image.domain.ProfileImageKey
 import com.depromeet.piki.notification.sse.LocalSseDelivery
 import com.depromeet.piki.user.domain.IdentityType
@@ -66,6 +67,10 @@ class WithdrawalService(
         //    객체가 없으면 no-op 이라 항상 호출해도 안전. 실패해도 탈퇴 자체는 성공 처리하고 후속 정리 대상으로 로그만 남긴다.
         runCatching { imageStorage.deleteByPrefix(ProfileImageKey.prefixOf(userId)) }
             .onFailure { e -> log.warn("탈퇴 S3 프로필 정리 실패(후속 정리 대상) userId={}", userId, e) }
+
+        // 5. S3 이벤트 스토리 캡처 파기(#1370). 프로필과 같은 best-effort
+        runCatching { imageStorage.deleteByPrefix(GiveawayCaptureKey.prefixOf(userId)) }
+            .onFailure { e -> log.warn("탈퇴 S3 이벤트 캡처 정리 실패(후속 정리 대상) userId={}", userId, e) }
 
         log.info("회원 탈퇴 완료 userId={}", userId)
     }

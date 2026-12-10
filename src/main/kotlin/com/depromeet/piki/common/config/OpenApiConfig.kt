@@ -95,6 +95,8 @@ class OpenApiConfig {
                 "Explore",
                 "Tournament",
                 "Tournament Item",
+                // 토너먼트 결과 화면에서 들어가는 이벤트라 그 뒤
+                "Giveaway",
                 "Notification",
                 "Announcement",
                 "FCM",

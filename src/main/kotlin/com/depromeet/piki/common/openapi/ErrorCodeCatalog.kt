@@ -9,6 +9,7 @@ import com.depromeet.piki.common.exception.ErrorCode
 import com.depromeet.piki.common.storage.ImageStorageErrorCode
 import com.depromeet.piki.explore.domain.ExploreErrorCode
 import com.depromeet.piki.folder.domain.FolderErrorCode
+import com.depromeet.piki.giveaway.domain.GiveawayErrorCode
 import com.depromeet.piki.image.domain.ImageUploadErrorCode
 import com.depromeet.piki.image.domain.ProductImageErrorCode
 import com.depromeet.piki.item.domain.ItemErrorCode
@@ -46,6 +47,7 @@ object ErrorCodeRegistry {
             addAll(ImageStorageErrorCode.entries.filter { it != ImageStorageErrorCode.DELETE_FAILED })
             addAll(ImageUploadErrorCode.entries)
             addAll(ProductImageErrorCode.entries)
+            addAll(GiveawayErrorCode.entries)
             // AnnouncementImageErrorCode 는 어드민 SSR 전용이라 의도적으로 미등록(해당 enum 주석 참고).
             // ProductSnapshotErrorCode·ProductExtractorErrorCode 도 비동기 파싱 워커 전용이라 같은 이유로 미등록.
             // 도메인 이관 시 여기에 addAll(XxxErrorCode.entries) 추가

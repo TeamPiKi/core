@@ -69,6 +69,10 @@ jwt:
 item-quota:
   capacity-limit: 1000000
 
+# 운영 마감(2026-12-25)이 지나도 응모 통합 테스트가 깨지지 않게 연다. 마감 판정은 GiveawayPeriodTest 가 본다
+giveaway:
+  closes-at: 2999-01-01T00:00:00+09:00
+
 # S3 업로드는 ImageStorage stub 으로 격리되지만, S3Properties·S3Client 빈 자체는 컨텍스트에 생성되므로
 # 더미 값으로 부팅만 통과시킨다 (S3Properties.init 의 notBlank 검증 충족).
 s3:

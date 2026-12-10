@@ -4,6 +4,7 @@ import com.depromeet.piki.block.repository.UserBlockRepository
 import com.depromeet.piki.folder.repository.FolderRepository
 import com.depromeet.piki.folder.repository.FolderWishRepository
 import com.depromeet.piki.friendship.repository.FriendshipRepository
+import com.depromeet.piki.giveaway.repository.GiveawayEntryRepository
 import com.depromeet.piki.notification.fcm.repository.UserDeviceRepository
 import com.depromeet.piki.notification.repository.NotificationRepository
 import com.depromeet.piki.user.domain.UserException
@@ -33,6 +34,7 @@ class WithdrawalPersistenceService(
     private val notificationRepository: NotificationRepository,
     private val friendshipRepository: FriendshipRepository,
     private val userBlockRepository: UserBlockRepository,
+    private val giveawayEntryRepository: GiveawayEntryRepository,
     private val defaultProfileImages: DefaultProfileImages,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
@@ -89,6 +91,9 @@ class WithdrawalPersistenceService(
         // 7. user_blocks 하드삭제 — 양방향(#1289). 내가 건 차단과 나를 향한 차단을 모두 지운다.
         //    남겨 두면 남의 차단 목록에 탈퇴자가 남고, 노출 판정이 없는 사람을 계속 막는다.
         val blocks = userBlockRepository.hardDeleteAllInvolving(userId)
+
+        // 8. giveaway_entries 하드삭제(#1370). 재가입은 새 userId 라 남겨 두면 두 번 응모할 수 있다
+        giveawayEntryRepository.hardDeleteByUserId(userId)
 
         eventPublisher.publishEvent(UserWithdrawn(userId))
 
