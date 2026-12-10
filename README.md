@@ -23,43 +23,98 @@
 - DB 박스(MySQL · Redis)는 dev · prod 환경별로 분리
 - 운영 알림 · 백오피스 접근 승인은 Discord, 메트릭 · 로그 · 트레이스는 Grafana Cloud
 
-## 설계 결정
+## 핵심 설계
 
-| 결정 | 버린 대안 | 근거 |
-|---|---|---|
-| 테이블 간 FK 제약 없이 ID 로만 참조하고 무결성은 서비스 계층에서 검증 | DB FK 제약 | [#134](https://github.com/TeamPiKi/core/pull/134) |
-| 추출 결과를 덮어쓰지 않고 `ItemSnapshot` 버전으로 쌓음 | 상품 행 제자리 갱신 | [#362](https://github.com/TeamPiKi/core/issues/362) |
-| 대진표를 저장하지 않고 참여자 ID · 라운드 seed 로 매번 계산 | 순서 DB 저장 · 요청마다 무상태 랜덤 | [#835](https://github.com/TeamPiKi/core/pull/835) |
-| 추출 요청을 Redis Streams 로 비동기 전달 | DB 폴링 큐 · Kafka · Redis pub/sub | [#1313](https://github.com/TeamPiKi/core/pull/1313) |
-| 서비스마다 실제 연결 주소를 검사하고 서버 방화벽이 내부 대역을 막음. 내부 대역 목록은 infra 한 곳 | 앱에서 DNS 를 먼저 풀어 검사 | [extractor#112](https://github.com/TeamPiKi/extractor/pull/112) · [infra#138](https://github.com/TeamPiKi/infra/pull/138) |
-| 차단 도메인 목록은 core 가 원장. extractor 는 Redis 정책 배포본에서 읽고 renderer 에는 요청마다 실어 리다이렉트 목적지까지 차단 | renderer 도 Redis 에서 조회 (렌더 서버에 저장소 접속 경로가 생김) | [#1284](https://github.com/TeamPiKi/core/pull/1284) · [#1313](https://github.com/TeamPiKi/core/pull/1313) |
-| 서비스 간 요청 · 응답 모양을 infra 의 protobuf 정본에서 생성. 전송은 JSON 유지 | 레포마다 DTO 손 복제 | [infra#88](https://github.com/TeamPiKi/infra/pull/88) |
-| 배포 작업이 AWS SSM 으로 서버에 접속하고 SSH 포트는 열지 않음 | 배포 때 러너 IP 에 SSH 임시 개방 | [#1209](https://github.com/TeamPiKi/core/pull/1209) |
-| prod 는 `dev` 커밋을 `main` 으로 fast-forward 승격 | squash 승격 PR | [#603](https://github.com/TeamPiKi/core/pull/603) |
+### 같은 상품은 한 번만 담김
 
-## 도메인 용어
+<img src="docs/architecture/extraction-register.svg" width="100%" />
 
-| 용어 | 뜻 |
-|---|---|
-| `item` | 상품의 고유 정체성. 링크는 정체 URL, 이미지는 업로드 키. 파싱 성공이나 사용자 입력으로 확정 |
-| `ItemSnapshot` | `item` 의 추출값 한 버전 |
-| `wish` · `tournament_item` | 사용자가 담은 카드. 상품이 확정되기 전에는 `item` 을 가리키지 않음 |
-| `product` | 외부 경계(쇼핑몰 · extractor)를 가리키는 이름. 우리 엔티티는 `item` |
+- 링크를 정규화해 비교. 추적 파라미터 · fragment 제거, 파라미터 정렬
+- 짧은 링크처럼 최종 주소를 아직 모르는 입력은 정규화한 입력끼리 먼저 비교
+- 카드는 상품이 확정되기 전까지 상품을 가리키지 않음
+- 서로 다른 링크가 같은 상품으로 판명되면 결과를 반영할 때 한 카드로 병합
 
-- 카드의 상태는 버전과 최근 파싱 요청에서 계산합니다.
-- 시작한 토너먼트의 값은 시작 시각까지의 버전으로 계산합니다.
+### 추출값은 덮어쓰지 않고 버전으로 쌓임
 
-## 문서
+<img src="docs/architecture/card-status.svg" width="100%" />
 
-| 문서 | 내용 |
-|---|---|
-| [인증](docs/auth.md) | 소셜 · 게스트 로그인, 토큰 관리 |
-| [위시 등록과 상품 추출](docs/extraction.md) | 추출 파이프라인, 버전 관리 |
-| [토너먼트](docs/tournament.md) | 대진 매칭, 진행 상태 분리 |
-| [배포와 운영](docs/deploy.md) | 배포 · 승격, 백오피스 |
-| [실시간 알림 (SSE)](docs/notification-sse.md) | 클라이언트용 SSE 명세 |
-| [스키마](docs/schema) | 테이블 · 관계 ER, Flyway 마이그레이션에서 자동 생성 |
-| [서비스 간 계약](https://github.com/TeamPiKi/infra) | infra 의 protobuf 정본 |
+- 추출할 때마다 새 버전(`ItemSnapshot`)을 추가해 가격 · 이름 이력 보존
+- 카드에 상태 칸 없음. 버전과 최근 파싱 요청에서 매번 계산
+- 다른 사용자의 추출이 성공하면 같은 상품을 담은 내 미완성 카드도 함께 완성
+- 토너먼트 후보의 값은 시작 시각까지의 버전으로 고정
+
+### 토너먼트는 참여자마다 따로 진행
+
+<img src="docs/architecture/tournament.svg" width="100%" />
+
+- 게스트는 가입 없이 초대 코드로 합류. 주최자 포함 8명까지
+- 후보는 참여자 누구나 담고 시작은 주최자
+- 주최자가 시작한 뒤 각 참여자는 자기 속도로 따로 진행
+- 그룹 결과는 본인이 완주하고 완주자가 2명 이상일 때 공개
+- 플레이 링크는 주최자 완주 뒤 14일 유지
+
+### 대진표는 저장하지 않음
+
+<img src="docs/architecture/bracket.svg" width="100%" />
+
+- 대진표 테이블 · seed 저장 없음. 참여자와 라운드에서 요청마다 같은 대진을 다시 계산
+- 새로고침해도 같은 순서 · 같은 부전승
+- 인원이 2의 거듭제곱이 아니면 첫 라운드 부전승으로 맞춤 (6명이면 매치 2, 부전승 2)
+- 계산한 대진에 없는 조합의 기록은 거절, 같은 기록의 재요청은 멱등
+
+### 추출 요청은 비동기로 보내고 잃지 않음
+
+<img src="docs/architecture/extraction-request.svg" width="100%" />
+
+- 위시 등록은 바로 응답하고 추출은 Redis Streams 로 extractor 에 전달
+- 요청 이벤트는 등록과 같은 트랜잭션에서 기록하고 커밋 뒤 전송. 롤백된 등록은 추출 요청을 남기지 않음
+- 처리 제한 · 회수 기준 · 마감 시간의 크기 관계는 infra 의 계약 한 곳에 두고 extractor 가 기동할 때 검사
+- 결과가 끝내 오지 않은 요청은 10분 뒤 실패로 닫음
+- 수집하지 않는 사이트 목록이 있음. 그 사이트의 페이지에는 요청을 보내지 않음
+  - 그 사이트 링크는 위시 등록 단계에서 거절
+  - 다른 링크가 리다이렉트로 그 사이트에 도착하는 경우도 페이지 요청 전에 거름
+
+### 사용자가 준 링크로 내부망에 닿지 못함
+
+- 사용자가 넣은 링크를 서버가 대신 여는 서비스라, 링크가 내부 주소로 이어지면 내부망이 노출됨
+- 링크의 글자가 아니라 실제로 연결되는 IP 를 판정. `127.1` · `2130706433` 같은 표기는 글자 검사를 통과하지만 브라우저는 `127.0.0.1` 로 연결
+- extractor 는 리다이렉트마다 이름을 IP 로 풀어 판정하고 그 IP 로만 연결
+- renderer 는 평문 http 응답마다 브라우저가 실제로 연결한 IP 를 판정. https 응답은 내부 서버가 그 이름의 공개 인증서를 낼 수 없어 판정에서 뺌
+- 서버 방화벽이 컨테이너에서 내부 대역으로 나가는 연결을 한 번 더 막음
+- 내부 대역 목록은 infra 한 곳에 두고 두 서비스와 방화벽이 함께 사용
+
+### 서비스 간 요청 · 응답 모양은 한 곳에 둠
+
+- core(Kotlin) · extractor(Java) · renderer(Python)가 주고받는 요청 · 응답의 정본은 infra 의 protobuf 하나
+- 세 서비스 모두 HTTP 요청 · 응답을 빌드 때 정본에서 생성한 클래스로 처리. 필드를 바꾸면 정본 한 곳만 고침
+- core 가 Redis 스트림으로 주고받는 파싱 요청 · 결과만 손으로 쓴 클래스
+  - 이벤트 발행 기록 저장과 리스너 어노테이션 인자가 생성 클래스를 그대로 쓰지 못함
+  - CI 의 계약 테스트가 정본의 필드 이름 · 스트림 이름과 대조
+- HTTP 본문은 protobuf 의 JSON 형식. 로그와 디버깅에서 그대로 읽힘
+
+### 게스트로 먼저 쓰고 나중에 가입
+
+<img src="docs/architecture/auth.svg" width="100%" />
+
+- 가입 없이 게스트로 토너먼트에 참여
+- 처음 연결하는 소셜 계정이면 게스트 계정을 그대로 회원으로 승격. 사용자 id 유지
+- 이미 가입된 소셜 계정이면 그 회원으로 로그인하고 게스트의 토너먼트 참여를 회원으로 이전
+- 토큰은 앱이면 응답 본문, 웹이면 HttpOnly 쿠키로 전달
+- refresh 토큰은 기기마다 따로 관리. 로그아웃은 그 기기만 끊음
+- 탈퇴 직후 아직 유효한 access 토큰도 거부
+
+### 서버에 SSH 포트가 열려 있지 않음
+
+- 서버 보안 그룹에 22번 인바운드 없음. 인터넷에서 서버로 SSH 접속을 시도할 경로 없음
+- 배포 작업과 사람의 접속은 모두 AWS SSM 을 거친 SSH. 접속에 AWS 권한과 SSH 키가 둘 다 필요
+- 시크릿은 서버가 인스턴스 프로파일로 SSM Parameter Store 에서 조회
+- 백오피스는 Discord 에서 허용된 계정이 받은 일회용 링크로만 열림. 링크를 연 IP 와 그 세션이 둘 다 맞아야 접근
+
+## 명세
+
+- [실시간 알림 (SSE)](docs/notification-sse.md): 클라이언트용 명세
+- [스키마](docs/schema): 테이블 · 관계 ER, Flyway 마이그레이션에서 자동 생성
+- [서비스 간 계약](https://github.com/TeamPiKi/infra): infra 의 protobuf 정본
 
 ## 스택
 

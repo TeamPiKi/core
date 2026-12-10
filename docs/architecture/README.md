@@ -1,6 +1,6 @@
 # 아키텍처 그림
 
-원본은 [archify](https://github.com/tt-a1i/archify) 명세인 `*.json` 이고, README · docs 는 같은 이름의 `*.svg` 를 씁니다. SVG 는 GitHub 의 라이트 · 다크 테마를 따라갑니다. archify 카드는 SVG 에 들어가지 않으므로 그림의 설명은 각 docs 문서에 둡니다.
+원본은 [archify](https://github.com/tt-a1i/archify) 명세인 `*.json` 이고, 루트 README 는 같은 이름의 `*.svg` 를 씁니다. SVG 는 GitHub 의 라이트 · 다크 테마를 따라갑니다. archify 카드는 SVG 에 들어가지 않으므로 그림의 설명은 루트 README 에 둡니다.
 
 ## 갱신
 
