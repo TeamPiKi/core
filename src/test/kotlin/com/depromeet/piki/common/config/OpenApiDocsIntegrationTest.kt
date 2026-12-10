@@ -47,6 +47,7 @@ class OpenApiDocsIntegrationTest : IntegrationTestSupport() {
                 "Explore",
                 "Tournament",
                 "Tournament Item",
+                "Giveaway",
                 "Notification",
                 "Announcement",
                 "FCM",

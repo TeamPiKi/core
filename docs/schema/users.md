@@ -26,7 +26,7 @@ CREATE TABLE `users` (
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| id | binary(16) |  | false | [friendships](friendships.md) [user_blocks](user_blocks.md) [user_reports](user_reports.md) [announcement_deliveries](announcement_deliveries.md) [developers](developers.md) [folders](folders.md) [notifications](notifications.md) [tournament_items](tournament_items.md) [tournament_users](tournament_users.md) [user_daily_activity](user_daily_activity.md) [user_details](user_details.md) [user_devices](user_devices.md) [wishes](wishes.md) |  | UUID V4 |
+| id | binary(16) |  | false | [friendships](friendships.md) [user_blocks](user_blocks.md) [user_reports](user_reports.md) [announcement_deliveries](announcement_deliveries.md) [developers](developers.md) [folders](folders.md) [giveaway_entries](giveaway_entries.md) [notifications](notifications.md) [tournament_items](tournament_items.md) [tournament_users](tournament_users.md) [user_daily_activity](user_daily_activity.md) [user_details](user_details.md) [user_devices](user_devices.md) [wishes](wishes.md) |  | UUID V4 |
 | nickname | varchar(10) |  | false |  |  |  |
 | profile_image | varchar(2048) | https://api.dicebear.com/9.x/bottts/svg?seed=default | false |  |  |  |
 | identity_type | varchar(10) |  | false |  |  |  |
@@ -61,6 +61,7 @@ erDiagram
 "developers" |o--|| "users" : "Detected Relation"
 "folders" }o--|| "users" : "Detected Relation"
 "friendships" }o--|| "users" : "Detected Relation"
+"giveaway_entries" |o--|| "users" : "Detected Relation"
 "notifications" }o--|| "users" : "Detected Relation"
 "tournament_items" }o--|| "users" : "Detected Relation"
 "tournament_users" }o--|| "users" : "Detected Relation"
@@ -126,6 +127,17 @@ erDiagram
   binary_16_ user_id
   varchar_100_ name
   tinyint_1_ is_public
+  datetime_6_ created_at
+  datetime_6_ updated_at
+  datetime_6_ deleted_at
+}
+"giveaway_entries" {
+  bigint id PK
+  binary_16_ user_id
+  varchar_30_ instagram_id
+  varchar_254_ email
+  varchar_255_ capture_image_key
+  tinyint_1_ marketing_agreed
   datetime_6_ created_at
   datetime_6_ updated_at
   datetime_6_ deleted_at

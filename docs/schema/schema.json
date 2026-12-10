@@ -1104,6 +1104,97 @@
       "def": "CREATE TABLE `friendships` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `friend_id` binary(16) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_friendships_user_id_friend_id` (`user_id`,`friend_id`),\n  KEY `idx_friendships_friend_id` (`friend_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     },
     {
+      "name": "giveaway_entries",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "extra_def": "auto_increment"
+        },
+        {
+          "name": "user_id",
+          "type": "binary(16)",
+          "nullable": false
+        },
+        {
+          "name": "instagram_id",
+          "type": "varchar(30)",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(254)",
+          "nullable": false
+        },
+        {
+          "name": "capture_image_key",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "marketing_agreed",
+          "type": "tinyint(1)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (id) USING BTREE",
+          "table": "giveaway_entries",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_giveaway_entries_user_id",
+          "def": "UNIQUE KEY uk_giveaway_entries_user_id (user_id) USING BTREE",
+          "table": "giveaway_entries",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "giveaway_entries",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "uk_giveaway_entries_user_id",
+          "type": "UNIQUE",
+          "def": "UNIQUE KEY uk_giveaway_entries_user_id (user_id)",
+          "table": "giveaway_entries",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `giveaway_entries` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `user_id` binary(16) NOT NULL,\n  `instagram_id` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `email` varchar(254) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `capture_image_key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `marketing_agreed` tinyint(1) NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_giveaway_entries_user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
       "name": "item_parse_requests",
       "type": "BASE TABLE",
       "columns": [
@@ -3206,6 +3297,20 @@
         "user_id"
       ],
       "cardinality": "zero_or_more",
+      "parent_table": "users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "giveaway_entries",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_one",
       "parent_table": "users",
       "parent_columns": [
         "id"
