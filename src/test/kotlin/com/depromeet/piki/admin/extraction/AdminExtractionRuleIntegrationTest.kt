@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
+import org.springframework.web.util.HtmlUtils
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -266,6 +267,92 @@ class AdminExtractionRuleIntegrationTest : IntegrationTestSupport() {
             assertEquals(false, redisTemplate.opsForValue().get(ExtractionRulePublisher.KEY)?.contains("\"id\":$id"))
             val audit = auditLogRepository.findAll().last { it.action == AdminAuditAction.EXTRACTION_RULE_UPDATE.name }
             assertEquals("#$id 올리브영 삭제", audit.detail)
+        } finally {
+            cleanUp()
+        }
+    }
+
+    @Test
+    fun `정가 자리 추가는 본문 끝에 붙여 새 주소로 시험하고 운영자가 저장을 한 번 누르면 저장된다`() {
+        val mockMvc = mockMvc()
+        val added = """{"json": {"script": "#__NEXT_DATA__", "pointer": "/props/max_price"}}"""
+        val addedUrl = "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000999999"
+        probe.behavior = { _, _ -> probeResult() }
+        try {
+            val id = createConfirmed(mockMvc)
+            val openedAt = lastRevisionId(id)
+            probe.calls.clear()
+
+            val page =
+                mockMvc
+                    .perform(
+                        form("/admin/extraction-rules/append-original-price")
+                            .param("id", id.toString())
+                            .param("baseRevisionId", openedAt)
+                            .param("originalPriceSource", added)
+                            .param("originalPriceSampleUrl", addedUrl),
+                    ).andExpect(status().isOk)
+                    .andExpect(content().string(containsString("아직 저장하지 않았습니다")))
+                    .andReturn()
+                    .response.contentAsString
+
+            val (probedLink, probedRule) = probe.calls.single()
+            assertEquals(addedUrl, probedLink.value.toString())
+            assertEquals("/props/max_price", probedRule.originalPrice.json.pointer)
+            assertFalse(ruleRepository.findById(id).get().ruleJson.contains("max_price"), "붙이기만으로는 저장하지 않는다")
+
+            // 운영자가 보는 화면의 본문과 확인 값을 그대로 실어 저장한다
+            val shownRule = HtmlUtils.htmlUnescape(requireNotNull(Regex("""<textarea id="ruleJson"[^>]*>([^<]*)</textarea>""").find(page)).groupValues[1])
+            val confirmation = requireNotNull(Regex("""name="confirmation" value="([0-9a-f]+)"""").find(page)).groupValues[1]
+            mockMvc
+                .perform(
+                    post("/admin/extraction-rules/$id")
+                        .with(csrf())
+                        .param("label", "올리브영")
+                        .param("ruleJson", shownRule)
+                        .param("sampleUrl", addedUrl)
+                        .param("enabled", "on")
+                        .param("baseRevisionId", openedAt)
+                        .param("confirmation", confirmation),
+                ).andExpect(redirectedUrl("/admin/extraction-rules/$id?saved"))
+
+            val saved = ruleRepository.findById(id).get()
+            assertEquals(addedUrl, saved.sampleUrl)
+            assertTrue(saved.ruleJson.contains(""""originalPrice":{"json":{"script":"#__NEXT_DATA__","pointer":"/props/max_price"}}"""))
+        } finally {
+            cleanUp()
+        }
+    }
+
+    @Test
+    fun `더할 수 없는 정가 자리는 extractor 를 부르지 않고 사유를 남기며 시험에서 버려진 자리는 저장을 권하지 않는다`() {
+        val mockMvc = mockMvc()
+        val duplicate = """{"css": {"selector": "del"}}"""
+        val withOriginal = """{"host": "oliveyoung.co.kr", "originalPrice": {"css": {"selector": "del"}}}"""
+        probe.calls.clear()
+        probe.behavior = { _, _ -> probeResult() }
+        try {
+            mockMvc
+                .perform(
+                    form("/admin/extraction-rules/append-original-price", rule = withOriginal)
+                        .param("originalPriceSource", duplicate)
+                        .param("originalPriceSampleUrl", sampleUrl),
+                ).andExpect(status().isOk)
+                .andExpect(content().string(containsString("이미 있는 정가 자리입니다")))
+                .andExpect(content().string(containsString("value=\"{&quot;css&quot;: {&quot;selector&quot;: &quot;del&quot;}}\"")))
+
+            assertTrue(probe.calls.isEmpty())
+
+            // 붙인 자리가 그 주소에서 버려지면 저장을 권하지 않는다
+            probe.behavior = { _, _ -> probeResult(discarded = true, unreadFields = listOf("originalPrice")) }
+            mockMvc
+                .perform(
+                    form("/admin/extraction-rules/append-original-price", rule = withOriginal)
+                        .param("originalPriceSource", """{"css": {"selector": "s.price"}}""")
+                        .param("originalPriceSampleUrl", sampleUrl),
+                ).andExpect(status().isOk)
+                .andExpect(content().string(containsString("s.price")))
+                .andExpect(content().string(not(containsString("아직 저장하지 않았습니다"))))
         } finally {
             cleanUp()
         }

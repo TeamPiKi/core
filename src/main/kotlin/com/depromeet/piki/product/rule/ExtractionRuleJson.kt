@@ -2,6 +2,7 @@ package com.depromeet.piki.product.rule
 
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.contracts.extraction.v1.FieldSource
+import com.depromeet.piki.contracts.extraction.v1.FirstOf
 import com.google.protobuf.InvalidProtocolBufferException
 import com.google.protobuf.util.JsonFormat
 import tools.jackson.core.JacksonException
@@ -47,6 +48,38 @@ internal object ExtractionRuleJson {
             "규칙이 너무 깁니다 (${ExtractionRuleEntity.RULE_JSON_MAX_LENGTH}자 이내)."
         }
         return canonical
+    }
+
+    // 새 자리는 끝에 붙인다. 앞 자리가 판매가 이상의 정가를 읽는 문서는 뒤에 자리를 더해도 결과가 같아
+    // (TeamPiKi/infra contracts/extraction-api.md 7절), 바뀌는 것은 앞 자리가 정가를 못 읽던 문서뿐이다.
+    fun appendOriginalPriceSource(
+        rawRuleJson: String,
+        rawSourceJson: String,
+    ): String {
+        val rule = parse(rawRuleJson)
+        val added = parseSource(rawSourceJson)
+        validateSource(added, "더할 정가 자리")
+        val existing = if (rule.hasOriginalPrice()) sourcesOf(rule.originalPrice) else emptyList()
+        require(added !in existing) { "이미 있는 정가 자리입니다." }
+        require(existing.size < FIRST_OF_SOURCES_MAX) {
+            "정가 자리가 이미 ${FIRST_OF_SOURCES_MAX}개라 더할 수 없습니다. JSON 에서 안 쓰는 자리를 지운 뒤 더해 주세요."
+        }
+        val sources = existing + added
+        val merged = sources.singleOrNull() ?: FieldSource.newBuilder().setFirstOf(FirstOf.newBuilder().addAllSources(sources)).build()
+        return canonical(printer.print(rule.toBuilder().setOriginalPrice(merged)))
+    }
+
+    private fun sourcesOf(source: FieldSource): List<FieldSource> =
+        if (source.sourceCase == FieldSource.SourceCase.FIRST_OF) source.firstOf.sourcesList else listOf(source)
+
+    private fun parseSource(rawJson: String): FieldSource {
+        val builder = FieldSource.newBuilder()
+        try {
+            parser.merge(rawJson, builder)
+        } catch (e: InvalidProtocolBufferException) {
+            throw IllegalArgumentException("정가 자리 JSON 을 읽지 못했습니다: ${e.message}")
+        }
+        return builder.build()
     }
 
     // 편집 화면용. 저장된 한 줄을 사람이 고치기 쉬운 모양으로 편다. 읽지 못하면(손으로 넣은 행) 그대로 돌려준다

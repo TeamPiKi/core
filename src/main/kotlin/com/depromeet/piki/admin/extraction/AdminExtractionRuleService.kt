@@ -53,6 +53,18 @@ class AdminExtractionRuleService(
         return ProbedExtractionRule(probe.probe(link, ExtractionRuleJson.parse(canonical)), confirmationOf(canonical, link))
     }
 
+    // 운영 봇이 정가 공백 페이지마다 자리 하나와 그 페이지 주소를 제안한다. 시험 주소도 그 페이지로 바꾼다 —
+    // 다른 페이지는 앞 자리 결과가 그대로라, 새 자리가 실제로 읽는지는 그 페이지에서만 드러난다.
+    fun appendOriginalPriceSource(
+        draft: ExtractionRuleDraft,
+        source: String,
+        sampleUrl: String,
+    ): AppendedExtractionRule {
+        val appended =
+            draft.copy(ruleJson = ExtractionRuleJson.pretty(ExtractionRuleJson.appendOriginalPriceSource(draft.ruleJson, source)), sampleUrl = sampleUrl)
+        return AppendedExtractionRule(appended, probe(appended))
+    }
+
     // 켠 채 저장하려면 둘을 통과해야 한다.
     //  - 시험 추출이 "이 페이지에서 적용된다" 고 답한다.
     //  - 운영자가 같은 본문·같은 주소의 시험 결과를 이미 봤다(confirmation). 시험 추출은 "읽힌다" 만 알려 주고
@@ -152,6 +164,11 @@ data class ExtractionRuleDraft(
 data class ProbedExtractionRule(
     val result: ExtractionRuleProbeResult,
     val confirmation: String,
+)
+
+data class AppendedExtractionRule(
+    val draft: ExtractionRuleDraft,
+    val probed: ProbedExtractionRule,
 )
 
 sealed interface SaveOutcome {

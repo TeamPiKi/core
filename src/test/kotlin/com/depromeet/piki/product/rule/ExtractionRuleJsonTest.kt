@@ -107,6 +107,41 @@ class ExtractionRuleJsonTest {
         }
     }
 
+    @Test
+    fun `정가 자리를 더하면 자리 수에 따라 단일 자리나 firstOf 끝으로 붙는다`() {
+        val a = """{"json":{"script":"#__NEXT_DATA__","pointer":"/a"}}"""
+        val b = """{"css":{"selector":"del"}}"""
+        val c = """{"json":{"script":"#__NEXT_DATA__","pointer":"/c"}}"""
+
+        val single = ExtractionRuleJson.appendOriginalPriceSource("""{"host": "zigzag.kr", "fetch": "RENDER"}""", a)
+        val wrapped = ExtractionRuleJson.appendOriginalPriceSource(single, b)
+        val appended = ExtractionRuleJson.appendOriginalPriceSource(wrapped, c)
+
+        assertEquals("""{"host":"zigzag.kr","fetch":"RENDER","originalPrice":$a}""", single)
+        assertEquals("""{"host":"zigzag.kr","fetch":"RENDER","originalPrice":{"firstOf":{"sources":[$a,$b]}}}""", wrapped)
+        assertEquals("""{"host":"zigzag.kr","fetch":"RENDER","originalPrice":{"firstOf":{"sources":[$a,$b,$c]}}}""", appended)
+    }
+
+    @Test
+    fun `이미 있는 자리나 상한을 넘기는 자리나 firstOf 는 더하지 않는다`() {
+        val full =
+            """{"host": "a.com", "originalPrice": {"firstOf": {"sources": [""" +
+                (1..5).joinToString(", ") { """{"css": {"selector": "del.p$it"}}""" } + "]}}}"
+
+        listOf(
+            """{"host": "a.com", "originalPrice": {"css": {"selector": "del"}}}""" to """{"css": {"selector": "del"}}""",
+            full to """{"css": {"selector": "del.p6"}}""",
+            """{"host": "a.com"}""" to """{"firstOf": {"sources": [{"css": {"selector": "a"}}, {"css": {"selector": "b"}}]}}""",
+            """{"host": "a.com"}""" to """{"css": {}}""",
+            """{"host": "a.com"}""" to "",
+            """{"host": "a.com"}""" to """{"selector": "del"}""",
+        ).forEach { (rule, source) ->
+            assertFailsWith<IllegalArgumentException>("거절해야 하는 자리: $source") {
+                ExtractionRuleJson.appendOriginalPriceSource(rule, source)
+            }
+        }
+    }
+
     private fun headingNameFirstOf(count: Int): String {
         val sources = (1..count).joinToString(", ") { """{"css": {"selector": "h$it"}}""" }
         return """{"host": "a.com", "name": {"firstOf": {"sources": [$sources]}}}"""
