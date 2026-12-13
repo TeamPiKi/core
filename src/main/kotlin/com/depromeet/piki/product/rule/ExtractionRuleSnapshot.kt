@@ -21,16 +21,18 @@ class ExtractionRuleSnapshot(
     // 본문을 계약 클래스로 다시 찍지 않고 JSON 그대로 싣는다. 이 바이너리가 모르는 필드(신버전이 저장한 규칙)를
     // 구버전이 올리면서 지우지 않게 하려는 것이고, 해석은 읽는 쪽(extractor)이 한다.
     @Transactional(readOnly = true)
-    fun build(): String {
+    fun build(): PublishedRules {
         val root = ExtractionRuleJson.MAPPER.createObjectNode()
         root.put("version", revisionRepository.lastRevisionId())
         val rules = root.putArray("rules")
+        val sources = mutableListOf<RuleSourceKey>()
         ruleRepository.findAllByEnabledTrueOrderByIdAsc().forEach { entity ->
             val rule = readObject(entity) ?: return@forEach
+            ExtractionRuleSources.inject(entity.getId(), rule).forEach { sources += RuleSourceKey(it.sourceId, entity.getId()) }
             rule.put("id", entity.getId())
             rules.add(rule)
         }
-        return ExtractionRuleJson.MAPPER.writeValueAsString(root)
+        return PublishedRules(ExtractionRuleJson.MAPPER.writeValueAsString(root), sources)
     }
 
     // 저장 경계가 정규형만 넣으므로 깨진 행은 손으로 넣은 것이다. 그 행만 빼고 나머지는 올린다
@@ -46,3 +48,13 @@ class ExtractionRuleSnapshot(
         return null
     }
 }
+
+data class PublishedRules(
+    val json: String,
+    val sources: List<RuleSourceKey>,
+)
+
+data class RuleSourceKey(
+    val sourceId: String,
+    val extractionRuleId: Long,
+)

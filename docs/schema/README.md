@@ -14,6 +14,7 @@
 | [extraction_identity_settings](extraction_identity_settings.md) | 3 |  | BASE TABLE |
 | [extraction_models](extraction_models.md) | 3 |  | BASE TABLE |
 | [extraction_rule_revisions](extraction_rule_revisions.md) | 11 |  | BASE TABLE |
+| [extraction_rule_sources](extraction_rule_sources.md) | 4 |  | BASE TABLE |
 | [extraction_rules](extraction_rules.md) | 8 |  | BASE TABLE |
 | [folder_wishes](folder_wishes.md) | 6 |  | BASE TABLE |
 | [folders](folders.md) | 7 |  | BASE TABLE |
@@ -61,6 +62,7 @@ erDiagram
 "announcement_deliveries" }o--|| "users" : "Detected Relation"
 "developers" |o--|| "users" : "Detected Relation"
 "extraction_rule_revisions" }o--|| "extraction_rules" : "Detected Relation"
+"extraction_rule_sources" }o--|| "extraction_rules" : "Detected Relation"
 "folder_wishes" }o--|| "folders" : "Detected Relation"
 "folder_wishes" }o--|| "wishes" : "Detected Relation"
 "folders" }o--|| "users" : "Detected Relation"
@@ -187,6 +189,12 @@ erDiagram
   datetime_6_ created_at
   datetime_6_ updated_at
   datetime_6_ deleted_at
+}
+"extraction_rule_sources" {
+  char_16_ source_id PK
+  bigint extraction_rule_id
+  datetime_6_ created_at
+  datetime_6_ last_read_at
 }
 "extraction_rules" {
   bigint id PK

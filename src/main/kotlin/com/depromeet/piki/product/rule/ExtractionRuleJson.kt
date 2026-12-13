@@ -29,6 +29,8 @@ internal object ExtractionRuleJson {
     private const val FIRST_OF_SOURCES_MIN = 2
     private const val FIRST_OF_SOURCES_MAX = 5
 
+    private const val MESSAGE_SOURCE_ID = "자리에는 id 를 적지 않습니다. 자리 이름은 배포할 때 붙습니다."
+
     // 정규형은 id 를 뺀다. id 는 행의 PK 가 원장이라 본문에 적힌 값과 어긋날 수 있다.
     fun canonical(rawJson: String): String {
         val rule = parse(rawJson)
@@ -134,10 +136,13 @@ internal object ExtractionRuleJson {
             validateSource(source, field)
             return
         }
+        require(source.id.isEmpty()) { MESSAGE_SOURCE_ID }
         val candidates = source.firstOf.sourcesList
         require(candidates.size in FIRST_OF_SOURCES_MIN..FIRST_OF_SOURCES_MAX) {
             "$field 의 firstOf 에는 자리를 ${FIRST_OF_SOURCES_MIN}개 이상 ${FIRST_OF_SOURCES_MAX}개 이하로 적어 주세요."
         }
+        // 자리 이름이 내용에서 나오므로 같은 자리 둘은 이름이 겹친다(ExtractionRuleSources)
+        require(candidates.distinct().size == candidates.size) { "$field 의 firstOf 에 같은 자리가 두 번 있습니다." }
         candidates.forEachIndexed { index, candidate -> validateSource(candidate, "$field 의 ${index + 1}번째 자리") }
     }
 
@@ -145,6 +150,7 @@ internal object ExtractionRuleJson {
         source: FieldSource,
         field: String,
     ) {
+        require(source.id.isEmpty()) { MESSAGE_SOURCE_ID }
         when (source.sourceCase) {
             FieldSource.SourceCase.CSS -> validateExpression(source.css.selector, "$field 의 선택자")
             FieldSource.SourceCase.JSON -> {

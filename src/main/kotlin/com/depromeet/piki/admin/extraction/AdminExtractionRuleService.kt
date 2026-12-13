@@ -11,12 +11,17 @@ import com.depromeet.piki.product.rule.ExtractionRuleJpaRepository
 import com.depromeet.piki.product.rule.ExtractionRuleJson
 import com.depromeet.piki.product.rule.ExtractionRuleRevisionEntity
 import com.depromeet.piki.product.rule.ExtractionRuleRevisionJpaRepository
+import com.depromeet.piki.product.rule.ExtractionRuleSourceRepository
+import com.depromeet.piki.product.rule.ExtractionRuleSources
+import com.depromeet.piki.product.rule.RuleSourceUsage
 import com.depromeet.piki.product.rule.ExtractionRuleStore
 import com.depromeet.piki.product.rule.SaveExtractionRuleCommand
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbe
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbeResult
 import org.springframework.stereotype.Service
+import tools.jackson.databind.node.ObjectNode
 import java.security.MessageDigest
+import java.time.Duration
 import java.time.LocalDateTime
 import java.util.HexFormat
 
@@ -32,6 +37,7 @@ class AdminExtractionRuleService(
     private val store: ExtractionRuleStore,
     private val probe: ExtractionRuleProbe,
     private val auditService: AdminAuditService,
+    private val sourceRepository: ExtractionRuleSourceRepository,
 ) {
     fun list(): List<ExtractionRuleView> = ruleRepository.findAll().sortedBy { it.getId() }.map { ExtractionRuleView.from(it) }
 
@@ -42,7 +48,17 @@ class AdminExtractionRuleService(
             rule = ExtractionRuleView.from(rule),
             revisions = revisions.map { ExtractionRuleRevisionView.from(it) },
             lastRevisionId = revisions.firstOrNull()?.getId() ?: 0,
+            sources = sourcesOf(rule),
         )
+    }
+
+    // 지금 본문의 자리만 보여 준다. 본문에서 지운 자리의 기록은 테이블에 남지만 고를 대상이 아니다
+    private fun sourcesOf(rule: ExtractionRuleEntity): List<RuleSourceView> {
+        val body = runCatching { ExtractionRuleJson.MAPPER.readTree(rule.ruleJson) }.getOrNull() as? ObjectNode ?: return emptyList()
+        val sources = ExtractionRuleSources.of(rule.getId(), body)
+        val usage = sourceRepository.findUsage(sources.map { it.sourceId })
+        val now = LocalDateTime.now()
+        return sources.map { RuleSourceView.of(it, usage[it.sourceId], now) }
     }
 
     // 시험 추출의 결과와, "이 본문과 이 주소로 시험한 값을 봤다" 는 확인 값.
@@ -242,4 +258,35 @@ data class ExtractionRuleDetail(
     val revisions: List<ExtractionRuleRevisionView>,
     // 이 규칙의 마지막 이력 번호. 폼이 들고 있다가 저장 때 돌려줘 그 사이의 다른 수정을 알아챈다
     val lastRevisionId: Long,
+    val sources: List<RuleSourceView>,
 )
+
+// 자리 하나의 사용 기록. 행이 없으면(꺼진 규칙·아직 배포 전) 기록 칸이 모두 null
+data class RuleSourceView(
+    val field: String,
+    val order: Int,
+    val json: String,
+    val recordedSince: LocalDateTime?,
+    val lastReadAt: LocalDateTime?,
+    val unusedDays: Long?,
+) {
+    companion object {
+        private val FIELD_NAMES = mapOf("name" to "이름", "imageUrl" to "이미지", "currentPrice" to "판매가", "originalPrice" to "정가")
+
+        internal fun of(
+            source: ExtractionRuleSources.Source,
+            usage: RuleSourceUsage?,
+            now: LocalDateTime,
+        ): RuleSourceView {
+            val since = usage?.let { it.lastReadAt ?: it.createdAt }
+            return RuleSourceView(
+                field = FIELD_NAMES[source.field] ?: source.field,
+                order = source.order,
+                json = source.json,
+                recordedSince = usage?.createdAt,
+                lastReadAt = usage?.lastReadAt,
+                unusedDays = since?.let { Duration.between(it, now).toDays() },
+            )
+        }
+    }
+}

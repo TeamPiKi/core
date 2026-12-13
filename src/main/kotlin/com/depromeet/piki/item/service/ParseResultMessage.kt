@@ -25,6 +25,9 @@ data class ParseResultMessage(
             originalPrice = fields[ORIGINAL_PRICE]?.toIntOrNull(),
         )
 
+    // 몰별 규칙에서 값을 읽은 자리 이름(ExtractionRuleSources)
+    fun ruleSourceIds(): List<String> = fields[RULE_SOURCE_IDS]?.split(' ')?.filter { it.isNotBlank() } ?: emptyList()
+
     fun toFailure(): Throwable {
         val errorCode = ExtractionErrorCode.entries.firstOrNull { it.name == code } ?: return ProductExtractorException.permanentFailure()
         val translation = RemoteExtractionContract.PERMANENT_TRANSLATIONS[errorCode] ?: return ProductExtractorException.transientFailure(null)
@@ -48,6 +51,7 @@ data class ParseResultMessage(
         private val FINAL_URL = fieldName(ParseResult.FINAL_URL_FIELD_NUMBER)
         private val METHOD = fieldName(ParseResult.METHOD_FIELD_NUMBER)
         private val ORIGINAL_PRICE = fieldName(ParseResult.ORIGINAL_PRICE_FIELD_NUMBER)
+        private val RULE_SOURCE_IDS = fieldName(ParseResult.RULE_SOURCE_IDS_FIELD_NUMBER)
         private val EXTRACTED_FIELDS = listOf(NAME, IMAGE_URL, CURRENT_PRICE)
 
         fun of(fields: Map<String, String>): ParseResultMessage? {

@@ -25,7 +25,7 @@ CREATE TABLE `extraction_rules` (
 
 | Name | Type | Default | Nullable | Extra Definition | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | ---------------- | -------- | ------- | ------- |
-| id | bigint |  | false | auto_increment | [extraction_rule_revisions](extraction_rule_revisions.md) |  |  |
+| id | bigint |  | false | auto_increment | [extraction_rule_revisions](extraction_rule_revisions.md) [extraction_rule_sources](extraction_rule_sources.md) |  |  |
 | label | varchar(100) |  | false |  |  |  |  |
 | rule_json | text |  | false |  |  |  |  |
 | sample_url | varchar(2048) |  | false |  |  |  |  |
@@ -52,6 +52,7 @@ CREATE TABLE `extraction_rules` (
 erDiagram
 
 "extraction_rule_revisions" }o--|| "extraction_rules" : "Detected Relation"
+"extraction_rule_sources" }o--|| "extraction_rules" : "Detected Relation"
 
 "extraction_rules" {
   bigint id PK
@@ -75,6 +76,12 @@ erDiagram
   datetime_6_ created_at
   datetime_6_ updated_at
   datetime_6_ deleted_at
+}
+"extraction_rule_sources" {
+  char_16_ source_id PK
+  bigint extraction_rule_id
+  datetime_6_ created_at
+  datetime_6_ last_read_at
 }
 ```
 

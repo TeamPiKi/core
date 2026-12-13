@@ -172,6 +172,23 @@
       </div>
     </form>
 
+    <div class="card" th:if="${!#lists.isEmpty(sources)}">
+      <h2>자리 사용 기록</h2>
+      <div class="hint" style="margin:0 0 10px">자리는 자동으로 지우지 않습니다. 오래 안 읽힌 자리는 JSON 에서 지우고 저장하면 됩니다. 기록은 운영 추출 결과로 쌓입니다.</div>
+      <table>
+        <thead><tr><th class="k">필드</th><th>자리</th><th style="width:128px">마지막으로 읽힘</th><th style="width:120px">안 쓰임</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${sources}">
+            <td class="k" th:text="${s.field} + ' ' + ${s.order}">정가 1</td>
+            <td class="url" th:text="${s.json}">{}</td>
+            <td th:classappend="${s.lastReadAt} ? '' : 'none'" th:text="${s.lastReadAt} ? ${#temporals.format(s.lastReadAt, 'yyyy-MM-dd HH:mm')} : '없음'">-</td>
+            <td th:classappend="${s.unusedDays} == null ? 'none' : ''"
+                th:text="${s.unusedDays} == null ? '기록 없음' : (${s.lastReadAt} ? ${s.unusedDays} + '일째' : '기록 시작 뒤 ' + ${s.unusedDays} + '일째')">-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="card" th:if="${!#lists.isEmpty(revisions)}">
       <h2>변경 이력</h2>
       <details class="rev" th:each="v : ${revisions}">

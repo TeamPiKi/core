@@ -95,6 +95,10 @@ class ExtractionRuleJsonTest {
             """{"host": "a.com", "name": {"firstOf": {}}}""",
             headingNameFirstOf(1),
             headingNameFirstOf(6),
+            // 자리 이름은 배포할 때 붙는다. 같은 자리 둘은 이름이 겹친다
+            """{"host": "a.com", "name": {"css": {"selector": "h1"}, "id": "x"}}""",
+            """{"host": "a.com", "name": {"firstOf": {"sources": [{"css": {"selector": "h1"}, "id": "x"}, {"css": {"selector": "h2"}}]}}}""",
+            """{"host": "a.com", "name": {"firstOf": {"sources": [{"css": {"selector": "h1"}}, {"css": {"selector": "h1"}}]}}}""",
             """{"host": "a.com", "name": {"firstOf": {"sources": [{"css": {"selector": "h1"}}, {"firstOf": {"sources": [{"css": {"selector": "h2"}}, {"css": {"selector": "h3"}}]}}]}}}""",
             """{"host": "a.com", "name": {"firstOf": {"sources": [{"css": {"selector": "h1"}}, {"json": {"script": "script", "pointer": "props"}}]}}}""",
             """{"host": "a.com"}""",
@@ -135,6 +139,7 @@ class ExtractionRuleJsonTest {
             """{"host": "a.com"}""" to """{"css": {}}""",
             """{"host": "a.com"}""" to "",
             """{"host": "a.com"}""" to """{"selector": "del"}""",
+            """{"host": "a.com"}""" to """{"css": {"selector": "del"}, "id": "x"}""",
         ).forEach { (rule, source) ->
             assertFailsWith<IllegalArgumentException>("거절해야 하는 자리: $source") {
                 ExtractionRuleJson.appendOriginalPriceSource(rule, source)
