@@ -56,6 +56,9 @@
     .danger button{margin-top:14px;background:#fff;color:var(--danger);border:1px solid var(--danger);border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;}
     .danger button:hover{background:var(--danger);color:#fff;}
     .hint + .check{margin-top:18px;}
+    .append{margin-top:20px;padding-top:4px;border-top:1px dashed var(--border);}
+    .append input + input{margin-top:8px;}
+    .append .btn{margin-top:12px;}
     @media (max-width:560px){.line,.line.target{grid-template-columns:1fr;}.line .name{margin-top:8px;}}
   </style>
 </head>
@@ -73,7 +76,7 @@
       <h2>시험 추출 결과</h2>
       <div class="verdict fail" th:if="${probeRejection}" th:text="${probeRejection}">거절 사유</div>
       <div class="verdict pass" th:unless="${probeRejection}">규칙이 적용됩니다.</div>
-      <div class="warn" th:if="${needsConfirmation}" style="margin:0 0 12px">아직 저장하지 않았습니다. 값이 상품 페이지와 같으면 저장을 한 번 더 눌러 주세요.</div>
+      <div class="warn" th:if="${needsConfirmation and probeRejection == null}" style="margin:0 0 12px">아직 저장하지 않았습니다. 값이 상품 페이지와 같으면 저장을 한 번 더 눌러 주세요.</div>
       <!-- 두 층의 값을 나란히 둔다. 선택자가 다른 요소를 가리키면 두 칸이 어긋난다 -->
       <table>
         <thead><tr><th class="k"></th><th>규칙</th><th>공통 규칙</th></tr></thead>
@@ -157,6 +160,15 @@
         <button class="btn second" type="submit" th:formaction="@{/admin/extraction-rules/probe}">시험 추출</button>
         <button class="btn" type="submit">저장</button>
         <a class="btn ghost" th:href="@{/admin/extraction-rules}">취소</a>
+      </div>
+
+      <!-- 엔터 제출의 기본 버튼이 시험 추출로 남도록 저장 버튼 뒤에 둔다 -->
+      <div class="append">
+        <span class="lbl">정가 자리 추가</span>
+        <input id="originalPriceSource" name="originalPriceSource" class="code" type="text" autocomplete="off" spellcheck="false" aria-label="더할 정가 자리" placeholder='{"json": {"script": "#__NEXT_DATA__", "pointer": "/..."}}' th:value="${originalPriceSource}">
+        <input id="originalPriceSampleUrl" name="originalPriceSampleUrl" type="text" maxlength="2048" autocomplete="off" aria-label="이 자리로 읽을 상품 주소" placeholder="이 자리로 읽을 상품 주소 https://" th:value="${originalPriceSampleUrl}">
+        <div class="hint">정가 자리 끝에 붙이고 이 주소로 시험합니다. 값이 맞으면 저장을 누릅니다. 이미 정가를 읽는 페이지의 결과는 바뀌지 않습니다.</div>
+        <button class="btn second" type="submit" formnovalidate th:formaction="@{/admin/extraction-rules/append-original-price}">끝에 붙여 시험</button>
       </div>
     </form>
 

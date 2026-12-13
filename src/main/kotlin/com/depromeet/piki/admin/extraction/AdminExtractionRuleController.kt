@@ -120,6 +120,30 @@ class AdminExtractionRuleController(
         }
     }
 
+    @PostMapping("/append-original-price")
+    fun appendOriginalPrice(
+        @RequestParam(defaultValue = "") id: String,
+        @RequestParam(defaultValue = "") label: String,
+        @RequestParam(defaultValue = "") ruleJson: String,
+        @RequestParam(defaultValue = "") sampleUrl: String,
+        @RequestParam(defaultValue = "") enabled: String,
+        @RequestParam(defaultValue = "") baseRevisionId: String,
+        @RequestParam(defaultValue = "") originalPriceSource: String,
+        @RequestParam(defaultValue = "") originalPriceSampleUrl: String,
+        model: Model,
+    ): String {
+        val draft = ExtractionRuleDraft(label, ruleJson, sampleUrl, enabled = enabled.isNotBlank())
+        val ruleId = id.toLongOrNull()
+        return try {
+            val appended = adminExtractionRuleService.appendOriginalPriceSource(draft, originalPriceSource, originalPriceSampleUrl)
+            formView(model, ruleId, appended.draft, probed = appended.probed, needsConfirmation = true, baseRevisionId = baseRevisionId)
+        } catch (e: IllegalArgumentException) {
+            model.addAttribute("originalPriceSource", originalPriceSource)
+            model.addAttribute("originalPriceSampleUrl", originalPriceSampleUrl)
+            formView(model, ruleId, draft, error = e.message, baseRevisionId = baseRevisionId)
+        }
+    }
+
     @PostMapping
     fun create(
         @RequestParam(defaultValue = "") label: String,
