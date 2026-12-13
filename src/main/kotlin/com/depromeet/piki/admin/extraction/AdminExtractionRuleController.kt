@@ -244,6 +244,7 @@ class AdminExtractionRuleController(
         val detail = id?.let { findOrNull(it.toString()) }
         model.addAttribute("ruleId", detail?.rule?.id)
         model.addAttribute("revisions", detail?.revisions ?: emptyList<ExtractionRuleRevisionView>())
+        model.addAttribute("sources", detail?.sources ?: emptyList<RuleSourceView>())
         model.addAttribute("updatedAt", detail?.rule?.updatedAt)
         model.addAttribute("baseRevisionId", baseRevisionId?.ifBlank { null } ?: detail?.lastRevisionId?.toString() ?: "")
         model.addAttribute("draft", draft)

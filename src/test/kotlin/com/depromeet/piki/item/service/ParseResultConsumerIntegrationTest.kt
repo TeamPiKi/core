@@ -67,6 +67,41 @@ class ParseResultConsumerIntegrationTest : IntegrationTestSupport() {
     }
 
     @Test
+    fun `성공 결과에 실린 규칙 자리 이름으로 그 자리가 마지막으로 읽힌 때를 채우고 모르는 이름은 무시한다`() {
+        val userId = newMember()
+        val wish = registerWish(userId, "https://www.musinsa.com/products/8400009")
+        val sourceId = "a1b2c3d4e5f60718"
+        jdbcTemplate.update(
+            "INSERT INTO extraction_rule_sources (source_id, extraction_rule_id, created_at) VALUES (?, 999999, NOW(6))",
+            sourceId,
+        )
+        try {
+            publishResult(
+                mapOf(
+                    "requestId" to jdbcTemplate.latestParseRequestIdOf(wish.slot).toString(),
+                    "code" to "OK",
+                    "name" to "스트림 상품",
+                    "currentPrice" to "12000",
+                    "imageUrl" to "https://img.example.com/s.png",
+                    "ruleSourceIds" to "$sourceId ffffffffffffffff",
+                ),
+            )
+
+            await().atMost(TIMEOUT).until {
+                jdbcTemplate.queryForObject(
+                    "SELECT last_read_at IS NOT NULL FROM extraction_rule_sources WHERE source_id = ?",
+                    Boolean::class.java,
+                    sourceId,
+                )
+            }
+            assertEquals(ParseRequestStatus.SUCCEEDED, jdbcTemplate.parseRequestStatusOf(wish.slot))
+        } finally {
+            jdbcTemplate.update("DELETE FROM extraction_rule_sources WHERE source_id = ?", sourceId)
+            deleteMemberData(userId)
+        }
+    }
+
+    @Test
     fun `결과 스트림에 실패 code 가 오면 요청이 실패로 닫힌다`() {
         val userId = newMember()
         val wish = registerWish(userId, "https://www.musinsa.com/products/8400002")

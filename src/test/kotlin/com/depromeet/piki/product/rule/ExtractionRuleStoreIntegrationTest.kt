@@ -6,6 +6,9 @@ import com.depromeet.piki.support.IntegrationTestSupport
 import com.google.protobuf.util.JsonFormat
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.redis.core.StringRedisTemplate
+import org.springframework.jdbc.core.JdbcTemplate
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -32,6 +35,12 @@ class ExtractionRuleStoreIntegrationTest : IntegrationTestSupport() {
     @Autowired
     private lateinit var redisTemplate: StringRedisTemplate
 
+    @Autowired
+    private lateinit var sourceRepository: ExtractionRuleSourceRepository
+
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
+
     private fun command(
         ruleJson: String,
         label: String = "올리브영",
@@ -55,6 +64,7 @@ class ExtractionRuleStoreIntegrationTest : IntegrationTestSupport() {
     private fun cleanUp() {
         revisionRepository.deleteAll()
         ruleRepository.deleteAll()
+        jdbcTemplate.update("DELETE FROM extraction_rule_sources")
         redisTemplate.delete(ExtractionRulePublisher.KEY)
     }
 
@@ -85,6 +95,38 @@ class ExtractionRuleStoreIntegrationTest : IntegrationTestSupport() {
             assertEquals("[class^='GoodsDetailInfo_price__'] span", first.currentPrice.css.selector)
             assertEquals(ExtractionRule.AbsentOriginalPrice.NO_DISCOUNT, first.absentOriginalPrice)
             assertNull(redisTemplate.getExpire(ExtractionRulePublisher.KEY).takeIf { it >= 0 }, "배포본 키에는 만료를 걸지 않는다")
+        } finally {
+            cleanUp()
+        }
+    }
+
+    @Test
+    fun `배포본의 자리마다 이름이 붙고 그 자리의 기록 행이 생기며 저장 본문에는 이름이 없다`() {
+        try {
+            val id =
+                store.create(
+                    command(
+                        """
+                        {"host": "zigzag.kr", "currentPrice": {"css": {"selector": ".price"}},
+                         "originalPrice": {"firstOf": {"sources": [{"css": {"selector": "del"}}, {"css": {"selector": "s"}}]}}}
+                        """.trimIndent(),
+                    ),
+                )
+
+            val rule = published().rulesList.single()
+            val names = listOf(rule.currentPrice.id) + rule.originalPrice.firstOf.sourcesList.map { it.id }
+            assertTrue(names.all { it.length == 16 })
+            assertEquals(3, names.toSet().size)
+            assertEquals(names.toSet(), sourceRepository.findUsage(names).keys)
+            assertFalse(ruleRepository.findById(id).get().ruleJson.contains("\"id\""))
+
+            val now = LocalDateTime.now()
+            sourceRepository.markRead(listOf(names[1], "0000000000000000"), now)
+            sourceRepository.markRead(listOf(names[1]), now.plusMinutes(30))
+            val usage = sourceRepository.findUsage(names)
+            // 한 시간 안의 다시 읽힘은 쓰지 않는다
+            assertEquals(now.truncatedTo(ChronoUnit.SECONDS), usage.getValue(names[1]).lastReadAt?.truncatedTo(ChronoUnit.SECONDS))
+            assertNull(usage.getValue(names[0]).lastReadAt)
         } finally {
             cleanUp()
         }

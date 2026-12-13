@@ -15,6 +15,7 @@ import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.redis.core.StringRedisTemplate
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
 import org.springframework.test.web.servlet.MockMvc
@@ -58,6 +59,9 @@ class AdminExtractionRuleIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var probe: StubExtractionRuleProbe
+
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
 
     private val sampleUrl = "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000171788"
     private val ruleJson =
@@ -109,6 +113,7 @@ class AdminExtractionRuleIntegrationTest : IntegrationTestSupport() {
     private fun cleanUp() {
         revisionRepository.deleteAll()
         ruleRepository.deleteAll()
+        jdbcTemplate.update("DELETE FROM extraction_rule_sources")
         redisTemplate.delete(ExtractionRulePublisher.KEY)
     }
 
@@ -246,6 +251,24 @@ class AdminExtractionRuleIntegrationTest : IntegrationTestSupport() {
             val kept = ruleRepository.findById(id).get()
             assertFalse(kept.enabled, "남이 방금 끈 규칙이 옛 폼의 체크로 다시 켜지면 안 된다")
             assertEquals("올리브영", kept.label)
+        } finally {
+            cleanUp()
+        }
+    }
+
+    @Test
+    fun `편집 화면은 지금 본문의 자리마다 마지막으로 읽힌 때와 안 쓰인 날 수를 보여 준다`() {
+        val mockMvc = mockMvc()
+        probe.behavior = { _, _ -> probeResult() }
+        try {
+            val id = createConfirmed(mockMvc)
+
+            mockMvc
+                .perform(get("/admin/extraction-rules/$id"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("자리 사용 기록")))
+                .andExpect(content().string(containsString("판매가 1")))
+                .andExpect(content().string(containsString("기록 시작 뒤 0일째")))
         } finally {
             cleanUp()
         }

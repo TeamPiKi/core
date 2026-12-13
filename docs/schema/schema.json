@@ -790,6 +790,54 @@
       "def": "CREATE TABLE `extraction_rule_revisions` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `extraction_rule_id` bigint NOT NULL,\n  `change_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `label` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `rule_json` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `sample_url` varchar(2048) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `enabled` tinyint(1) NOT NULL,\n  `actor` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) NOT NULL,\n  `deleted_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     },
     {
+      "name": "extraction_rule_sources",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "source_id",
+          "type": "char(16)",
+          "nullable": false
+        },
+        {
+          "name": "extraction_rule_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime(6)",
+          "nullable": false
+        },
+        {
+          "name": "last_read_at",
+          "type": "datetime(6)",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "PRIMARY",
+          "def": "PRIMARY KEY (source_id) USING BTREE",
+          "table": "extraction_rule_sources",
+          "columns": [
+            "source_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "PRIMARY",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (source_id)",
+          "table": "extraction_rule_sources",
+          "columns": [
+            "source_id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE `extraction_rule_sources` (\n  `source_id` char(16) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `extraction_rule_id` bigint NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `last_read_at` datetime(6) DEFAULT NULL,\n  PRIMARY KEY (`source_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    },
+    {
       "name": "extraction_rules",
       "type": "BASE TABLE",
       "columns": [
@@ -3237,6 +3285,20 @@
     },
     {
       "table": "extraction_rule_revisions",
+      "columns": [
+        "extraction_rule_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "extraction_rules",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "Detected Relation",
+      "virtual": true
+    },
+    {
+      "table": "extraction_rule_sources",
       "columns": [
         "extraction_rule_id"
       ],

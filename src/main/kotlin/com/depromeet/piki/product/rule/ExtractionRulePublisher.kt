@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
+import java.time.LocalDateTime
 
 // 켜진 규칙 전체를 extractor 가 읽는 Redis 키에 올린다. 키 이름의 정본은 TeamPiKi/infra 의
 // contracts/extraction.proto(ExtractionRuleSet 의 redis_key 옵션)다.
@@ -16,14 +17,19 @@ import org.springframework.stereotype.Component
 class ExtractionRulePublisher(
     private val snapshot: ExtractionRuleSnapshot,
     private val redisTemplate: StringRedisTemplate,
+    private val sourceRepository: ExtractionRuleSourceRepository,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     // 올렸으면 true.
     fun publish(): Boolean {
-        val expected = snapshot.build()
+        val built = snapshot.build()
+        val expected = built.json
         val published = redisTemplate.opsForValue().get(KEY)
         if (published == expected) return false
+        // 올리기 전에 자리 행을 만든다. 여기서 실패하면 올리지 않아 다음 대조가 다시 한다. 올린 뒤에 만들면 행 없는
+        // 이름이 결과로 돌아와 그 사이의 읽힘을 잃는다
+        sourceRepository.register(built.sources, LocalDateTime.now())
         // 만료를 걸지 않는다. 이 Redis 는 메모리가 차면 만료 없는 키도 지우므로(allkeys-lru) 지워진 키는 아래 대조가 다시 채운다
         redisTemplate.opsForValue().set(KEY, expected)
         log.info("extraction rules published reason={} bytes={}", published?.let { "changed" } ?: "missing", expected.length)
