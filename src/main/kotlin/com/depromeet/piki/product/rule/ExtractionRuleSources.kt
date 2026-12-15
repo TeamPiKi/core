@@ -1,5 +1,6 @@
 package com.depromeet.piki.product.rule
 
+import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
 import java.security.MessageDigest
@@ -11,7 +12,8 @@ import java.util.HexFormat
 // 이름은 규칙 id·필드·자리 내용에서 나온다. 저장 본문에 이름을 두면 사람이 JSON 을 고칠 때마다 맞춰야 하고, 순번으로
 // 두면 자리를 더하거나 지울 때 다른 자리의 기록과 섞인다. 내용이 같으면 리비전이 바뀌어도 같은 이름이라 기록이 이어진다.
 internal object ExtractionRuleSources {
-    private val FIELDS = listOf("name", "imageUrl", "currentPrice", "originalPrice")
+    private const val ORIGINAL_PRICE = "originalPrice"
+    private val FIELDS = listOf("name", "imageUrl", "currentPrice", ORIGINAL_PRICE)
     private const val ID_LENGTH = 16
 
     // order 는 그 필드 안에서 시도하는 순서(1부터)
@@ -36,6 +38,24 @@ internal object ExtractionRuleSources {
             node.put("id", source.sourceId)
             source
         }
+
+    // 시험 추출에 실을 규칙. 배포본과 같은 이름을 붙여 응답의 읽은 자리로 어느 자리가 값을 읽었는지 가린다
+    fun named(
+        ruleId: Long,
+        ruleJson: String,
+    ): NamedRule {
+        val tree = ExtractionRuleJson.MAPPER.readTree(ruleJson) as ObjectNode
+        val sources = inject(ruleId, tree)
+        val rule = ExtractionRuleJson.parse(ExtractionRuleJson.MAPPER.writeValueAsString(tree))
+        return NamedRule(rule.toBuilder().setId(ruleId).build(), sources)
+    }
+
+    class NamedRule(
+        val rule: ExtractionRule,
+        val sources: List<Source>,
+    ) {
+        fun lastOriginalPriceSourceId(): String = sources.last { it.field == ORIGINAL_PRICE }.sourceId
+    }
 
     // 이름을 넣기 전에 자리 문자열을 모두 만든다. 넣은 뒤에 만들면 이름이 든 문자열이 해시에 들어간다
     private fun positions(

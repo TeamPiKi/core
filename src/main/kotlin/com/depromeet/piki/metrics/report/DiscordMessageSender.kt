@@ -44,7 +44,7 @@ class HttpDiscordMessageSender(
         val token = adminProperties.discordBotToken
         if (token.isBlank()) {
             // 정상 흐름에선 서비스가 토큰 유무를 먼저 걸러 SKIPPED 로 끝내므로 여기 닿지 않는다(방어).
-            log.warn("Discord 봇 토큰 미설정 — 주간 리포트 게시 skip")
+            log.warn("Discord 봇 토큰 미설정, 게시 skip")
             return false
         }
         return try {
@@ -56,11 +56,11 @@ class HttpDiscordMessageSender(
                 .body(mapOf("embeds" to embeds))
                 .retrieve()
                 .toBodilessEntity()
-            log.info("주간 리포트 Discord 게시 완료 — channelId={}", channelId)
+            log.info("Discord 게시 완료 channelId={}", channelId)
             true
         } catch (e: Exception) {
             // 외부 의존성 실패 — 스케줄러·요청 스레드를 죽이지 않고 다음 주기/수동 재발송에 맡긴다. 토큰은 로그에 안 남긴다.
-            log.warn("주간 리포트 Discord 게시 실패 — channelId={}, error={}", channelId, e.message)
+            log.warn("Discord 게시 실패 channelId={}, error={}", channelId, e.message)
             false
         }
     }

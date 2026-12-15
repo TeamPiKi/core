@@ -24,6 +24,7 @@ import org.springframework.context.annotation.Import
         "admin.discord-bot-token=test-bot-token",
         "admin.grant-signing-key=test-grant-signing-key",
         "admin.grant-hosts.dev=https://dev.test.local",
+        "admin.ops-bot-token=test-ops-bot-token",
     ],
 )
 @Import(TestcontainersConfig::class, IntegrationStubs::class)

@@ -33,6 +33,16 @@ class ExtractionRuleSourcesTest {
     }
 
     @Test
+    fun `시험 추출에 싣는 규칙은 배포본과 같은 이름을 자리마다 달고 마지막 정가 자리의 이름을 알려 준다`() {
+        val named = ExtractionRuleSources.named(8, appended)
+
+        val published = ExtractionRuleSources.of(8, tree(appended)).map { it.sourceId }
+        assertEquals(8, named.rule.id)
+        assertEquals(published, named.rule.originalPrice.firstOf.sourcesList.map { it.id })
+        assertEquals(published.last(), named.lastOriginalPriceSourceId())
+    }
+
+    @Test
     fun `이름을 넣으면 firstOf 안의 자리마다 들어가고 넣기 전과 같은 이름이다`() {
         val rule = tree(appended)
 

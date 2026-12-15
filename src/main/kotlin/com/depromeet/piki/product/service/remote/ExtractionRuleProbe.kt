@@ -61,6 +61,7 @@ data class ExtractionRuleProbeResult(
     val unreadFields: List<String>,
     val discarded: Boolean,
     val noDiscountApplied: Boolean,
+    val ruleSourceIds: Set<String> = emptySet(),
 ) {
     // 두 층이 모두 빈손이면 선택자보다 페이지 쪽 문제다. 몰이 요청을 막아도 extractor 는 200 을 준다(dev 에서 올리브영으로 재현)
     private val blockedHint: String get() = if (byRule.isEmpty() && byCommon.isEmpty()) " $MESSAGE_MAYBE_BLOCKED" else ""
@@ -87,6 +88,7 @@ data class ExtractionRuleProbeResult(
                 unreadFields = result.unreadFieldsList.toList(),
                 discarded = result.discarded,
                 noDiscountApplied = result.noDiscountApplied,
+                ruleSourceIds = result.ruleSourceIdsList.toSet(),
             )
     }
 }
