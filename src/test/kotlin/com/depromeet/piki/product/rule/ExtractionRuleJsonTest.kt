@@ -2,6 +2,8 @@ package com.depromeet.piki.product.rule
 
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
@@ -150,5 +152,28 @@ class ExtractionRuleJsonTest {
     private fun headingNameFirstOf(count: Int): String {
         val sources = (1..count).joinToString(", ") { """{"css": {"selector": "h$it"}}""" }
         return """{"host": "a.com", "name": {"firstOf": {"sources": [$sources]}}}"""
+    }
+
+    @Test
+    fun `정가 자리 하나로 새 host 규칙의 본문을 만들고 자리에 firstOf 나 id 가 있으면 거절한다`() {
+        val source = """{"css":{"selector":"del"}}"""
+
+        assertEquals("""{"host":"a.com","originalPrice":$source}""", ExtractionRuleJson.originalPriceOnly("a.com", source))
+        assertFailsWith<IllegalArgumentException> { ExtractionRuleJson.originalPriceOnly("a.com", """{"css":{"selector":"del"},"id":"x"}""") }
+        assertFailsWith<IllegalArgumentException> {
+            ExtractionRuleJson.originalPriceOnly("a.com", """{"firstOf":{"sources":[$source,{"css":{"selector":"s"}}]}}""")
+        }
+        assertFailsWith<IllegalArgumentException> { ExtractionRuleJson.originalPriceOnly("https://a.com", source) }
+    }
+
+    @Test
+    fun `규칙에 같은 정가 자리가 있는지는 자리 하나짜리와 firstOf 둘 다에서 본다`() {
+        val source = """{"css":{"selector":"del"}}"""
+        val other = """{"css":{"selector":"s"}}"""
+
+        assertTrue(ExtractionRuleJson.hasOriginalPriceSource("""{"host":"a.com","originalPrice":$source}""", source))
+        assertTrue(ExtractionRuleJson.hasOriginalPriceSource("""{"host":"a.com","originalPrice":{"firstOf":{"sources":[$other,$source]}}}""", source))
+        assertFalse(ExtractionRuleJson.hasOriginalPriceSource("""{"host":"a.com","originalPrice":$other}""", source))
+        assertFalse(ExtractionRuleJson.hasOriginalPriceSource("""{"host":"a.com","fetch":"RENDER"}""", source))
     }
 }

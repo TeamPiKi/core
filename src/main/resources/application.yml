@@ -57,6 +57,8 @@ admin:
   discord-report-webhook-url: ${DISCORD_REPORT_WEBHOOK_URL:}
   # Discord Bot API 인증 토큰(민감 — GitHub secret). 주간 리포트 채널 게시에 사용. 비면 게시 skip.
   discord-bot-token: ${DISCORD_BOT_TOKEN:}
+  # 운영 봇 전용 경로(/admin-access/ops/)의 토큰(민감, SSM). 비면 그 경로는 404.
+  ops-bot-token: ${OPS_BOT_TOKEN:}
   # 이 앱이 도는 환경(dev/prod). grant 토큰 env 바인딩 검증용.
   environment: ${ADMIN_ENVIRONMENT:}
   # grant 토큰 HMAC 서명 공유키(전 환경 동일 secret). 발급 env(인터랙션 엔드포인트)와 소비 env(링크 클릭)가 달라도 검증되게 한다.

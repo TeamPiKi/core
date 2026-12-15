@@ -27,6 +27,7 @@ import java.time.Duration
  * @property discordReportChannelId 신고 알림이 게시되는 Discord 채널 id(#1291). 그 채널의 버튼 클릭만 받아들이는
  *   게이트에 쓴다 — admin 채널 하나만 허용하면 신고 채널의 버튼이 거부된다. 비면 버튼 클릭 전부 거부(fail-closed)고,
  *   알림 게시와 슬래시커맨드 진입은 그대로 동작한다.
+ * @property opsBotToken 운영 봇 전용 경로(/admin-access/ops/)의 토큰(민감). 비면 그 경로는 404.
  * @property discordReportWebhookUrl 사용자 신고 알림을 게시할 Discord 웹훅 URL(#1291, 민감 — URL 자체가 게시 권한).
  *   봇 토큰 대신 웹훅을 쓰는 이유는 보내는 이름을 메시지마다 지정할 수 있어서다(dev-신고알림 · prod-신고알림).
  *   주간 리포트와 다른 채널이다 — 운영이 신고만 보는 자리라 섞지 않는다. 비면 게시 skip(fail-safe)이고 신고 자체는 정상 접수된다.
@@ -50,6 +51,7 @@ data class AdminProperties(
     val discordReportChannelId: String = "",
     val discordReportWebhookUrl: String = "",
     val userMilestoneInterval: Long = 1000,
+    val opsBotToken: String = "",
 ) {
     // 공개키·채널·호스트는 민감치 않아 노출하되 userId 는 개수만.
     // grantSigningKey·discordBotToken·discordReportWebhookUrl 은 크리덴셜이라 set 여부만 마스킹한다.
@@ -63,5 +65,6 @@ data class AdminProperties(
             "discordReportWebhookUrl=${if (discordReportWebhookUrl.isBlank()) "<none>" else "<set>"}, " +
             "grantSigningKey=${if (grantSigningKey.isBlank()) "<none>" else "<set>"}, " +
             "userMilestoneInterval=$userMilestoneInterval, " +
+            "opsBotToken=${if (opsBotToken.isBlank()) "<none>" else "<set>"}, " +
             "allowlistTtl=$allowlistTtl, grantTokenTtl=$grantTokenTtl, localBypass=$localBypass)"
 }

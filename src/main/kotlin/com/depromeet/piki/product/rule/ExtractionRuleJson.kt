@@ -71,6 +71,23 @@ internal object ExtractionRuleJson {
         return canonical(printer.print(rule.toBuilder().setOriginalPrice(merged)))
     }
 
+    fun hasOriginalPriceSource(
+        rawRuleJson: String,
+        rawSourceJson: String,
+    ): Boolean {
+        val rule = parse(rawRuleJson)
+        return rule.hasOriginalPrice() && parseSource(rawSourceJson) in sourcesOf(rule.originalPrice)
+    }
+
+    fun originalPriceOnly(
+        host: String,
+        rawSourceJson: String,
+    ): String {
+        val source = parseSource(rawSourceJson)
+        validateSource(source, "정가 자리")
+        return canonical(printer.print(ExtractionRule.newBuilder().setHost(host).setOriginalPrice(source)))
+    }
+
     private fun sourcesOf(source: FieldSource): List<FieldSource> =
         if (source.sourceCase == FieldSource.SourceCase.FIRST_OF) source.firstOf.sourcesList else listOf(source)
 

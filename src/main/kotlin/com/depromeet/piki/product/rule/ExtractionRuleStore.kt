@@ -1,5 +1,6 @@
 package com.depromeet.piki.product.rule
 
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -50,6 +51,17 @@ class ExtractionRuleStore(
         publisher.publishQuietly()
     }
 
+    fun appendOriginalPriceSource(
+        id: Long,
+        checkedRuleJson: String,
+        source: String,
+        actor: String,
+    ): Boolean {
+        val appended = writer.appendOriginalPriceSource(id, checkedRuleJson, source, actor)
+        if (appended) publisher.publishQuietly()
+        return appended
+    }
+
     private fun normalize(command: SaveExtractionRuleCommand): NormalizedExtractionRule {
         val label = command.label.trim()
         val sampleUrl = command.sampleUrl.trim()
@@ -77,6 +89,7 @@ class NormalizedExtractionRule(
 class ExtractionRuleWriter(
     private val ruleRepository: ExtractionRuleJpaRepository,
     private val revisionRepository: ExtractionRuleRevisionJpaRepository,
+    private val entityManager: EntityManager,
 ) {
     @Transactional
     fun create(
@@ -97,6 +110,23 @@ class ExtractionRuleWriter(
         val rule = locked(id)
         rule.edit(input.label, input.ruleJson, input.sampleUrl, input.enabled)
         revisionRepository.save(ExtractionRuleRevisionEntity.of(rule, ExtractionRuleChange.SAVED, actor))
+    }
+
+    // 시험 추출은 잠금 밖에서 수십 초 걸린다. 시험한 본문과 지금 본문이 다르면 그 시험은 이 규칙의 것이 아니다
+    @Transactional
+    fun appendOriginalPriceSource(
+        id: Long,
+        checkedRuleJson: String,
+        source: String,
+        actor: String,
+    ): Boolean {
+        val rule = ruleRepository.findForUpdate(id) ?: return false
+        // 호출자가 같은 영속성 컨텍스트에서 이 행을 이미 읽었으면 잠금 조회가 그때의 상태를 돌려준다
+        entityManager.refresh(rule)
+        if (!rule.enabled || rule.ruleJson != checkedRuleJson) return false
+        rule.edit(rule.label, ExtractionRuleJson.appendOriginalPriceSource(rule.ruleJson, source), rule.sampleUrl, rule.enabled)
+        revisionRepository.save(ExtractionRuleRevisionEntity.of(rule, ExtractionRuleChange.SAVED, actor))
+        return true
     }
 
     @Transactional
