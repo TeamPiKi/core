@@ -3,6 +3,8 @@ package com.depromeet.piki.auth.controller
 import com.depromeet.piki.auth.infrastructure.oauth.apple.AppleNotificationEvent
 import com.depromeet.piki.auth.infrastructure.oauth.apple.AppleNotificationEventType
 import com.depromeet.piki.auth.infrastructure.oauth.apple.AppleNotificationException
+import com.depromeet.piki.notification.sse.LocalSseDelivery
+import com.depromeet.piki.notification.sse.SseEmitterRegistry
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubAppleNotificationVerifier
 import com.depromeet.piki.support.StubRefreshTokenStore
@@ -30,6 +32,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @Transactional
 class AppleNotificationControllerIntegrationTest : IntegrationTestSupport() {
@@ -44,6 +47,12 @@ class AppleNotificationControllerIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var stubRefreshTokenStore: StubRefreshTokenStore
+
+    @Autowired
+    private lateinit var localSseDelivery: LocalSseDelivery
+
+    @Autowired
+    private lateinit var sseEmitterRegistry: SseEmitterRegistry
 
     @PersistenceContext
     private lateinit var entityManager: EntityManager
@@ -171,6 +180,21 @@ class AppleNotificationControllerIntegrationTest : IntegrationTestSupport() {
                 uuidToBytes(userId),
             )
         assertEquals(1L, detailCount, "consent-revoked 면 user_detail 이 유지되어야 한다")
+    }
+
+    @Test
+    fun `consent-revoked 알림이면 열려 있던 SSE 연결이 종료된다`() {
+        val userId = UUID.randomUUID()
+        val socialId = "apple_sub_${userId.toString().take(8)}"
+        insertAppleUser(userId, socialId)
+        stubAppleNotificationVerifier.verifyStub = {
+            AppleNotificationEvent(AppleNotificationEventType.CONSENT_REVOKED, socialId)
+        }
+        localSseDelivery.open(userId)
+
+        postNotification().andExpect(status().isOk)
+
+        assertTrue(sseEmitterRegistry.connectionsOf(userId).isEmpty(), "연결을 해제한 사용자의 SSE 연결이 남아 있다")
     }
 
     @Test
