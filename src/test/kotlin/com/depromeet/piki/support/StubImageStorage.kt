@@ -23,7 +23,11 @@ class StubImageStorage : ImageStorage {
 
     val deletedPrefixes = mutableListOf<String>()
 
+    val defaultDeleteByPrefixBehavior: (String) -> Unit = {}
+    var deleteByPrefixBehavior: (String) -> Unit = defaultDeleteByPrefixBehavior
+
     override fun deleteByPrefix(prefix: String) {
+        deleteByPrefixBehavior(prefix)
         deletedPrefixes.add(prefix)
     }
 

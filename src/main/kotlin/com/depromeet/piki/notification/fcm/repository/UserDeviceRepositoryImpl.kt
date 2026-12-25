@@ -34,5 +34,5 @@ class UserDeviceRepositoryImpl(
         userDeviceJpaRepository.deleteByIdBulk(id)
     }
 
-    override fun deleteAllByUserId(userId: UUID) = userDeviceJpaRepository.deleteAllByUserId(userId)
+    override fun deleteAllByUserId(userId: UUID): Int = userDeviceJpaRepository.deleteAllByUserId(userId)
 }

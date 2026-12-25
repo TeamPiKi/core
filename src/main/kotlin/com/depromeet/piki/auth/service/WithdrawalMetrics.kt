@@ -1,4 +1,4 @@
-package com.depromeet.piki.user.service
+package com.depromeet.piki.auth.service
 
 import io.micrometer.core.instrument.MeterRegistry
 

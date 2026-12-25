@@ -32,16 +32,6 @@ class ModuleBoundaryTest {
             "metrics.report.WeeklyReportService" to setOf("admin"),
             "user.controller.DevUserApi" to setOf("auth"),
             "user.controller.DevUserController" to setOf("auth"),
-            "user.service.WithdrawalPersistenceService" to
-                setOf(
-                    "block",
-                    "folder",
-                    "friendship",
-                    "giveaway",
-                    "notification",
-                    "wishlist",
-                ),
-            "user.service.WithdrawalService" to setOf("auth", "giveaway", "notification"),
             "userreport.service.DiscordReportNotifier" to setOf("admin"),
             "wishlist.service.WishlistService" to setOf("tournament"),
         )
@@ -106,18 +96,6 @@ class ModuleBoundaryTest {
                 setOf(
                     "item.repository.ItemRepository",
                     "user.repository.UserRepository",
-                    "wishlist.repository.WishMemoRepository",
-                    "wishlist.repository.WishRepository",
-                ),
-            "user" to
-                setOf(
-                    "block.repository.UserBlockRepository",
-                    "folder.repository.FolderRepository",
-                    "folder.repository.FolderWishRepository",
-                    "friendship.repository.FriendshipRepository",
-                    "giveaway.repository.GiveawayEntryRepository",
-                    "notification.fcm.repository.UserDeviceRepository",
-                    "notification.repository.NotificationRepository",
                     "wishlist.repository.WishMemoRepository",
                     "wishlist.repository.WishRepository",
                 ),
