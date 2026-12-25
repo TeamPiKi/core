@@ -1,12 +1,12 @@
 package com.depromeet.piki.friendship.service
 
 import com.depromeet.piki.block.repository.UserBlockRepository
+import com.depromeet.piki.folder.service.PublicFolderCountReader
 import com.depromeet.piki.friendship.domain.Friendship
 import com.depromeet.piki.friendship.domain.FriendshipException
 import com.depromeet.piki.friendship.repository.FriendshipRepository
 import com.depromeet.piki.friendship.service.dto.FriendList
 import com.depromeet.piki.friendship.service.dto.FriendSummary
-import com.depromeet.piki.profile.service.ProfileCountReader
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -26,7 +26,7 @@ class FriendshipService(
     private val friendshipRepository: FriendshipRepository,
     private val userBlockRepository: UserBlockRepository,
     private val userService: UserService,
-    private val profileCountReader: ProfileCountReader,
+    private val publicFolderCountReader: PublicFolderCountReader,
 ) {
     /**
      * 친구 추가. 이미 친구면 아무것도 하지 않고 성공한다.
@@ -101,7 +101,7 @@ class FriendshipService(
         // 추가순을 유지한 채 탈퇴자만 떨군다
         val friends = friendIds.mapNotNull { usersById[it] }
         val countedIds = friends.filter { it.isProfilePublic }.map { it.id }
-        val counts = profileCountReader.countsOf(countedIds)
+        val counts = publicFolderCountReader.countsOf(countedIds)
         return FriendList(
             friendCount = friends.size,
             friends =

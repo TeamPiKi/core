@@ -1,4 +1,4 @@
-package com.depromeet.piki.profile.repository
+package com.depromeet.piki.folder.repository
 
 import com.depromeet.piki.folder.domain.Folder
 import org.springframework.data.jpa.repository.JpaRepository
@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import java.util.UUID
 
-// 다른 사람 화면에 뜨는 "공개 폴더 N개 · 위시 N개" 집계. 친구 목록(#1288)과 다른 사람 프로필(#1290)이 같은 값을 쓴다.
+// 다른 사람 화면에 뜨는 "공개 폴더 N개 · 위시 N개" 집계.
 //
 // 여러 사용자를 한 번에 센다 — 친구 목록이 행마다 질의하면 N+1 이 된다. 결과에 없는 사용자는 0 이다
 // (GROUP BY 는 행이 없는 사용자를 아예 돌려주지 않는다).
@@ -15,7 +15,7 @@ import java.util.UUID
 // 폴더마다 위시 수가, 위시마다 폴더 수가 부풀어 오른다. 질의 두 번이 그 함정보다 싸다.
 //
 // FK·연관관계를 두지 않는 규약이라 암시적 조인으로 엮는다.
-interface ProfileCountJpaRepository : JpaRepository<Folder, Long> {
+interface PublicFolderCountJpaRepository : JpaRepository<Folder, Long> {
     // 공개 폴더 수. 비공개·삭제 폴더는 빠진다
     @Query(
         "SELECT f.userId AS userId, COUNT(f) AS count FROM Folder f " +
