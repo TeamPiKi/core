@@ -1,4 +1,4 @@
-package com.depromeet.piki.admin.config
+package com.depromeet.piki.common.config
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 

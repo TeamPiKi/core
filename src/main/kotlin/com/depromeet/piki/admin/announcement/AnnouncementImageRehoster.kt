@@ -1,8 +1,8 @@
 package com.depromeet.piki.admin.announcement
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.announcement.domain.AnnouncementBodyImages
 import com.depromeet.piki.announcement.domain.AnnouncementImageFile
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.storage.ImageStorage
 import com.depromeet.piki.common.storage.S3Properties
 import org.slf4j.LoggerFactory

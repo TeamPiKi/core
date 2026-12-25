@@ -2,7 +2,7 @@ package com.depromeet.piki.admin.extraction
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
 import com.depromeet.piki.admin.audit.AdminAuditService
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.routing.DbDomainAccessPolicy
 import com.depromeet.piki.product.routing.DomainAccess
 import com.depromeet.piki.product.routing.DomainAccessPolicyEntity

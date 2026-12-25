@@ -2,7 +2,7 @@ package com.depromeet.piki.admin.quota
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
 import com.depromeet.piki.admin.audit.AdminAuditService
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.ratelimit.DbItemQuotaSettings
 import com.depromeet.piki.common.ratelimit.ItemQuotaProperties
 import com.depromeet.piki.common.ratelimit.ItemQuotaSettingsEntity

@@ -1,6 +1,6 @@
 package com.depromeet.piki.admin.access
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.metrics.dashboard.MetricsService
 import org.springframework.stereotype.Component
 

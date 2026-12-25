@@ -24,13 +24,6 @@ class ModuleBoundaryTest {
             "friendship.controller.dto.FriendResponse" to setOf("profile"),
             "friendship.service.FriendshipService" to setOf("block", "profile"),
             "friendship.service.dto.FriendSummary" to setOf("profile"),
-            "metrics.dashboard.MetricsController" to setOf("admin"),
-            "metrics.milestone.UserMilestoneAnnouncer" to setOf("admin"),
-            "metrics.milestone.UserMilestoneListener" to setOf("admin"),
-            "metrics.report.HttpDiscordMessageSender" to setOf("admin"),
-            "metrics.report.WeeklyReportScheduler" to setOf("admin"),
-            "metrics.report.WeeklyReportService" to setOf("admin"),
-            "userreport.service.DiscordReportNotifier" to setOf("admin"),
             "wishlist.service.WishlistService" to setOf("tournament"),
         )
 

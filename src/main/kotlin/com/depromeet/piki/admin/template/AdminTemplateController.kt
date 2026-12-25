@@ -1,9 +1,9 @@
 package com.depromeet.piki.admin.template
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import io.swagger.v3.oas.annotations.Hidden
 
 import com.depromeet.piki.admin.access.AdminSession
 import com.depromeet.piki.admin.config.ClientIp
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.response.ApiResponseBody
 import com.depromeet.piki.notification.domain.NotificationType
 import jakarta.servlet.http.HttpServletRequest

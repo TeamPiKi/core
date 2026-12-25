@@ -3,7 +3,7 @@ import com.depromeet.piki.announcement.domain.Announcement
 import com.depromeet.piki.announcement.repository.AnnouncementRepository
 
 import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component

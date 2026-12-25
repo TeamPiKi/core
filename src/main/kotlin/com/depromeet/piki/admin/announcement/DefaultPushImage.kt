@@ -1,6 +1,6 @@
 package com.depromeet.piki.admin.announcement
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.storage.S3Properties
 import org.springframework.stereotype.Component
 

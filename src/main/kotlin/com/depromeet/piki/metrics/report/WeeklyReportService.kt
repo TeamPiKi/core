@@ -1,7 +1,7 @@
 package com.depromeet.piki.metrics.report
 
-import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.metrics.config.MetricsReportProperties
 import com.depromeet.piki.metrics.dashboard.MetricsRepository
 import com.depromeet.piki.metrics.dashboard.MetricsService
 import org.slf4j.LoggerFactory
@@ -25,16 +25,16 @@ class WeeklyReportService(
     private val metricsService: MetricsService,
     private val metricsRepository: MetricsRepository,
     private val sender: DiscordMessageSender,
-    private val adminProperties: AdminProperties,
+    private val reportProperties: MetricsReportProperties,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     // 발송 시각(now, KST) 기준 지난 완결 주 리포트를 게시한다. 스케줄러·수동 엔드포인트 공통 진입점.
     // 결과를 돌려줘 수동 발사 화면이 성공/미설정/실패를 정확히 표시하게 한다(성공 배너가 거짓말하지 않도록).
     fun sendLastCompleteWeek(now: LocalDateTime = LocalDateTime.now(KST)): ReportOutcome {
-        val channelId = adminProperties.discordMetricsChannelId
+        val channelId = reportProperties.discordMetricsChannelId
         // 채널 id·봇 토큰 중 하나라도 비면 게시 자체가 불가 — 전송 실패가 아니라 설정 누락이므로 SKIPPED 로 구분한다.
-        if (channelId.isBlank() || adminProperties.discordBotToken.isBlank()) {
+        if (channelId.isBlank() || reportProperties.discordBotToken.isBlank()) {
             log.warn("Discord metrics 채널 id 또는 봇 토큰 미설정 — 주간 리포트 게시 skip")
             return ReportOutcome.SKIPPED
         }

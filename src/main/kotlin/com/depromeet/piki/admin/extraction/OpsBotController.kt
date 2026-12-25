@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.extraction
 
 import com.depromeet.piki.admin.config.ClientIp
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import io.swagger.v3.oas.annotations.Hidden
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.web.bind.annotation.PostMapping

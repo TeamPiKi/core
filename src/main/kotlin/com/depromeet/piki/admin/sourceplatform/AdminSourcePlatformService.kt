@@ -2,7 +2,7 @@ package com.depromeet.piki.admin.sourceplatform
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
 import com.depromeet.piki.admin.audit.AdminAuditService
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.source.DbSourcePlatformResolver
 import com.depromeet.piki.product.source.SourcePlatformDefaults
 import com.depromeet.piki.product.source.SourcePlatformEntity

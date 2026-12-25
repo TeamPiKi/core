@@ -1,7 +1,6 @@
 package com.depromeet.piki.userreport.service
 
-import com.depromeet.piki.admin.access.ReportGrantComponentHandler
-import com.depromeet.piki.admin.config.AdminProperties
+import com.depromeet.piki.userreport.config.UserReportProperties
 import com.depromeet.piki.userreport.service.dto.ReportNotification
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -20,12 +19,12 @@ import java.time.format.DateTimeFormatter
 @Component
 class DiscordReportNotifier(
     private val webhookSender: DiscordWebhookSender,
-    private val adminProperties: AdminProperties,
+    private val reportProperties: UserReportProperties,
 ) : ReportNotifier {
     private val log = LoggerFactory.getLogger(javaClass)
 
     override fun notify(notification: ReportNotification) {
-        val webhookUrl = adminProperties.discordReportWebhookUrl
+        val webhookUrl = reportProperties.discordReportWebhookUrl
         if (webhookUrl.isBlank()) return logSkip("신고 알림 웹훅 미설정", notification)
         runCatching { webhookSender.send(webhookUrl, usernameOf(), embedOf(notification), componentsOf(notification)) }
             .onFailure { log.warn("신고 알림 게시 실패 reportedId={}", notification.reportedId, it) }
@@ -34,7 +33,7 @@ class DiscordReportNotifier(
     // 환경명은 배포가 넣는다(ADMIN_ENVIRONMENT). 로컬은 비어 있어 local 로 둔다 — 이름이 비면 디스코드가 거부한다
     private fun usernameOf(): String = "${envLabel()}-신고알림"
 
-    private fun envLabel(): String = adminProperties.environment.ifBlank { "local" }
+    private fun envLabel(): String = reportProperties.environment.ifBlank { "local" }
 
     // 알림을 못 보낸 사실은 남긴다 — 운영이 "신고가 없었다" 와 "알림이 안 왔다" 를 구분할 수 있어야 한다
     private fun logSkip(
@@ -71,8 +70,7 @@ class DiscordReportNotifier(
             .format(KST_FORMAT)
 
     /**
-     * `백오피스에서 보기` 버튼. 누른 사람이 허용 관리자인지 확인한 뒤 본인에게만 보이는 원타임 링크를 준다
-     * ([com.depromeet.piki.admin.access.ReportGrantComponentHandler]).
+     * `백오피스에서 보기` 버튼. 누른 사람이 허용 관리자인지 확인한 뒤 본인에게만 보이는 원타임 링크를 준다.
      *
      * Link 버튼(URL 직행)이 아니라 인터랙션 버튼이다 — URL 을 그대로 실으면 채널에 있는 누구나 눌러
      * 관리자 확인 없이 들어간다. 그래서 신원 확인을 한 단계 앞에 둔다.
@@ -90,7 +88,7 @@ class DiscordReportNotifier(
                             "type" to BUTTON,
                             "style" to BUTTON_PRIMARY,
                             "label" to "백오피스에서 보기",
-                            "custom_id" to ReportGrantComponentHandler.customIdOf(envLabel(), notification.reportedId),
+                            "custom_id" to ReportGrantButton.customIdOf(envLabel(), notification.reportedId),
                         ),
                     ),
             ),

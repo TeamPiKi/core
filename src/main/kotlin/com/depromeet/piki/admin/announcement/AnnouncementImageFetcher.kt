@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.announcement
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.announcement.domain.AnnouncementImageException
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import org.slf4j.LoggerFactory
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Component
