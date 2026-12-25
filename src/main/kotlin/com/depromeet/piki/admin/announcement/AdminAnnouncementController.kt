@@ -1,11 +1,11 @@
 package com.depromeet.piki.admin.announcement
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import io.swagger.v3.oas.annotations.Hidden
 import com.depromeet.piki.announcement.domain.Announcement
 import com.depromeet.piki.announcement.domain.AnnouncementImageException
 
 import com.depromeet.piki.admin.access.AdminSession
 import com.depromeet.piki.admin.config.ClientIp
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.response.ApiResponseBody
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory

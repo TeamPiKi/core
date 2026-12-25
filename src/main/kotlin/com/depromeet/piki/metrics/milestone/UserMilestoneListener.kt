@@ -1,7 +1,7 @@
 package com.depromeet.piki.metrics.milestone
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.config.AsyncConfig
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.user.event.UserCreated
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Async

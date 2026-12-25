@@ -1,6 +1,6 @@
 package com.depromeet.piki.metrics.dashboard
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import io.swagger.v3.oas.annotations.Hidden
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.format.annotation.DateTimeFormat

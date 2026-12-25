@@ -1,7 +1,8 @@
 package com.depromeet.piki.admin.access
 
 import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.userreport.service.ReportGrantButton
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -21,15 +22,15 @@ class ReportGrantComponentHandler(
     private val allowlistService: AdminAllowlistService,
     private val adminProperties: AdminProperties,
 ) : DiscordComponentHandler {
-    override val customIdPrefix = PREFIX
+    override val customIdPrefix = ReportGrantButton.PREFIX
 
     override fun handle(
         interaction: DiscordInteraction,
         argument: String,
     ): Map<String, Any> {
-        val parts = argument.split(ARG_SEPARATOR)
-        if (parts.size != 2) return reject("버튼 정보가 올바르지 않습니다. 알림이 오래됐을 수 있어요.")
-        val (env, rawTarget) = parts
+        val (env, rawTarget) =
+            ReportGrantButton.parse(argument)
+                ?: return reject("버튼 정보가 올바르지 않습니다. 알림이 오래됐을 수 있어요.")
         val host =
             adminProperties.grantHosts[env]
                 ?: return reject("지원하지 않는 환경입니다: `$env`")
@@ -56,15 +57,4 @@ class ReportGrantComponentHandler(
 
     private fun reject(message: String): Map<String, Any> =
         DiscordInteractions.embed(DiscordInteractions.COLOR_RED, "❌ 처리 불가", message)
-
-    companion object {
-        const val PREFIX = "report-grant"
-        private const val ARG_SEPARATOR = ":"
-
-        /** 알림이 버튼에 심는 custom_id. 보낸 환경과 신고된 사람을 실어, 클릭을 그 둘로 되돌린다. */
-        fun customIdOf(
-            env: String,
-            reportedId: UUID,
-        ): String = "$PREFIX$ARG_SEPARATOR$env$ARG_SEPARATOR$reportedId"
-    }
 }

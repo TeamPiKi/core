@@ -1,6 +1,6 @@
 package com.depromeet.piki.metrics.milestone
 
-import com.depromeet.piki.admin.config.AdminProperties
+import com.depromeet.piki.metrics.config.MetricsReportProperties
 import com.depromeet.piki.metrics.dashboard.MetricsRepository
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubDiscordMessageSender
@@ -31,7 +31,7 @@ class UserMilestoneAnnouncerIntegrationTest : IntegrationTestSupport() {
             metricsRepository,
             milestoneRepository,
             stubSender,
-            AdminProperties(
+            MetricsReportProperties(
                 discordMetricsChannelId = "metrics-channel",
                 userMilestoneInterval = interval,
             ),

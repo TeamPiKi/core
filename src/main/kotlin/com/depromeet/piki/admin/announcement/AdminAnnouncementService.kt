@@ -4,8 +4,8 @@ import com.depromeet.piki.announcement.repository.AnnouncementRepository
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
 import com.depromeet.piki.admin.audit.AdminAuditService
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.announcement.domain.AnnouncementImageFile
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.storage.ImageStorage
 import com.depromeet.piki.notification.fcm.service.UserDeviceService
 import com.depromeet.piki.notification.service.DeliveryStatus

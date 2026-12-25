@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.access
 
 import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import org.springframework.stereotype.Component
 
 // `/docs` — dev API 레퍼런스 문서 접근 grant(#733). Link 버튼 2개([API 문서]·[api.json])를 발급한다.

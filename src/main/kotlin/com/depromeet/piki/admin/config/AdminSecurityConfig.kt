@@ -1,5 +1,6 @@
 package com.depromeet.piki.admin.config
 
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order

@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.extraction
 
 import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.metrics.report.DiscordMessageSender
 import org.springframework.stereotype.Component
 

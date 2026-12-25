@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.announcement
 import com.depromeet.piki.announcement.repository.AnnouncementRepository
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.notification.fcm.service.UserDeviceService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

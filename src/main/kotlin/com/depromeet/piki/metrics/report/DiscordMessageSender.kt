@@ -1,7 +1,7 @@
 package com.depromeet.piki.metrics.report
 
-import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.metrics.config.MetricsReportProperties
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
@@ -22,7 +22,7 @@ interface DiscordMessageSender {
 @Component
 @ConditionalOnAdminEnabled
 class HttpDiscordMessageSender(
-    private val adminProperties: AdminProperties,
+    private val reportProperties: MetricsReportProperties,
 ) : DiscordMessageSender {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -41,7 +41,7 @@ class HttpDiscordMessageSender(
         channelId: String,
         embeds: List<Map<String, Any>>,
     ): Boolean {
-        val token = adminProperties.discordBotToken
+        val token = reportProperties.discordBotToken
         if (token.isBlank()) {
             // 정상 흐름에선 서비스가 토큰 유무를 먼저 걸러 SKIPPED 로 끝내므로 여기 닿지 않는다(방어).
             log.warn("Discord 봇 토큰 미설정, 게시 skip")

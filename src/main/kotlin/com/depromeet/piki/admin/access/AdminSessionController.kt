@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.access
 
 import com.depromeet.piki.admin.config.ClientIp
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.response.ApiResponseBody
 import io.swagger.v3.oas.annotations.Hidden
 import jakarta.servlet.http.HttpServletRequest

@@ -2,7 +2,7 @@ package com.depromeet.piki.admin.extraction
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
 import com.depromeet.piki.admin.audit.AdminAuditService
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.domain.ProductLink

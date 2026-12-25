@@ -1,6 +1,5 @@
 package com.depromeet.piki.userreport.controller
 
-import com.depromeet.piki.admin.config.AdminProperties
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.common.exception.CommonErrorCode
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -8,6 +7,7 @@ import com.depromeet.piki.support.StubDiscordWebhookSender
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.UserErrorCode
+import com.depromeet.piki.userreport.config.UserReportProperties
 import com.depromeet.piki.userreport.controller.dto.ReportRequest
 import com.depromeet.piki.userreport.domain.ReportReason
 import com.depromeet.piki.userreport.domain.UserReport
@@ -266,7 +266,7 @@ class UserReportIntegrationTest : IntegrationTestSupport() {
         environment: String,
     ) = DiscordReportNotifier(
         stubSender,
-        AdminProperties(discordReportWebhookUrl = webhookUrl, environment = environment),
+        UserReportProperties(discordReportWebhookUrl = webhookUrl, environment = environment),
     )
 
     private fun notificationOf() =

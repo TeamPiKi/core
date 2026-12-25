@@ -1,7 +1,7 @@
 package com.depromeet.piki.metrics.milestone
 
-import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.metrics.config.MetricsReportProperties
 import com.depromeet.piki.metrics.dashboard.MetricsRepository
 import com.depromeet.piki.metrics.report.DiscordMessageSender
 import org.slf4j.LoggerFactory
@@ -16,13 +16,13 @@ class UserMilestoneAnnouncer(
     private val metricsRepository: MetricsRepository,
     private val milestoneRepository: UserMilestoneRepository,
     private val discordMessageSender: DiscordMessageSender,
-    private val adminProperties: AdminProperties,
+    private val reportProperties: MetricsReportProperties,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     fun announce() {
-        val channelId = adminProperties.discordMetricsChannelId
-        val interval = adminProperties.userMilestoneInterval
+        val channelId = reportProperties.discordMetricsChannelId
+        val interval = reportProperties.userMilestoneInterval
         // 채널 미설정 또는 interval 이 비정상이면 조용히 skip.
         if (channelId.isBlank() || interval <= 0) return
 

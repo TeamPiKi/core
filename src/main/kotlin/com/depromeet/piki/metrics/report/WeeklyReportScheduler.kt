@@ -1,7 +1,7 @@
 package com.depromeet.piki.metrics.report
 
-import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.metrics.config.MetricsReportProperties
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component
 @ConditionalOnAdminEnabled
 class WeeklyReportScheduler(
     private val weeklyReportService: WeeklyReportService,
-    private val adminProperties: AdminProperties,
+    private val reportProperties: MetricsReportProperties,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -23,7 +23,7 @@ class WeeklyReportScheduler(
         // 자동 발송은 prod 만 — 팀 공용 Discord 채널이라 dev 가 매주 중복·테스트 노이즈를 보내면 안 된다.
         // 채널 id 미설정에 기대지 않고 환경으로 명시 차단한다(누가 dev 채널 id 를 넣어도 자동 발송이 안 켜지게).
         // 수동 발사 버튼은 전 환경에서 가능하나, 미설정 환경에선 SKIPPED 로 끝난다.
-        if (adminProperties.environment != "prod") return
+        if (reportProperties.environment != "prod") return
         log.info("주간 지표 리포트 자동 발송 시작")
         val outcome = weeklyReportService.sendLastCompleteWeek()
         log.info("주간 지표 리포트 자동 발송 결과: {}", outcome)

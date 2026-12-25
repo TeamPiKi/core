@@ -2,7 +2,7 @@ package com.depromeet.piki.admin.access
 
 import com.depromeet.piki.admin.config.AdminProperties
 import com.depromeet.piki.admin.config.ClientIp
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.logging.LoggingKeys
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest

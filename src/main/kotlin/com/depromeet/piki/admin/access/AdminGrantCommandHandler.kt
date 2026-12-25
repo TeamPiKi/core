@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.access
 
 import com.depromeet.piki.admin.config.AdminProperties
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import org.springframework.stereotype.Component
 
 // `/piki-admin env:<dev|prod> [dest:<home|reports>]` — 선택한 환경의 원타임 grant 링크를 발급한다(#654).

@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.web
+import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import io.swagger.v3.oas.annotations.Hidden
 
-import com.depromeet.piki.admin.config.ConditionalOnAdminEnabled
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
