@@ -13,6 +13,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -128,6 +129,45 @@ class DevAuthControllerIntegrationTest : IntegrationTestSupport() {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer $guestToken"),
             ).andExpect(status().isConflict)
             .andExpect(jsonPath("$.detail", notNullValue()))
+            .andExpect(jsonPath("$.data").doesNotExist())
+    }
+
+    @Test
+    fun `app - 단건 조회 시 200 과 body 에 AT·RT·user 정보가 반환된다`() {
+        val userId = UUID.randomUUID()
+        insertUser(userId, IdentityType.MEMBER, deleted = false)
+
+        buildMockMvc()
+            .perform(get("/api/v1/dev/users/$userId").header(ClientType.HEADER, "app"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.data.accessToken", notNullValue()))
+            .andExpect(jsonPath("$.data.refreshToken", notNullValue()))
+            .andExpect(jsonPath("$.data.user.id").value(userId.toString()))
+            .andExpect(jsonPath("$.data.user.nickname").value(userId.toString().take(10)))
+            .andExpect(jsonPath("$.data.user.identityType").value("MEMBER"))
+    }
+
+    @Test
+    fun `web(기본) - 단건 조회 시 Set-Cookie 로 토큰을 내리고 body 토큰은 null 이다`() {
+        // FE 웹 팀이 쿠키 흐름으로도 테스트할 수 있어야 하므로 양쪽을 모두 검증한다.
+        val userId = UUID.randomUUID()
+        insertUser(userId, IdentityType.MEMBER, deleted = false)
+
+        buildMockMvc()
+            .perform(get("/api/v1/dev/users/$userId"))
+            .andExpect(status().isOk)
+            .andExpect(cookie().exists("access_token"))
+            .andExpect(cookie().exists("refresh_token"))
+            .andExpect(jsonPath("$.data.accessToken").value(nullValue()))
+            .andExpect(jsonPath("$.data.refreshToken").value(nullValue()))
+            .andExpect(jsonPath("$.data.user.id").value(userId.toString()))
+    }
+
+    @Test
+    fun `존재하지 않는 userId 로 단건 조회 시 404 가 ApiResponseBody 로 반환된다`() {
+        buildMockMvc()
+            .perform(get("/api/v1/dev/users/${UUID.randomUUID()}"))
+            .andExpect(status().isNotFound)
             .andExpect(jsonPath("$.data").doesNotExist())
     }
 
