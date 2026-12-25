@@ -18,8 +18,6 @@ class ModuleBoundaryTest {
     /** 순환을 만드는 방향으로 다른 모듈에 의존하는 클래스와 그 모듈. */
     private val cyclicDependencies =
         mapOf(
-            "auth.service.AppleNotificationService" to setOf("notification"),
-            "auth.service.AuthService" to setOf("notification"),
             "auth.service.GuestPlayTakeover" to setOf("tournament"),
             "wishlist.service.WishlistService" to setOf("tournament"),
         )

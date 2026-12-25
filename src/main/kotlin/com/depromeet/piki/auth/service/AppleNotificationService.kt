@@ -4,7 +4,6 @@ import com.depromeet.piki.auth.infrastructure.oauth.OAuthProvider
 import com.depromeet.piki.auth.infrastructure.oauth.apple.AppleNotificationEventType
 import com.depromeet.piki.auth.infrastructure.oauth.apple.AppleNotificationVerifier
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
-import com.depromeet.piki.notification.sse.LocalSseDelivery
 import com.depromeet.piki.user.repository.UserDetailRepository
 import com.depromeet.piki.user.service.WithdrawalService
 import org.slf4j.LoggerFactory
@@ -22,7 +21,7 @@ class AppleNotificationService(
     private val userDetailRepository: UserDetailRepository,
     private val withdrawalService: WithdrawalService,
     private val refreshTokenStore: RefreshTokenStore,
-    private val localSseDelivery: LocalSseDelivery,
+    private val sessionRevocationCleanups: List<SessionRevocationCleanup>,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -62,7 +61,7 @@ class AppleNotificationService(
     // 계정 차원의 동의 철회라 기기 하나가 아니라 전 세션을 끊는다(#893 으로 키가 세션별로 갈렸다).
     private fun terminateSession(userId: UUID) {
         refreshTokenStore.deleteAll(userId)
-        localSseDelivery.closeAll(userId)
+        sessionRevocationCleanups.forEach { it.cleanUp(userId) }
         log.info("Apple consent-revoked 세션 종료 userId={}", userId)
     }
 }

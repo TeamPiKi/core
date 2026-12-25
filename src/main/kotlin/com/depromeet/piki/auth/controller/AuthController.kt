@@ -6,9 +6,9 @@ import com.depromeet.piki.auth.controller.dto.TokenRefreshRequest
 import com.depromeet.piki.auth.controller.dto.TokenRefreshResponse
 import com.depromeet.piki.auth.exception.AuthException
 import com.depromeet.piki.auth.service.AuthService
+import com.depromeet.piki.auth.web.DeviceCookie
 import com.depromeet.piki.auth.web.TokenCookieWriter
 import com.depromeet.piki.common.response.ApiResponseBody
-import com.depromeet.piki.notification.fcm.web.DeviceCookie
 import jakarta.validation.Valid
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus

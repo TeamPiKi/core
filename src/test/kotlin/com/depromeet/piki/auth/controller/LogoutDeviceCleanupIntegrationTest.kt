@@ -1,11 +1,15 @@
 package com.depromeet.piki.auth.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
+import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
+import com.depromeet.piki.auth.service.AuthService
+import com.depromeet.piki.auth.service.LogoutCleanup
+import com.depromeet.piki.auth.web.DeviceCookie
 import com.depromeet.piki.notification.fcm.controller.dto.FcmTokenRegisterRequest
 import com.depromeet.piki.notification.fcm.repository.UserDeviceRepository
-import com.depromeet.piki.notification.fcm.web.DeviceCookie
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.user.domain.IdentityType
+import com.depromeet.piki.user.service.UserService
 import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -23,6 +27,7 @@ import tools.jackson.databind.ObjectMapper
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // 로그아웃이 세션뿐 아니라 그 기기의 푸시 수신까지 끊는지 검증한다(#922).
@@ -37,6 +42,10 @@ class LogoutDeviceCleanupIntegrationTest : IntegrationTestSupport() {
     @Autowired private lateinit var objectMapper: ObjectMapper
 
     @Autowired private lateinit var jwtProvider: JwtProvider
+
+    @Autowired private lateinit var refreshTokenStore: RefreshTokenStore
+
+    @Autowired private lateinit var userService: UserService
 
     @Autowired private lateinit var userDeviceRepository: UserDeviceRepository
 
@@ -117,5 +126,38 @@ class LogoutDeviceCleanupIntegrationTest : IntegrationTestSupport() {
         val saved = userDeviceRepository.findByUserIdAndDeviceId(userId, "device-1")
         assertNotNull(saved, "쿠키가 없는데 기기가 해제됐다")
         assertEquals("token-1", saved.fcmToken)
+    }
+
+    @Test
+    fun `기기 정리는 세션을 끊은 뒤에 돌고 하나가 실패해도 로그아웃과 나머지 정리는 끝난다`() {
+        val userId = UUID.randomUUID()
+        val sessionId = jwtProvider.newSessionId()
+        val refreshToken = jwtProvider.generateRefreshToken(userId, sessionId)
+        refreshTokenStore.save(userId, sessionId, refreshToken)
+        val cleaned = mutableListOf<String>()
+        val sessionsSeenByCleanup = mutableListOf<String?>()
+        val failing =
+            object : LogoutCleanup {
+                override fun cleanUp(
+                    userId: UUID,
+                    deviceId: String,
+                ) = error("정리 실패")
+            }
+        val recording =
+            object : LogoutCleanup {
+                override fun cleanUp(
+                    userId: UUID,
+                    deviceId: String,
+                ) {
+                    cleaned += deviceId
+                    sessionsSeenByCleanup += refreshTokenStore.get(userId, sessionId)
+                }
+            }
+
+        AuthService(userService, jwtProvider, refreshTokenStore, listOf(failing, recording)).logout(userId, refreshToken, "device-1")
+
+        assertNull(refreshTokenStore.get(userId, sessionId), "세션이 남아 있다")
+        assertEquals(listOf("device-1"), cleaned)
+        assertEquals(listOf<String?>(null), sessionsSeenByCleanup, "세션을 끊기 전에 기기를 정리했다")
     }
 }
