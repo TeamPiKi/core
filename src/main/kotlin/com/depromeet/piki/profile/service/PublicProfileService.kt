@@ -38,7 +38,6 @@ class PublicProfileService(
     private val folderWishRepository: FolderWishRepository,
     private val folderCovers: FolderCovers,
     private val wishRepository: WishRepository,
-    private val profileCountReader: ProfileCountReader,
     private val itemCardService: ItemCardService,
     private val sourcePlatformResolver: SourcePlatformResolver,
 ) {
@@ -189,8 +188,4 @@ class PublicProfileService(
         viewerId ?: return false
         return userBlockRepository.existsBetween(viewerId, ownerId)
     }
-
-    // 프로필 집계는 친구 목록과 같은 값을 쓴다 — 중복 질의를 만들지 않게 reader 를 공유한다
-    @Transactional(readOnly = true)
-    fun countsOf(ownerId: UUID): ProfileCounts = profileCountReader.countsOf(listOf(ownerId)).getValue(ownerId)
 }

@@ -1,6 +1,6 @@
 package com.depromeet.piki.friendship.service.dto
 
-import com.depromeet.piki.profile.service.ProfileCounts
+import com.depromeet.piki.folder.service.PublicFolderCounts
 import java.util.UUID
 
 // 내 친구 목록 한 화면. 친구 수는 이 화면에서만 노출된다 — 다른 사람 프로필에는 넣지 않는다(#1285)
@@ -14,5 +14,5 @@ data class FriendSummary(
     val userId: UUID,
     val nickname: String,
     val profileImage: String,
-    val counts: ProfileCounts?,
+    val counts: PublicFolderCounts?,
 )

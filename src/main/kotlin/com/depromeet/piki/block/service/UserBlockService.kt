@@ -5,7 +5,6 @@ import com.depromeet.piki.block.domain.UserBlockException
 import com.depromeet.piki.block.repository.UserBlockRepository
 import com.depromeet.piki.block.service.dto.BlockList
 import com.depromeet.piki.block.service.dto.BlockedUser
-import com.depromeet.piki.friendship.repository.FriendshipRepository
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -25,7 +24,7 @@ import java.util.UUID
 @Service
 class UserBlockService(
     private val userBlockRepository: UserBlockRepository,
-    private val friendshipRepository: FriendshipRepository,
+    private val blockedRelationRemovers: List<BlockedRelationRemover>,
     private val userService: UserService,
 ) {
     /**
@@ -50,8 +49,7 @@ class UserBlockService(
         requireMember(locked[userId] ?: throw UserException.notFound())
         requireActiveTarget(locked[blockedId])
         // 친구 끊기는 차단이 이미 걸려 있어도 돌린다 — 1회차와 2회차의 결과 상태가 같아야 멱등이다
-        friendshipRepository.delete(userId, blockedId)
-        friendshipRepository.delete(blockedId, userId)
+        blockedRelationRemovers.forEach { it.removeBetween(userId, blockedId) }
         if (userBlockRepository.exists(userId, blockedId)) return
         userBlockRepository.save(UserBlock(userId = userId, blockedId = blockedId))
     }

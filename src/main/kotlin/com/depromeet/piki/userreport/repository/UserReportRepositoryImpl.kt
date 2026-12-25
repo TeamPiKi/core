@@ -22,6 +22,6 @@ class UserReportRepositoryImpl(
     override fun countsByReportedIds(reportedIds: Collection<UUID>): Map<UUID, Long> {
         // IN () 는 문법 오류다. 빈 입력은 질의 없이 끝낸다
         if (reportedIds.isEmpty()) return emptyMap()
-        return userReportJpaRepository.countByReportedIds(reportedIds).associate { it.userId to it.count }
+        return userReportJpaRepository.countByReportedIds(reportedIds).associate { it.reportedId to it.count }
     }
 }

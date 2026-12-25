@@ -1,6 +1,5 @@
 package com.depromeet.piki.userreport.repository
 
-import com.depromeet.piki.profile.repository.UserCountView
 import com.depromeet.piki.userreport.domain.UserReport
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
@@ -21,10 +20,10 @@ interface UserReportJpaRepository : JpaRepository<UserReport, Long> {
     // 목록 행마다 "누적 몇 건" 을 붙인다. 행마다 세면 N+1 이라 한 질의로 묶는다.
     // 결과에 없는 사용자는 0 이다(GROUP BY 는 행이 없는 사용자를 아예 돌려주지 않는다)
     @Query(
-        "SELECT r.reportedId AS userId, COUNT(r) AS count FROM UserReport r " +
+        "SELECT r.reportedId AS reportedId, COUNT(r) AS count FROM UserReport r " +
             "WHERE r.reportedId IN :reportedIds GROUP BY r.reportedId",
     )
     fun countByReportedIds(
         @Param("reportedIds") reportedIds: Collection<UUID>,
-    ): List<UserCountView>
+    ): List<ReportCountView>
 }

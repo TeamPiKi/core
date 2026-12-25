@@ -1,4 +1,4 @@
-package com.depromeet.piki.profile.repository
+package com.depromeet.piki.folder.repository
 
 import java.util.UUID
 

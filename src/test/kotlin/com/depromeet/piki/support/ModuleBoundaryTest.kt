@@ -21,9 +21,6 @@ class ModuleBoundaryTest {
             "auth.service.AppleNotificationService" to setOf("notification"),
             "auth.service.AuthService" to setOf("notification"),
             "auth.service.GuestPlayTakeover" to setOf("tournament"),
-            "friendship.controller.dto.FriendResponse" to setOf("profile"),
-            "friendship.service.FriendshipService" to setOf("block", "profile"),
-            "friendship.service.dto.FriendSummary" to setOf("profile"),
             "wishlist.service.WishlistService" to setOf("tournament"),
         )
 
@@ -56,7 +53,6 @@ class ModuleBoundaryTest {
                     "user.repository.UserDetailRepository",
                     "user.repository.UserRepository",
                 ),
-            "block" to setOf("friendship.repository.FriendshipRepository"),
             "explore" to
                 setOf(
                     "block.repository.UserBlockRepository",
