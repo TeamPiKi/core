@@ -123,4 +123,51 @@ interface DevAuthApi {
         schema = Schema(allowableValues = ["web", "app"]),
     )
     fun issueTokenForUser(userId: UUID): ApiResponseBody<GuestCreateResponse>
+
+    @Operation(
+        summary = "단건 유저 조회",
+        description = "userId 로 유저 정보와 AT·RT 를 발급해 반환한다. 개발 편의용.",
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(
+                responseCode = "200",
+                description = "유저 정보 및 AT·RT 반환",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_JSON_VALUE,
+                        schema = Schema(implementation = ApiResponseBody::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
+                responseCode = "404",
+                description = "userId 에 해당하는 유저 없음",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_JSON_VALUE,
+                        schema = Schema(implementation = ApiResponseBody::class),
+                    ),
+                ],
+            ),
+            ApiResponse(
+                responseCode = "409",
+                description = "탈퇴(soft delete) 된 유저 — 토큰 발급 거부",
+                content = [
+                    Content(
+                        mediaType = MediaType.APPLICATION_JSON_VALUE,
+                        schema = Schema(implementation = ApiResponseBody::class),
+                    ),
+                ],
+            ),
+        ],
+    )
+    @Parameter(
+        name = ClientType.HEADER,
+        `in` = ParameterIn.HEADER,
+        required = false,
+        description = "클라이언트 종류. app 이면 body 로 토큰을 받는다(네이티브 secure storage). 그 외·미설정은 HttpOnly 쿠키로 받고 body 토큰은 null(기본, secure by default).",
+        schema = Schema(allowableValues = ["web", "app"]),
+    )
+    fun getUser(userId: UUID): ApiResponseBody<GuestCreateResponse>
 }

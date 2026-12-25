@@ -1,7 +1,5 @@
 package com.depromeet.piki.user.controller
 
-import com.depromeet.piki.auth.controller.dto.GuestCreateResponse
-import com.depromeet.piki.auth.service.AuthService
 import com.depromeet.piki.common.response.ApiResponseBody
 import com.depromeet.piki.common.response.PageResponse
 import com.depromeet.piki.user.controller.dto.DevUserSummaryResponse
@@ -10,11 +8,9 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.context.annotation.Profile
 import org.springframework.data.domain.Sort
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
 
 // dev 전용 컨트롤러라 UserJpaRepository 를 직접 주입한다.
 // UserRepository 인터페이스에 findAll() 을 추가하면 이 파일을 걷어낼 때
@@ -24,7 +20,6 @@ import java.util.UUID
 @RequestMapping("/api/v1/dev/users")
 class DevUserController(
     private val userJpaRepository: UserJpaRepository,
-    private val authService: AuthService,
 ) : DevUserApi {
     @GetMapping
     override fun listUsers(
@@ -43,13 +38,5 @@ class DevUserController(
             hasNext = result.hasNext(),
         )
         return ApiResponseBody.ok(result.content.map { DevUserSummaryResponse.from(it) }, pageResponse)
-    }
-
-    @GetMapping("/{userId}")
-    override fun getUser(
-        @PathVariable userId: UUID,
-    ): ApiResponseBody<GuestCreateResponse> {
-        val result = authService.issueTokenForExistingUser(userId)
-        return ApiResponseBody.ok(GuestCreateResponse.from(result.tokenPair, result.user))
     }
 }

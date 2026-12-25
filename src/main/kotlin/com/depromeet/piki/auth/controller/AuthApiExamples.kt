@@ -95,24 +95,7 @@ class AuthApiExamples(
                         add(
                             status = HttpStatus.CREATED,
                             name = "MEMBER 생성 성공",
-                            payload =
-                                ApiResponseBody.created(
-                                    GuestCreateResponse(
-                                        user =
-                                            UserResponse(
-                                                id = UUID.fromString("3b9c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"),
-                                                nickname = "홍길동",
-                                                profileImage =
-                                                    defaultProfileImages.urlOf(2),
-                                                identityType = IdentityType.MEMBER,
-                                            ),
-                                        tokenPair =
-                                            TokenPair(
-                                                accessToken = "eyJhbGciOiJIUzI1NiJ9.access",
-                                                refreshToken = "eyJhbGciOiJIUzI1NiJ9.refresh",
-                                            ),
-                                    ),
-                                ),
+                            payload = ApiResponseBody.created(memberWithTokens()),
                         )
                         add(
                             status = HttpStatus.BAD_REQUEST,
@@ -135,30 +118,40 @@ class AuthApiExamples(
                         add(
                             status = HttpStatus.CREATED,
                             name = "토큰 발급 성공",
-                            payload =
-                                ApiResponseBody.created(
-                                    GuestCreateResponse(
-                                        user =
-                                            UserResponse(
-                                                id = UUID.fromString("3b9c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"),
-                                                nickname = "홍길동",
-                                                profileImage =
-                                                    defaultProfileImages.urlOf(2),
-                                                identityType = IdentityType.MEMBER,
-                                            ),
-                                        tokenPair =
-                                            TokenPair(
-                                                accessToken = "eyJhbGciOiJIUzI1NiJ9.access",
-                                                refreshToken = "eyJhbGciOiJIUzI1NiJ9.refresh",
-                                            ),
-                                    ),
-                                ),
+                            payload = ApiResponseBody.created(memberWithTokens()),
                         )
                         add(UserException.notFound(), name = "존재하지 않는 user")
                         add(UserException.deletedUser(), name = "탈퇴된 user")
                         unauthorized()
                     }
+
+                handlerMethod.binds(DevAuthController::getUser) ->
+                    operation.examples(openApiObjectMapper.delegate) {
+                        add(
+                            status = HttpStatus.OK,
+                            name = "유저 + 토큰 발급 성공",
+                            payload = ApiResponseBody.ok(memberWithTokens()),
+                        )
+                        add(UserException.notFound(), name = "userId 에 해당하는 유저 없음")
+                        add(UserException.deletedUser(), name = "탈퇴된 유저 — 토큰 발급 거부")
+                    }
             }
             operation
         }
+
+    private fun memberWithTokens() =
+        GuestCreateResponse(
+            user =
+                UserResponse(
+                    id = UUID.fromString("3b9c1d2e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"),
+                    nickname = "홍길동",
+                    profileImage = defaultProfileImages.urlOf(2),
+                    identityType = IdentityType.MEMBER,
+                ),
+            tokenPair =
+                TokenPair(
+                    accessToken = "eyJhbGciOiJIUzI1NiJ9.access",
+                    refreshToken = "eyJhbGciOiJIUzI1NiJ9.refresh",
+                ),
+        )
 }

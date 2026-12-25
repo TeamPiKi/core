@@ -126,7 +126,7 @@ class DocsAccessIntegrationTest : IntegrationTestSupport() {
                     "$.paths['/api/v1/tournaments/{tournamentId}/start'].post.responses['409'].content['application/json'].examples",
                 ).exists(),
             )
-            // dev 단건 유저: 신규 DevUserApiExamples 빈의 404 example 부착.
+            // dev 단건 유저: AuthApiExamples 빈의 404 example 부착.
             .andExpect(
                 jsonPath(
                     "$.paths['/api/v1/dev/users/{userId}'].get.responses['404'].content['application/json'].examples",

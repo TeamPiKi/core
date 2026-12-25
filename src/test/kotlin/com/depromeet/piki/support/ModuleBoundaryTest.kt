@@ -30,8 +30,6 @@ class ModuleBoundaryTest {
             "metrics.report.HttpDiscordMessageSender" to setOf("admin"),
             "metrics.report.WeeklyReportScheduler" to setOf("admin"),
             "metrics.report.WeeklyReportService" to setOf("admin"),
-            "user.controller.DevUserApi" to setOf("auth"),
-            "user.controller.DevUserController" to setOf("auth"),
             "userreport.service.DiscordReportNotifier" to setOf("admin"),
             "wishlist.service.WishlistService" to setOf("tournament"),
         )
