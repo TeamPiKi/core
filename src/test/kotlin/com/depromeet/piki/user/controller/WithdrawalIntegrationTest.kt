@@ -1,6 +1,8 @@
 package com.depromeet.piki.user.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
+import com.depromeet.piki.notification.sse.LocalSseDelivery
+import com.depromeet.piki.notification.sse.SseEmitterRegistry
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubImageStorage
 import com.depromeet.piki.support.uuidToBytes
@@ -58,6 +60,12 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var meterRegistry: io.micrometer.core.instrument.MeterRegistry
+
+    @Autowired
+    private lateinit var localSseDelivery: LocalSseDelivery
+
+    @Autowired
+    private lateinit var sseEmitterRegistry: SseEmitterRegistry
 
     @PersistenceContext
     private lateinit var entityManager: EntityManager
@@ -124,6 +132,31 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         )
         return jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Long::class.java)!!
     }
+
+    private fun insertRelation(
+        table: String,
+        counterpartColumn: String,
+        from: UUID,
+        to: UUID,
+    ) {
+        jdbcTemplate.update(
+            "INSERT INTO $table (user_id, $counterpartColumn, created_at, updated_at) VALUES (?, ?, NOW(6), NOW(6))",
+            uuidToBytes(from),
+            uuidToBytes(to),
+        )
+    }
+
+    private fun countRelations(
+        table: String,
+        counterpartColumn: String,
+        userId: UUID,
+    ): Int =
+        jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM $table WHERE user_id = ? OR $counterpartColumn = ?",
+            Int::class.java,
+            uuidToBytes(userId),
+            uuidToBytes(userId),
+        )!!
 
     private fun insertNotification(userId: UUID): Long {
         jdbcTemplate.update(
@@ -309,6 +342,58 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
                 uuidToBytes(userId),
             )
         assertNotNull(userDeletedAt, "user 가 tombstone 으로 soft-delete 되어야 한다")
+    }
+
+    @Test
+    fun `DELETE users me - 친구와 차단은 어느 쪽이 만들었든 지워지고 남들끼리의 관계는 남는다`() {
+        val me = UUID.randomUUID()
+        val other = UUID.randomUUID()
+        val third = UUID.randomUUID()
+        insertUser(me, "나", IdentityType.MEMBER)
+        insertUser(other, "상대", IdentityType.MEMBER)
+        insertUser(third, "제삼자", IdentityType.MEMBER)
+        listOf(me to other, other to me, other to third).forEach { (from, to) ->
+            insertRelation("friendships", "friend_id", from, to)
+            insertRelation("user_blocks", "blocked_id", from, to)
+        }
+
+        mockMvc()
+            .perform(
+                delete("/api/v1/users/me")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(me, IdentityType.MEMBER)}"),
+            ).andExpect(status().isOk)
+        entityManager.flush()
+
+        listOf("friendships" to "friend_id", "user_blocks" to "blocked_id").forEach { (table, counterpart) ->
+            assertEquals(0, countRelations(table, counterpart, me), "$table 에 탈퇴자의 행이 남았다")
+            assertEquals(1, countRelations(table, counterpart, third), "$table 에서 남들끼리의 행이 지워졌다")
+        }
+    }
+
+    @Test
+    fun `DELETE users me - access token 을 막은 뒤에 SSE 연결을 끊는다`() {
+        val userId = UUID.randomUUID()
+        insertUser(userId, "멤버닉네임", IdentityType.MEMBER)
+        localSseDelivery.open(userId)
+        // 먼저 끊으면 아직 유효한 토큰으로 다시 붙을 수 있다
+        var connectionsWhenBlocked = 0
+        stubWithdrawnTokenStore.behavior = { id ->
+            connectionsWhenBlocked = sseEmitterRegistry.connectionsOf(id).size
+            stubWithdrawnTokenStore.defaultBehavior(id)
+        }
+
+        try {
+            mockMvc()
+                .perform(
+                    delete("/api/v1/users/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(userId, IdentityType.MEMBER)}"),
+                ).andExpect(status().isOk)
+        } finally {
+            stubWithdrawnTokenStore.reset()
+        }
+
+        assertEquals(1, connectionsWhenBlocked)
+        assertTrue(sseEmitterRegistry.connectionsOf(userId).isEmpty())
     }
 
     // 탈퇴해도 공유 토너먼트 히스토리엔 참여자로 남으므로, 프사는 빈 값이 아니라 탈퇴 전용 기본 아바타여야 한다.
