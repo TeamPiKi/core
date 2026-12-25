@@ -7,7 +7,6 @@ import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
 import com.depromeet.piki.auth.service.dto.SignupResult
 import com.depromeet.piki.auth.service.dto.TokenPair
 import com.depromeet.piki.common.logging.SensitiveData
-import com.depromeet.piki.notification.fcm.service.UserDeviceService
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.service.UserService
 import org.slf4j.LoggerFactory
@@ -19,7 +18,7 @@ class AuthService(
     private val userService: UserService,
     private val jwtProvider: JwtProvider,
     private val refreshTokenStore: RefreshTokenStore,
-    private val userDeviceService: UserDeviceService,
+    private val logoutCleanups: List<LogoutCleanup>,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -114,7 +113,7 @@ class AuthService(
         deviceId: String?,
     ) {
         invalidateSession(userId, refreshToken)
-        unregisterDevice(userId, deviceId)
+        cleanUpDevice(userId, deviceId)
     }
 
     // 이 기기의 세션만 끊는다(#893). 다른 기기의 세션은 유지된다.
@@ -134,14 +133,13 @@ class AuthService(
         log.info("로그아웃 userId={} sessionId={}", userId, sessionId)
     }
 
-    // 이 기기의 푸시 수신도 끊는다(#922). 안 끊으면 로그아웃한 기기에 그 계정의 알림이 계속 떠서,
-    // 발송 payload 가 표시 블록이라 앱이 로그인 상태로 거를 수도 없다.
+    // 이 기기의 푸시 수신도 끊는다(#922).
     //
     // deviceId 가 없으면 지울 대상도 없다 — 이 쿠키는 FCM 토큰 등록에 성공한 기기만 갖는다(푸시 권한 거부 기기는 애초에 미등록).
     // 세션 정리가 전 세션으로 떨어진 경우에도 푸시는 이 기기만 해제한다 — 다른 기기의 deviceId 를 알 방법이 없다.
     //
     // best-effort: 알림 정리 실패가 로그아웃을 실패시키지 않는다(세션은 이미 끊겼다). 실패는 관측만 한다.
-    private fun unregisterDevice(
+    private fun cleanUpDevice(
         userId: UUID,
         deviceId: String?,
     ) {
@@ -149,10 +147,12 @@ class AuthService(
         // runCatching 이 아니라 Exception 한정 catch 다 — runCatching 은 Throwable 을 잡아
         // OutOfMemoryError 같은 JVM 오류까지 로그로 덮고 로그아웃을 성공으로 내려보낸다.
         // JVM 이 망가졌다는 신호는 best-effort 로 삼킬 대상이 아니라 그대로 전파돼야 한다.
-        try {
-            userDeviceService.unregister(userId, device)
-        } catch (e: Exception) {
-            log.warn("로그아웃 FCM 기기 해제 실패(후속 정리 대상) userId={}", userId, e)
+        logoutCleanups.forEach { cleanup ->
+            try {
+                cleanup.cleanUp(userId, device)
+            } catch (e: Exception) {
+                log.warn("로그아웃 기기 정리 실패(후속 정리 대상) cleanup={} userId={}", cleanup.javaClass.simpleName, userId, e)
+            }
         }
     }
 
