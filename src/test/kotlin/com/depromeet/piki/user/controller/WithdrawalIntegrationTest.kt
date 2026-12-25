@@ -1,18 +1,23 @@
 package com.depromeet.piki.user.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
+import com.depromeet.piki.auth.service.WithdrawnTokenCleanup
+import com.depromeet.piki.giveaway.domain.GiveawayCaptureKey
 import com.depromeet.piki.notification.sse.LocalSseDelivery
 import com.depromeet.piki.notification.sse.SseEmitterRegistry
+import com.depromeet.piki.notification.sse.WithdrawnSseCleanup
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubImageStorage
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.service.DefaultProfileImages
+import com.depromeet.piki.user.service.WithdrawalCleanup
 import com.depromeet.piki.user.service.WithdrawalService
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.core.annotation.AnnotationAwareOrderComparator
 import org.springframework.http.HttpHeaders
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
@@ -60,6 +65,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var meterRegistry: io.micrometer.core.instrument.MeterRegistry
+
+    @Autowired
+    private lateinit var withdrawalCleanups: List<WithdrawalCleanup>
 
     @Autowired
     private lateinit var localSseDelivery: LocalSseDelivery
@@ -396,6 +404,37 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         assertTrue(sseEmitterRegistry.connectionsOf(userId).isEmpty())
     }
 
+    @Test
+    fun `탈퇴 정리는 토큰 무효화와 SSE 종료가 이 순서로 가장 먼저 돈다`() {
+        // 빈 등록 순서가 우연히 맞아도 통과하지 않게 뒤집은 뒤 정렬한다
+        val ordered = withdrawalCleanups.reversed().sortedWith(AnnotationAwareOrderComparator.INSTANCE)
+
+        assertEquals(listOf(WithdrawnTokenCleanup::class, WithdrawnSseCleanup::class), ordered.take(2).map { it::class })
+    }
+
+    @Test
+    fun `DELETE users me - 정리 하나가 실패해도 200 이고 나머지 정리는 진행된다`() {
+        val userId = UUID.randomUUID()
+        insertUser(userId, "멤버닉네임", IdentityType.MEMBER)
+        localSseDelivery.open(userId)
+        stubImageStorage.deleteByPrefixBehavior = { prefix ->
+            if (prefix.startsWith(GiveawayCaptureKey.PREFIX)) throw RuntimeException("s3 down")
+        }
+
+        try {
+            mockMvc()
+                .perform(
+                    delete("/api/v1/users/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer ${token(userId, IdentityType.MEMBER)}"),
+                ).andExpect(status().isOk)
+        } finally {
+            stubImageStorage.deleteByPrefixBehavior = stubImageStorage.defaultDeleteByPrefixBehavior
+        }
+
+        assertTrue(sseEmitterRegistry.connectionsOf(userId).isEmpty())
+        assertContains(stubImageStorage.deletedPrefixes, "profiles/$userId/")
+    }
+
     // 탈퇴해도 공유 토너먼트 히스토리엔 참여자로 남으므로, 프사는 빈 값이 아니라 탈퇴 전용 기본 아바타여야 한다.
     // 단언 기준을 DefaultProfileImages.deleted() 로 두어(하드코딩 URL 이 아니라) env 별 publicBaseUrl 조립까지 함께 고정한다.
     @Test
@@ -500,9 +539,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         val before =
             meterRegistry
                 .counter(
-                    com.depromeet.piki.user.service.WithdrawalMetrics.METRIC,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.TAG_STEP,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.METRIC,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.TAG_STEP,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
                 ).count()
 
         try {
@@ -530,9 +569,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         val after =
             meterRegistry
                 .counter(
-                    com.depromeet.piki.user.service.WithdrawalMetrics.METRIC,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.TAG_STEP,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.METRIC,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.TAG_STEP,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
                 ).count()
         assertEquals(before + 1.0, after)
     }
@@ -546,9 +585,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         val before =
             meterRegistry
                 .counter(
-                    com.depromeet.piki.user.service.WithdrawalMetrics.METRIC,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.TAG_STEP,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.STEP_REFRESH,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.METRIC,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.TAG_STEP,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.STEP_REFRESH,
                 ).count()
 
         try {
@@ -568,9 +607,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         val after =
             meterRegistry
                 .counter(
-                    com.depromeet.piki.user.service.WithdrawalMetrics.METRIC,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.TAG_STEP,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.STEP_REFRESH,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.METRIC,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.TAG_STEP,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.STEP_REFRESH,
                 ).count()
         assertEquals(before + 1.0, after)
     }
@@ -588,9 +627,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         val before =
             meterRegistry
                 .counter(
-                    com.depromeet.piki.user.service.WithdrawalMetrics.METRIC,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.TAG_STEP,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.METRIC,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.TAG_STEP,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
                 ).count()
 
         try {
@@ -611,9 +650,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
         val after =
             meterRegistry
                 .counter(
-                    com.depromeet.piki.user.service.WithdrawalMetrics.METRIC,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.TAG_STEP,
-                    com.depromeet.piki.user.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.METRIC,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.TAG_STEP,
+                    com.depromeet.piki.auth.service.WithdrawalMetrics.STEP_MARK_WITHDRAWN,
                 ).count()
         assertEquals(before, after)
     }

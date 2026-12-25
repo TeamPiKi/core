@@ -28,7 +28,7 @@ interface UserDeviceJpaRepository : JpaRepository<UserDevice, Long> {
 
     fun deleteAllByFcmTokenIn(fcmTokens: Collection<String>)
 
-    fun deleteAllByUserId(userId: UUID)
+    fun deleteAllByUserId(userId: UUID): Int
 
     // 토큰 보유 row 멱등 삭제(#244 reconcile, #396 후속) — holder 를 PK 로 직접 삭제한다.
     // 엔티티 delete(정확히 1 row 단언) 대신 bulk delete 라, 동시 등록으로 다른 트랜잭션이 같은 holder 를 먼저 지워

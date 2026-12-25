@@ -18,8 +18,7 @@ import java.util.UUID
 // 게스트로 만든 참여 행이 버려진 계정에 남아, 결과 화면이 "참여자가 아님"(403)이 된다.
 // 마스킹(#1060)이 그 화면에서 로그인을 유도하므로, 유도에 응한 사람이 정확히 이 지점에서 막힌다.
 //
-// 왜 auth 패키지가 tournament 리포지토리를 직접 잡나: 탈퇴 cascade(WithdrawalPersistenceService)가 wish·알림·기기
-// 리포지토리를 직접 잡는 것과 같은 결이다. 계정 생애 이벤트가 여러 도메인의 행을 한 트랜잭션으로 옮기는 자리다.
+// 왜 auth 패키지가 tournament 리포지토리를 직접 잡나: 계정 생애 이벤트가 여러 도메인의 행을 한 트랜잭션으로 옮기는 자리다.
 //
 // 별도 빈인 이유는 SocialAccountWriter 와 같다 — 호출자(resolveUser)가 비트랜잭션이라 self-invocation 이면
 // proxy 를 안 거쳐 @Transactional 이 무력화된다.

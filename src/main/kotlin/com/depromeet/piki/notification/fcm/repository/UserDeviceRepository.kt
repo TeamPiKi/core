@@ -33,5 +33,5 @@ interface UserDeviceRepository {
     fun deleteByIdBulk(id: Long)
 
     // 탈퇴 cascade — 그 유저의 모든 기기(FCM 토큰)를 하드삭제한다.
-    fun deleteAllByUserId(userId: UUID)
+    fun deleteAllByUserId(userId: UUID): Int
 }
