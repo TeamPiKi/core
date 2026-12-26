@@ -10,7 +10,7 @@ import com.depromeet.piki.wishlist.repository.WishRepository
 import org.springframework.stereotype.Component
 
 @Component
-class WishSlotPort(
+class WishSlotAdapter(
     private val wishRepository: WishRepository,
     private val wishMemoRepository: WishMemoRepository,
 ) : ItemSlotPort {

@@ -4,7 +4,7 @@ import com.depromeet.piki.wishlist.domain.WishFolderResult
 import java.util.UUID
 
 // 위시를 담으며 폴더에 넣는 연결. 폴더 도메인이 구현한다 — 위시 도메인은 폴더를 모르고, 의존은 폴더에서 위시 한 방향이다
-interface WishFolderLinker {
+interface WishFolderLinkPort {
     // 등록 전에 거른다. 없는 폴더·남의 폴더면 FOLDER-001
     fun requireOwned(
         userId: UUID,

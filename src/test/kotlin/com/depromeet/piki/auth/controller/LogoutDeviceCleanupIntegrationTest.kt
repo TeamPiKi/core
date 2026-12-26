@@ -3,7 +3,7 @@ package com.depromeet.piki.auth.controller
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
 import com.depromeet.piki.auth.service.AuthService
-import com.depromeet.piki.auth.service.LogoutCleanup
+import com.depromeet.piki.auth.service.LogoutCleanupPort
 import com.depromeet.piki.auth.web.DeviceCookie
 import com.depromeet.piki.notification.fcm.controller.dto.FcmTokenRegisterRequest
 import com.depromeet.piki.notification.fcm.repository.UserDeviceRepository
@@ -137,14 +137,14 @@ class LogoutDeviceCleanupIntegrationTest : IntegrationTestSupport() {
         val cleaned = mutableListOf<String>()
         val sessionsSeenByCleanup = mutableListOf<String?>()
         val failing =
-            object : LogoutCleanup {
+            object : LogoutCleanupPort {
                 override fun cleanUp(
                     userId: UUID,
                     deviceId: String,
                 ) = error("정리 실패")
             }
         val recording =
-            object : LogoutCleanup {
+            object : LogoutCleanupPort {
                 override fun cleanUp(
                     userId: UUID,
                     deviceId: String,

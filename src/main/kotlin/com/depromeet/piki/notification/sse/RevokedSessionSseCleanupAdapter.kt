@@ -1,12 +1,12 @@
 package com.depromeet.piki.notification.sse
 
-import com.depromeet.piki.auth.service.SessionRevocationCleanup
+import com.depromeet.piki.auth.service.SessionRevocationCleanupPort
 import org.springframework.stereotype.Component
 import java.util.UUID
 
 @Component
-class RevokedSessionSseCleanup(
+class RevokedSessionSseCleanupAdapter(
     private val localSseDelivery: LocalSseDelivery,
-) : SessionRevocationCleanup {
+) : SessionRevocationCleanupPort {
     override fun cleanUp(userId: UUID) = localSseDelivery.closeAll(userId)
 }

@@ -6,7 +6,7 @@ import com.depromeet.piki.folder.domain.FolderWish
 import com.depromeet.piki.folder.repository.FolderRepository
 import com.depromeet.piki.folder.repository.FolderWishRepository
 import com.depromeet.piki.wishlist.domain.WishFolderResult
-import com.depromeet.piki.wishlist.service.WishFolderLinker
+import com.depromeet.piki.wishlist.service.WishFolderLinkPort
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
@@ -14,10 +14,10 @@ import java.util.UUID
 
 // 위시를 담으며 폴더에 넣는 연결(#1266). 위시 도메인이 정의한 포트를 폴더 도메인이 구현한다
 @Component
-class FolderWishLinker(
+class FolderWishLinkAdapter(
     private val folderRepository: FolderRepository,
     private val folderWishRepository: FolderWishRepository,
-) : WishFolderLinker {
+) : WishFolderLinkPort {
     @Transactional(readOnly = true)
     override fun requireOwned(
         userId: UUID,

@@ -24,7 +24,7 @@ import java.util.UUID
 @Service
 class UserBlockService(
     private val userBlockRepository: UserBlockRepository,
-    private val blockedRelationRemovers: List<BlockedRelationRemover>,
+    private val blockedRelationRemovePorts: List<BlockedRelationRemovePort>,
     private val userService: UserService,
 ) {
     /**
@@ -49,7 +49,7 @@ class UserBlockService(
         requireMember(locked[userId] ?: throw UserException.notFound())
         requireActiveTarget(locked[blockedId])
         // 친구 끊기는 차단이 이미 걸려 있어도 돌린다 — 1회차와 2회차의 결과 상태가 같아야 멱등이다
-        blockedRelationRemovers.forEach { it.removeBetween(userId, blockedId) }
+        blockedRelationRemovePorts.forEach { it.removeBetween(userId, blockedId) }
         if (userBlockRepository.exists(userId, blockedId)) return
         userBlockRepository.save(UserBlock(userId = userId, blockedId = blockedId))
     }

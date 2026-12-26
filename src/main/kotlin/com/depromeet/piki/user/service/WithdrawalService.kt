@@ -9,13 +9,13 @@ import org.springframework.stereotype.Service
 import java.util.UUID
 
 // 회원 탈퇴 오케스트레이터. DB cascade(WithdrawalPersistenceService.@Transactional)를 먼저 끝내고,
-// 그 다음 외부 의존성(WithdrawalCleanup · S3 프로필)을 트랜잭션 밖에서 처리한다.
+// 그 다음 외부 의존성(WithdrawalCleanupPort · S3 프로필)을 트랜잭션 밖에서 처리한다.
 // 외부 호출을 트랜잭션 안에 넣지 않는 이유는 트랜잭션 경계 규약과 동일 — DB 커넥션을 외부 latency 동안 잡지 않기 위함.
 @Service
 class WithdrawalService(
     private val userService: UserService,
     private val withdrawalPersistenceService: WithdrawalPersistenceService,
-    private val withdrawalCleanups: List<WithdrawalCleanup>,
+    private val withdrawalCleanupPorts: List<WithdrawalCleanupPort>,
     private val imageStorage: ImageStorage,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -31,7 +31,7 @@ class WithdrawalService(
         withdrawalPersistenceService.withdraw(userId)
 
         // 2. 다른 모듈의 외부 정리(토큰 무효화·SSE 종료 등) — best-effort, 트랜잭션 밖.
-        withdrawalCleanups.forEach { cleanup ->
+        withdrawalCleanupPorts.forEach { cleanup ->
             runCatching { cleanup.cleanUp(userId) }
                 .onFailure { e ->
                     log.warn("탈퇴 정리 실패(후속 정리 대상) cleanup={} userId={}", cleanup.javaClass.simpleName, userId, e)
