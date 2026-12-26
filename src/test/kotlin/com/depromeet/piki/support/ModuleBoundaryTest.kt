@@ -19,7 +19,6 @@ class ModuleBoundaryTest {
     /** 순환을 만드는 방향으로 다른 모듈에 의존하는 클래스와 그 모듈. */
     private val cyclicDependencies =
         mapOf(
-            "auth.service.GuestPlayTakeover" to setOf("tournament"),
             "wishlist.service.WishlistService" to setOf("tournament"),
         )
 
@@ -44,14 +43,7 @@ class ModuleBoundaryTest {
                     "userreport.repository.UserReportRepository",
                     "wishlist.repository.WishRepository",
                 ),
-            "auth" to
-                setOf(
-                    "tournament.repository.TournamentItemRepository",
-                    "tournament.repository.TournamentRepository",
-                    "tournament.repository.TournamentUserRepository",
-                    "user.repository.UserDetailRepository",
-                    "user.repository.UserRepository",
-                ),
+            "auth" to setOf("user.repository.UserDetailRepository", "user.repository.UserRepository"),
             "explore" to
                 setOf(
                     "block.repository.UserBlockRepository",

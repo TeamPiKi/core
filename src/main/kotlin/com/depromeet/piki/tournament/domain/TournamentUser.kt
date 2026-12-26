@@ -15,7 +15,7 @@ import java.util.UUID
 // 토너먼트 도메인은 User 를 끌어오지 않고, 사람을 가리킬 때 userId 가 아니라 이 행의 id 를 쓴다
 // (tournaments.owner_tournament_user_id · tournament_histories.tournament_user_id). User 와의 접점은 이 행의 userId 하나다.
 // userId 로 바꾸지 않는 이유(#1188):
-//   - userId 는 바뀐다. 게스트가 기존 회원 계정으로 로그인하면 userId 가 회원 것으로 교체된다(#1081 GuestPlayTakeover).
+//   - userId 는 바뀐다. 게스트가 기존 회원 계정으로 로그인하면 userId 가 회원 것으로 교체된다(#1081 GuestPlayTakeoverAdapter).
 //     행 id 를 가리키면 이 행의 userId 하나만 고치면 되고, 방장·히스토리는 행 id 를 따라 그대로 넘어간다.
 //   - 승계 중 같은 방에 게스트·회원 행이 둘 다 있으면 게스트 행을 접는다. 히스토리가 행 id 에 묶여 있어 두 사람의
 //     선택 기록이 한 키로 섞이지 않는다.
