@@ -7,7 +7,7 @@ import java.util.UUID
  *
  * 세션을 끊은 뒤에 불리고, 실패해도 로그아웃은 성공한다. 기기를 알 수 없는 로그아웃에서는 불리지 않는다.
  */
-interface LogoutCleanup {
+interface LogoutCleanupPort {
     fun cleanUp(
         userId: UUID,
         deviceId: String,

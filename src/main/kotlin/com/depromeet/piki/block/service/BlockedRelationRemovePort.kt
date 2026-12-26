@@ -7,7 +7,7 @@ import java.util.UUID
  *
  * 두 회원 행을 잠근 차단 트랜잭션 안에서 불린다. 이미 차단한 상대를 다시 차단해도 불리므로 멱등이어야 한다.
  */
-interface BlockedRelationRemover {
+interface BlockedRelationRemovePort {
     fun removeBetween(
         userId: UUID,
         blockedId: UUID,

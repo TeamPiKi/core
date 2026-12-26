@@ -17,7 +17,7 @@ import java.util.UUID
 class WithdrawalPersistenceService(
     private val userRepository: UserRepository,
     private val userDetailRepository: UserDetailRepository,
-    private val withdrawnDataErasers: List<WithdrawnDataEraser>,
+    private val withdrawnDataErasePorts: List<WithdrawnDataErasePort>,
     private val defaultProfileImages: DefaultProfileImages,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
@@ -48,7 +48,7 @@ class WithdrawalPersistenceService(
         userDetailRepository.deleteByUserId(userId)
 
         // 3. 다른 모듈의 개인 데이터 파기. 공유 토너먼트처럼 남아야 하는 참조는 tombstone users 행이 받는다.
-        val erased = withdrawnDataErasers.associate { it.javaClass.simpleName to it.erase(userId) }
+        val erased = withdrawnDataErasePorts.associate { it.javaClass.simpleName to it.erase(userId) }
 
         eventPublisher.publishEvent(UserWithdrawn(userId))
 

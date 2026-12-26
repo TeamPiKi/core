@@ -3,6 +3,7 @@ package com.depromeet.piki.support
 import com.depromeet.piki.PikiApplication
 import org.springframework.modulith.core.ApplicationModules
 import kotlin.test.Test
+import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
@@ -136,6 +137,20 @@ class ModuleBoundaryTest {
         if (unused.isNotEmpty()) fail("더는 쓰지 않는 항목을 foreignRepositories 에서 지운다: $unused")
     }
 
+    @Test
+    fun `다른 모듈이 구현하는 서비스 인터페이스는 Port 로 끝나고 구현체는 Adapter 로 끝난다`() {
+        val misnamed =
+            portImplementations.filterNot { (port, adapter) -> port.endsWith("Port") && adapter.endsWith("Adapter") }
+
+        assertTrue(portImplementations.isNotEmpty(), "검사할 구현체를 하나도 찾지 못했다")
+        if (misnamed.isNotEmpty()) {
+            fail(
+                "인터페이스는 Port, 구현체는 Adapter 로 끝나게 이름을 바꾼다:\n" +
+                    misnamed.joinToString("\n") { (port, adapter) -> "$adapter : $port" },
+            )
+        }
+    }
+
     private val dependenciesOutsideAllowlist: List<ModuleDependency>
         get() = dependencies.filterNot { it.targetModule in cyclicDependencies[it.source].orEmpty() }
 
@@ -192,8 +207,9 @@ class ModuleBoundaryTest {
         private val crossModuleCatalogs = setOf("common.openapi.ErrorCodeRegistry")
 
         // JUnit 은 테스트마다 인스턴스를 새로 만들어, 클래스 스캔을 한 번만 하려고 companion 에 둔다
+        private val modules: ApplicationModules by lazy { ApplicationModules.of(PikiApplication::class.java) }
+
         private val dependencies: List<ModuleDependency> by lazy {
-            val modules = ApplicationModules.of(PikiApplication::class.java)
             modules
                 .flatMap { module ->
                     module
@@ -212,6 +228,18 @@ class ModuleBoundaryTest {
                         }
                 }.filterNot { it.source in crossModuleCatalogs || it.source.endsWith("ApiExamples") }
                 .distinct()
+        }
+
+        /** 다른 모듈의 service 패키지에 있는 인터페이스와 그 구현체. 응답 DTO 표시용 인터페이스는 service 에 없어 빠진다. */
+        private val portImplementations: List<Pair<String, String>> by lazy {
+            modules.flatMap { module ->
+                module.basePackage.flatMap { type ->
+                    type.rawInterfaces
+                        .filter { it.packageName.startsWith(BASE_PACKAGE) && "service" in it.packageName.split('.') }
+                        .filterNot { module.contains(it) }
+                        .map { it.name.removePrefix(BASE_PACKAGE) to type.name.removePrefix(BASE_PACKAGE) }
+                }
+            }
         }
 
         private fun topLevelName(className: String): String = className.removePrefix(BASE_PACKAGE).substringBefore('$')

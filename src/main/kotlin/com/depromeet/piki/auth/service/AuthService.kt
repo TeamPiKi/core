@@ -18,7 +18,7 @@ class AuthService(
     private val userService: UserService,
     private val jwtProvider: JwtProvider,
     private val refreshTokenStore: RefreshTokenStore,
-    private val logoutCleanups: List<LogoutCleanup>,
+    private val logoutCleanupPorts: List<LogoutCleanupPort>,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -147,7 +147,7 @@ class AuthService(
         // runCatching 이 아니라 Exception 한정 catch 다 — runCatching 은 Throwable 을 잡아
         // OutOfMemoryError 같은 JVM 오류까지 로그로 덮고 로그아웃을 성공으로 내려보낸다.
         // JVM 이 망가졌다는 신호는 best-effort 로 삼킬 대상이 아니라 그대로 전파돼야 한다.
-        logoutCleanups.forEach { cleanup ->
+        logoutCleanupPorts.forEach { cleanup ->
             try {
                 cleanup.cleanUp(userId, device)
             } catch (e: Exception) {

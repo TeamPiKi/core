@@ -21,7 +21,7 @@ class AppleNotificationService(
     private val userDetailRepository: UserDetailRepository,
     private val withdrawalService: WithdrawalService,
     private val refreshTokenStore: RefreshTokenStore,
-    private val sessionRevocationCleanups: List<SessionRevocationCleanup>,
+    private val sessionRevocationCleanupPorts: List<SessionRevocationCleanupPort>,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -61,7 +61,7 @@ class AppleNotificationService(
     // 계정 차원의 동의 철회라 기기 하나가 아니라 전 세션을 끊는다(#893 으로 키가 세션별로 갈렸다).
     private fun terminateSession(userId: UUID) {
         refreshTokenStore.deleteAll(userId)
-        sessionRevocationCleanups.forEach { it.cleanUp(userId) }
+        sessionRevocationCleanupPorts.forEach { it.cleanUp(userId) }
         log.info("Apple consent-revoked 세션 종료 userId={}", userId)
     }
 }

@@ -2,7 +2,7 @@ package com.depromeet.piki.auth.service
 
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
 import com.depromeet.piki.auth.infrastructure.redis.WithdrawnTokenStore
-import com.depromeet.piki.user.service.WithdrawalCleanup
+import com.depromeet.piki.user.service.WithdrawalCleanupPort
 import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.core.Ordered
@@ -13,11 +13,11 @@ import java.util.UUID
 // 다른 정리보다 먼저 돈다. SSE 를 먼저 끊으면 아직 유효한 access token 으로 다시 붙을 수 있다
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @Component
-class WithdrawnTokenCleanup(
+class WithdrawnTokenCleanupAdapter(
     private val refreshTokenStore: RefreshTokenStore,
     private val withdrawnTokenStore: WithdrawnTokenStore,
     private val meterRegistry: MeterRegistry,
-) : WithdrawalCleanup {
+) : WithdrawalCleanupPort {
     private val log = LoggerFactory.getLogger(javaClass)
 
     override fun cleanUp(userId: UUID) {

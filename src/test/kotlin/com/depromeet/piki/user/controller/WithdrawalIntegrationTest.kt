@@ -1,17 +1,17 @@
 package com.depromeet.piki.user.controller
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
-import com.depromeet.piki.auth.service.WithdrawnTokenCleanup
+import com.depromeet.piki.auth.service.WithdrawnTokenCleanupAdapter
 import com.depromeet.piki.giveaway.domain.GiveawayCaptureKey
 import com.depromeet.piki.notification.sse.LocalSseDelivery
 import com.depromeet.piki.notification.sse.SseEmitterRegistry
-import com.depromeet.piki.notification.sse.WithdrawnSseCleanup
+import com.depromeet.piki.notification.sse.WithdrawnSseCleanupAdapter
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubImageStorage
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.service.DefaultProfileImages
-import com.depromeet.piki.user.service.WithdrawalCleanup
+import com.depromeet.piki.user.service.WithdrawalCleanupPort
 import com.depromeet.piki.user.service.WithdrawalService
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
@@ -67,7 +67,7 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
     private lateinit var meterRegistry: io.micrometer.core.instrument.MeterRegistry
 
     @Autowired
-    private lateinit var withdrawalCleanups: List<WithdrawalCleanup>
+    private lateinit var withdrawalCleanupPorts: List<WithdrawalCleanupPort>
 
     @Autowired
     private lateinit var localSseDelivery: LocalSseDelivery
@@ -407,9 +407,9 @@ class WithdrawalIntegrationTest : IntegrationTestSupport() {
     @Test
     fun `탈퇴 정리는 토큰 무효화와 SSE 종료가 이 순서로 가장 먼저 돈다`() {
         // 빈 등록 순서가 우연히 맞아도 통과하지 않게 뒤집은 뒤 정렬한다
-        val ordered = withdrawalCleanups.reversed().sortedWith(AnnotationAwareOrderComparator.INSTANCE)
+        val ordered = withdrawalCleanupPorts.reversed().sortedWith(AnnotationAwareOrderComparator.INSTANCE)
 
-        assertEquals(listOf(WithdrawnTokenCleanup::class, WithdrawnSseCleanup::class), ordered.take(2).map { it::class })
+        assertEquals(listOf(WithdrawnTokenCleanupAdapter::class, WithdrawnSseCleanupAdapter::class), ordered.take(2).map { it::class })
     }
 
     @Test

@@ -1,14 +1,14 @@
 package com.depromeet.piki.friendship.service
 
-import com.depromeet.piki.block.service.BlockedRelationRemover
+import com.depromeet.piki.block.service.BlockedRelationRemovePort
 import com.depromeet.piki.friendship.repository.FriendshipRepository
 import org.springframework.stereotype.Component
 import java.util.UUID
 
 @Component
-class BlockedFriendshipRemover(
+class BlockedFriendshipRemoveAdapter(
     private val friendshipRepository: FriendshipRepository,
-) : BlockedRelationRemover {
+) : BlockedRelationRemovePort {
     override fun removeBetween(
         userId: UUID,
         blockedId: UUID,

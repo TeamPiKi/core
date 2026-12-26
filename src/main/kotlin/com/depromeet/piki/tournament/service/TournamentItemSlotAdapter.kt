@@ -9,7 +9,7 @@ import com.depromeet.piki.tournament.repository.TournamentItemRepository
 import org.springframework.stereotype.Component
 
 @Component
-class TournamentItemSlotPort(
+class TournamentItemSlotAdapter(
     private val tournamentItemRepository: TournamentItemRepository,
 ) : ItemSlotPort {
     override val type: ItemSlotType = ItemSlotType.TOURNAMENT_ITEM

@@ -50,7 +50,7 @@ class WishlistService(
     private val sourcePlatformResolver: SourcePlatformResolver,
     private val tournamentWinnerReader: TournamentWinnerReader,
     private val wishFolderPort: WishFolderPort,
-    private val wishFolderLinker: WishFolderLinker,
+    private val wishFolderLinkPort: WishFolderLinkPort,
 ) {
     private fun WishResult.withSourcePlatform(): WishResult = copy(sourcePlatform = sourcePlatformResolver.resolve(card.sourceLink))
 
@@ -63,7 +63,7 @@ class WishlistService(
     fun registerFromUrl(command: RegisterWishFromUrlCommand): WishResult {
         requireMember(command.userId)
         // 없는 폴더면 한도를 깎기 전에 등록 전체를 거절한다
-        command.folderId?.let { wishFolderLinker.requireOwned(command.userId, it) }
+        command.folderId?.let { wishFolderLinkPort.requireOwned(command.userId, it) }
         wishPersistenceService.linkIfAlreadyRegistered(command)?.let { return it.withSourcePlatform().withFolderIds() }
         wishPersistenceService.rejectIfAlreadyRegistered(command)
         itemRegistrar.accept(command.link, command.userId)
@@ -80,7 +80,7 @@ class WishlistService(
     fun confirmImageRegistration(command: ConfirmWishImageRegistrationCommand): List<WishResult> {
         requireMember(command.userId)
         if (command.imageKeys.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw WishException.invalidImageCount()
-        command.folderId?.let { wishFolderLinker.requireOwned(command.userId, it) }
+        command.folderId?.let { wishFolderLinkPort.requireOwned(command.userId, it) }
         imagePresignService.verifyUploaded(command.imageKeys)
         val results = wishPersistenceService.registerImages(command)
         val foldersByWish = wishFolderPort.folderIdsOf(results.map { it.wish.getId() })
