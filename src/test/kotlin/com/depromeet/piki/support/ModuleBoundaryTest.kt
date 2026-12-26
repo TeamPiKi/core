@@ -9,19 +9,13 @@ import kotlin.test.fail
 /**
  * 모듈(최상위 패키지) 경계를 동결하는 메타 테스트.
  *
- * Spring Modulith 의 `verify()` 는 이미 있던 위반까지 전부 막아 쓰지 않는다. 있던 위반은 아래 두 목록에 적고 새 위반만 막는다.
- * 순환 목록이 비면 `verify()` 전환을 검토한다.
+ * 문서 조립 클래스를 뺀 모듈 순환은 전부 막는다. 다른 모듈의 repository 를 직접 쓰던 곳은 아래 목록에 적고 새로 쓰는 것만 막는다.
+ * Spring Modulith 의 `verify()` 는 다른 모듈의 하위 패키지를 쓰는 것까지 막아 쓰지 않는다.
  *
  * 바이트코드에 타입이 남지 않는 의존(SQL·JPQL 문자열, `const val`, value class)과, 다른 모듈의 엔티티로 자기 repository 를
  * 만드는 우회는 잡지 못한다.
  */
 class ModuleBoundaryTest {
-    /** 순환을 만드는 방향으로 다른 모듈에 의존하는 클래스와 그 모듈. */
-    private val cyclicDependencies =
-        mapOf(
-            "wishlist.service.WishlistService" to setOf("tournament"),
-        )
-
     /** 모듈이 직접 쓰는 다른 모듈의 repository. */
     private val foreignRepositories =
         mapOf(
@@ -81,30 +75,16 @@ class ModuleBoundaryTest {
         )
 
     @Test
-    fun `허용 목록에 없는 의존은 모듈 순환을 만들지 않는다`() {
-        val cycle = shortestCycle(dependenciesOutsideAllowlist)
+    fun `모듈 사이에 순환이 없다`() {
+        val cycle = shortestCycle(dependencies)
 
+        assertTrue(dependencies.isNotEmpty(), "검사할 의존을 하나도 찾지 못했다")
         if (cycle.isNotEmpty()) {
             fail(
                 "모듈 순환이 생겼다. 아래에서 이번에 추가한 의존을 찾아, 부르는 쪽 모듈의 인터페이스나 이벤트로 방향을 뒤집는다:\n" +
                     cycle.joinToString("\n") { (from, to) -> "$from -> $to: ${sourcesOf(from, to)}" },
             )
         }
-    }
-
-    @Test
-    fun `순환 허용 목록에는 지금도 순환을 만드는 의존만 남는다`() {
-        // 풀린 항목을 되돌려 놓고 다음 항목을 판정한다. 따로 판정하면 둘이 함께 만드는 순환을 둘 다 풀린 것으로 본다
-        val remaining = dependenciesOutsideAllowlist.toMutableList()
-        val resolved =
-            cyclicDependencies.pairs().filter { (source, module) ->
-                val allowed = dependencies.filter { it.source == source && it.targetModule == module }
-                val cyclic = allowed.isNotEmpty() && shortestPath(remaining, module, source.substringBefore('.')).isNotEmpty()
-                if (!cyclic) remaining += allowed
-                !cyclic
-            }
-
-        if (resolved.isNotEmpty()) fail("의존이 사라졌거나 순환이 풀린 항목을 cyclicDependencies 에서 지운다: $resolved")
     }
 
     @Test
@@ -143,9 +123,6 @@ class ModuleBoundaryTest {
         }
     }
 
-    private val dependenciesOutsideAllowlist: List<ModuleDependency>
-        get() = dependencies.filterNot { it.targetModule in cyclicDependencies[it.source].orEmpty() }
-
     private val actualForeignRepositories: Set<Pair<String, String>>
         get() = dependencies.filter { it.target.endsWith("Repository") }.map { it.sourceModule to it.target }.toSet()
 
@@ -156,33 +133,26 @@ class ModuleBoundaryTest {
         from: String,
         to: String,
     ): List<String> =
-        dependenciesOutsideAllowlist.filter { it.sourceModule == from && it.targetModule == to }.map { it.source }.distinct()
+        dependencies.filter { it.sourceModule == from && it.targetModule == to }.map { it.source }.distinct()
 
-    private fun shortestCycle(edges: List<ModuleDependency>): List<Pair<String, String>> =
-        edges
-            .map { it.sourceModule }
-            .distinct()
-            .map { shortestPath(edges, it, it) }
-            .filter { it.isNotEmpty() }
-            .minByOrNull { it.size }
-            .orEmpty()
-
-    // from 과 to 가 같으면 그 모듈을 지나는 순환이다
-    private fun shortestPath(
-        edges: List<ModuleDependency>,
-        from: String,
-        to: String,
-    ): List<Pair<String, String>> {
+    private fun shortestCycle(edges: List<ModuleDependency>): List<Pair<String, String>> {
         val targets = edges.groupBy({ it.sourceModule }, { it.targetModule }).mapValues { it.value.toSet() }
+        return targets.keys.mapNotNull { shortestCycleThrough(it, targets) }.minByOrNull { it.size }.orEmpty()
+    }
+
+    private fun shortestCycleThrough(
+        module: String,
+        targets: Map<String, Set<String>>,
+    ): List<Pair<String, String>>? {
         val visited = mutableSetOf<String>()
-        val paths = ArrayDeque(targets[from].orEmpty().map { listOf(from to it) })
+        val paths = ArrayDeque(targets[module].orEmpty().map { listOf(module to it) })
         while (paths.isNotEmpty()) {
             val path = paths.removeFirst()
             val current = path.last().second
-            if (current == to) return path
+            if (current == module) return path
             if (visited.add(current)) targets[current].orEmpty().forEach { paths.add(path + (current to it)) }
         }
-        return emptyList()
+        return null
     }
 
     private data class ModuleDependency(
