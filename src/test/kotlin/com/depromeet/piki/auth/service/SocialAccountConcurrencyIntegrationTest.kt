@@ -104,7 +104,7 @@ class SocialAccountConcurrencyIntegrationTest : IntegrationTestSupport() {
         }
     }
 
-    // 회원의 참여는 게스트 행을 옮기는 UPDATE 가 유니크 키에서 대기하는 것을 본 뒤에 커밋한다. 그래야 첫 시도가 반드시 충돌한다
+    // 회원의 참여는 게스트 행을 옮기는 UPDATE 가 시작된 뒤에 커밋한다. 점유 목록을 이미 읽은 뒤라 첫 시도가 반드시 충돌한다
     @Test
     fun `게스트 플레이를 옮기는 도중 회원이 같은 토너먼트에 참여하면 다시 시도해 나머지 토너먼트를 옮긴다`() {
         val userInfo = OAuthUserInfo(OAuthProvider.GOOGLE, "takeover-${UUID.randomUUID()}", null)
