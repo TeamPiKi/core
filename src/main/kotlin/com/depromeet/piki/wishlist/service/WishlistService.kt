@@ -10,7 +10,6 @@ import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.item.service.ItemRegistrar
 import com.depromeet.piki.item.service.UniqueConflictRetry
 import com.depromeet.piki.product.source.SourcePlatformResolver
-import com.depromeet.piki.tournament.service.TournamentWinnerReader
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.service.UserService
 import com.depromeet.piki.item.service.ItemCard
@@ -48,7 +47,7 @@ class WishlistService(
     private val itemQuotaGuard: ItemQuotaGuard,
     private val userService: UserService,
     private val sourcePlatformResolver: SourcePlatformResolver,
-    private val tournamentWinnerReader: TournamentWinnerReader,
+    private val wishWinnerPort: WishWinnerPort,
     private val wishFolderPort: WishFolderPort,
     private val wishFolderLinkPort: WishFolderLinkPort,
 ) {
@@ -107,7 +106,7 @@ class WishlistService(
         val page = matched.take(size)
         val pageWishes = page.map { it.wish }
         // 우승 칩(#1236) — 이 페이지에 보이는 상품만 한 번에 물어 N+1 을 만들지 않는다
-        val winnersByItem = tournamentWinnerReader.findWinnerTournamentIdsByItem(query.userId, pageWishes.mapNotNull { it.itemId })
+        val winnersByItem = wishWinnerPort.findWinnerTournamentIdsByItem(query.userId, pageWishes.mapNotNull { it.itemId })
         val foldersByWish = wishFolderPort.folderIdsOf(pageWishes.map { it.getId() })
         val entries =
             page.map { positioned ->
@@ -233,7 +232,7 @@ class WishlistService(
         val wish = wishRepository.findById(query.wishId) ?: throw WishException.notFound()
         wish.verifyOwnedBy(query.userId)
         val itemId = wish.itemId
-        val winnerTournamentIds = itemId?.let { tournamentWinnerReader.findWinnerTournamentIdsByItem(query.userId, listOf(it))[it] }.orEmpty()
+        val winnerTournamentIds = itemId?.let { wishWinnerPort.findWinnerTournamentIdsByItem(query.userId, listOf(it))[it] }.orEmpty()
         return WishDetailResult(
             wishResult =
                 WishResult(wish = wish, card = itemCardService.cardOf(wish.cardQuery()), winnerTournamentIds = winnerTournamentIds)
