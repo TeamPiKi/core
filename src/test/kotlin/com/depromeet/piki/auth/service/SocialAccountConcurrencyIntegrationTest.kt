@@ -1,12 +1,30 @@
 package com.depromeet.piki.auth.service
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthProvider
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthUserInfo
 import com.depromeet.piki.support.IntegrationTestSupport
+import com.depromeet.piki.support.runningQueries
+import com.depromeet.piki.support.uuidToBytes
+import com.depromeet.piki.tournament.domain.Tournament
+import com.depromeet.piki.tournament.domain.TournamentUser
+import com.depromeet.piki.tournament.repository.TournamentJpaRepository
+import com.depromeet.piki.tournament.repository.TournamentUserJpaRepository
+import com.depromeet.piki.user.domain.IdentityType
+import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.repository.UserDetailRepository
+import com.depromeet.piki.user.repository.UserJpaRepository
+import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
+import java.time.Duration
+import java.time.LocalDateTime
 import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -28,6 +46,18 @@ class SocialAccountConcurrencyIntegrationTest : IntegrationTestSupport() {
 
     @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
+
+    @Autowired
+    private lateinit var userJpaRepository: UserJpaRepository
+
+    @Autowired
+    private lateinit var tournamentJpaRepository: TournamentJpaRepository
+
+    @Autowired
+    private lateinit var tournamentUserJpaRepository: TournamentUserJpaRepository
+
+    @Autowired
+    private lateinit var transactionManager: PlatformTransactionManager
 
     @Test
     fun `같은 소셜로 동시 첫 로그인해도 한 user 로 합류하고 500 이 터지지 않는다`() {
@@ -73,4 +103,59 @@ class SocialAccountConcurrencyIntegrationTest : IntegrationTestSupport() {
             jdbcTemplate.update("DELETE FROM user_details WHERE social_id = ?", socialId)
         }
     }
+
+    // 회원의 참여는 게스트 행을 옮기는 UPDATE 가 유니크 키에서 대기하는 것을 본 뒤에 커밋한다. 그래야 첫 시도가 반드시 충돌한다
+    @Test
+    fun `게스트 플레이를 옮기는 도중 회원이 같은 토너먼트에 참여하면 다시 시도해 나머지 토너먼트를 옮긴다`() {
+        val userInfo = OAuthUserInfo(OAuthProvider.GOOGLE, "takeover-${UUID.randomUUID()}", null)
+        val memberId = socialAccountService.resolveUser(userInfo, null).id
+        val guestId = UUID.randomUUID()
+        userJpaRepository.save(
+            User(id = guestId, nickname = "승계게스트", profileImage = "https://cdn.example.com/g.jpg", identityType = IdentityType.GUEST),
+        )
+        val (contestedId, otherId) = List(2) { tournamentJpaRepository.save(inviteOpenTournament()).getId() }
+        val guestRows = listOf(contestedId, otherId).map { tournamentUserJpaRepository.save(TournamentUser(it, guestId)).getId() }
+        val logs = ListAppender<ILoggingEvent>().apply { start() }
+        val logger = LoggerFactory.getLogger(SocialAccountService::class.java) as Logger
+        logger.addAppender(logs)
+        val joiner = Executors.newSingleThreadExecutor()
+        try {
+            val memberJoined = CountDownLatch(1)
+            val joining =
+                joiner.submit {
+                    TransactionTemplate(transactionManager).executeWithoutResult {
+                        tournamentUserJpaRepository.saveAndFlush(TournamentUser(contestedId, memberId))
+                        memberJoined.countDown()
+                        await().atMost(Duration.ofSeconds(5)).until { jdbcTemplate.runningQueries("%update tournament_users%") > 0 }
+                    }
+                }
+            assertTrue(memberJoined.await(5, TimeUnit.SECONDS), "회원의 참여가 먼저 들어가야 한다")
+
+            assertEquals(memberId, socialAccountService.resolveUser(userInfo, guestId).id)
+            joining.get(5, TimeUnit.SECONDS)
+
+            val (contestedGuestRow, otherRow) = guestRows.map { tournamentUserJpaRepository.findById(it).orElseThrow() }
+            assertEquals(memberId, otherRow.userId, "경합과 무관한 토너먼트는 회원에게 넘어와야 한다")
+            assertEquals(guestId, contestedGuestRow.userId)
+            assertNotNull(contestedGuestRow.deletedAt, "회원이 참여한 토너먼트의 게스트 행은 접혀야 한다")
+            assertEquals(1, logs.list.count { "참여 경합 → 재시도" in it.formattedMessage })
+        } finally {
+            joiner.shutdownNow()
+            logger.detachAppender(logs)
+            listOf(contestedId, otherId).forEach {
+                jdbcTemplate.update("DELETE FROM tournament_users WHERE tournament_id = ?", it)
+                jdbcTemplate.update("DELETE FROM tournaments WHERE id = ?", it)
+            }
+            jdbcTemplate.update("DELETE FROM user_details WHERE user_id = ?", uuidToBytes(memberId))
+            listOf(memberId, guestId).forEach { jdbcTemplate.update("DELETE FROM users WHERE id = ?", uuidToBytes(it)) }
+        }
+    }
+
+    private fun inviteOpenTournament() =
+        Tournament(
+            ownerTournamentUserId = 0L,
+            name = "승계 경합",
+            inviteCode = UUID.randomUUID().toString().take(6),
+            inviteExpiresAt = LocalDateTime.now().plusHours(1),
+        )
 }
