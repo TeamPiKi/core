@@ -3,15 +3,20 @@ package com.depromeet.piki.folder.service
 import com.depromeet.piki.folder.domain.Folder
 import com.depromeet.piki.folder.domain.FolderContents
 import com.depromeet.piki.folder.domain.FolderException
-import com.depromeet.piki.folder.domain.FolderName
 import com.depromeet.piki.folder.domain.FolderWish
-import com.depromeet.piki.folder.domain.FolderWishIds
 import com.depromeet.piki.folder.domain.FolderWishSelection
 import com.depromeet.piki.folder.repository.FolderRepository
 import com.depromeet.piki.folder.repository.FolderWishRepository
+import com.depromeet.piki.folder.service.dto.ChangeFolderVisibilityCommand
+import com.depromeet.piki.folder.service.dto.CreateFolderCommand
+import com.depromeet.piki.folder.service.dto.DeleteFolderCommand
 import com.depromeet.piki.folder.service.dto.FolderMoveResult
 import com.depromeet.piki.folder.service.dto.FolderResult
 import com.depromeet.piki.folder.service.dto.FolderWishCountResult
+import com.depromeet.piki.folder.service.dto.MoveFolderWishesCommand
+import com.depromeet.piki.folder.service.dto.PutFolderWishesCommand
+import com.depromeet.piki.folder.service.dto.RenameFolderCommand
+import com.depromeet.piki.folder.service.dto.TakeOutFolderWishesCommand
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.service.UserService
 import com.depromeet.piki.wishlist.domain.WishException
@@ -42,12 +47,9 @@ class FolderService(
     }
 
     @Transactional
-    fun create(
-        userId: UUID,
-        name: FolderName,
-    ): FolderResult {
-        requireMemberForUpdate(userId)
-        val folder = folderRepository.save(Folder(userId = userId, name = name))
+    fun create(command: CreateFolderCommand): FolderResult {
+        requireMemberForUpdate(command.userId)
+        val folder = folderRepository.save(Folder(userId = command.userId, name = command.name))
         return FolderResult(folder = folder, wishCount = 0, coverImageUrls = emptyList())
     }
 
@@ -58,88 +60,64 @@ class FolderService(
     }
 
     @Transactional
-    fun rename(
-        userId: UUID,
-        folderId: Long,
-        name: FolderName,
-    ): FolderResult {
-        requireMemberForUpdate(userId)
-        val folder = folderRepository.findOwnedForUpdate(folderId, userId) ?: throw FolderException.notFound()
-        folder.rename(name)
+    fun rename(command: RenameFolderCommand): FolderResult {
+        requireMemberForUpdate(command.userId)
+        val folder = folderRepository.findOwnedForUpdate(command.folderId, command.userId) ?: throw FolderException.notFound()
+        folder.rename(command.name)
         return resultsOf(listOf(folder)).single()
     }
 
     @Transactional
-    fun changeVisibility(
-        userId: UUID,
-        folderId: Long,
-        isPublic: Boolean,
-    ): FolderResult {
-        requireMemberForUpdate(userId)
-        val folder = folderRepository.findOwnedForUpdate(folderId, userId) ?: throw FolderException.notFound()
-        folder.changeVisibility(isPublic)
+    fun changeVisibility(command: ChangeFolderVisibilityCommand): FolderResult {
+        requireMemberForUpdate(command.userId)
+        val folder = folderRepository.findOwnedForUpdate(command.folderId, command.userId) ?: throw FolderException.notFound()
+        folder.changeVisibility(command.isPublic)
         return resultsOf(listOf(folder)).single()
     }
 
     // 폴더와 연결만 지운다. 위시는 전체 위시에 남는다
     @Transactional
-    fun delete(
-        userId: UUID,
-        folderId: Long,
-    ) {
-        requireMemberForUpdate(userId)
-        val folder = folderRepository.findOwnedForUpdate(folderId, userId) ?: throw FolderException.notFound()
+    fun delete(command: DeleteFolderCommand) {
+        requireMemberForUpdate(command.userId)
+        val folder = folderRepository.findOwnedForUpdate(command.folderId, command.userId) ?: throw FolderException.notFound()
         folderWishRepository.deleteAllByFolderId(folder.getId())
         folder.delete()
     }
 
     @Transactional
-    fun putWishes(
-        userId: UUID,
-        folderId: Long,
-        wishIds: FolderWishIds,
-    ): FolderWishCountResult {
-        requireMemberForUpdate(userId)
-        val folder = folderRepository.findOwnedForUpdate(folderId, userId) ?: throw FolderException.notFound()
-        verifyLiveWishesOf(userId, wishIds.values)
-        val adding = contentsOf(folder).put(wishIds.values)
+    fun putWishes(command: PutFolderWishesCommand): FolderWishCountResult {
+        requireMemberForUpdate(command.userId)
+        val folder = folderRepository.findOwnedForUpdate(command.folderId, command.userId) ?: throw FolderException.notFound()
+        verifyLiveWishesOf(command.userId, command.wishIds.values)
+        val adding = contentsOf(folder).put(command.wishIds.values)
         folderWishRepository.saveAll(adding.map { FolderWish(folderId = folder.getId(), wishId = it) })
         return countOf(folder)
     }
 
     // 폴더에서만 빠진다. 위시는 지워지지 않는다. 전체 선택이면 폴더의 연결을 전부 지운다(개수 제한 없음)
     @Transactional
-    fun takeOutWishes(
-        userId: UUID,
-        folderId: Long,
-        selection: FolderWishSelection,
-    ): FolderWishCountResult {
-        requireMemberForUpdate(userId)
-        val folder = folderRepository.findOwnedForUpdate(folderId, userId) ?: throw FolderException.notFound()
-        when (selection) {
+    fun takeOutWishes(command: TakeOutFolderWishesCommand): FolderWishCountResult {
+        requireMemberForUpdate(command.userId)
+        val folder = folderRepository.findOwnedForUpdate(command.folderId, command.userId) ?: throw FolderException.notFound()
+        when (command.selection) {
             FolderWishSelection.All -> folderWishRepository.deleteAllByFolderId(folder.getId())
-            is FolderWishSelection.Ids -> folderWishRepository.deleteByFolderIdAndWishIds(folder.getId(), contentsOf(folder).takeOut(selection.ids.values))
+            is FolderWishSelection.Ids -> folderWishRepository.deleteByFolderIdAndWishIds(folder.getId(), contentsOf(folder).takeOut(command.selection.ids.values))
         }
         return countOf(folder)
     }
 
     // 빼기와 넣기를 한 트랜잭션에서 끝내 "두 폴더에 다 있음" 이나 "어디에도 없음" 이 남지 않는다
     @Transactional
-    fun moveWishes(
-        userId: UUID,
-        folderId: Long,
-        targetFolderId: Long,
-        selection: FolderWishSelection,
-    ): FolderMoveResult {
-        requireMemberForUpdate(userId)
+    fun moveWishes(command: MoveFolderWishesCommand): FolderMoveResult {
+        requireMemberForUpdate(command.userId)
         // 두 폴더를 같은 순서로 잠가 반대 방향 이동이 동시에 와도 서로를 기다리며 멈추지 않게 한다
         val locked =
-            listOf(folderId, targetFolderId).distinct().sorted().associateWith {
-                folderRepository.findOwnedForUpdate(it, userId) ?: throw FolderException.notFound()
+            listOf(command.folderId, command.targetFolderId).distinct().sorted().associateWith {
+                folderRepository.findOwnedForUpdate(it, command.userId) ?: throw FolderException.notFound()
             }
-        val source = locked.getValue(folderId)
-        val target = locked.getValue(targetFolderId)
-        val moving = movingWishIds(userId, source, selection)
+        val source = locked.getValue(command.folderId)
+        val target = locked.getValue(command.targetFolderId)
+        val moving = movingWishIds(command.userId, source, command.selection)
         val move = contentsOf(source).moveTo(contentsOf(target), moving)
         folderWishRepository.deleteByFolderIdAndWishIds(source.getId(), move.takeOut)
         folderWishRepository.saveAll(move.putIntoTarget.map { FolderWish(folderId = target.getId(), wishId = it) })

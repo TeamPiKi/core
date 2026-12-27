@@ -1,9 +1,8 @@
 package com.depromeet.piki.userreport.service
 
-import com.depromeet.piki.userreport.domain.ReportReason
+import com.depromeet.piki.userreport.service.dto.ReportUserCommand
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
-import java.util.UUID
 
 /**
  * 사용자 신고(#1291).
@@ -31,14 +30,9 @@ class UserReportService(
      * 알림 실패는 삼킨다. 신고는 이미 저장됐고, 운영이 알림을 못 받는 것과 사용자의 신고가 실패하는 것은
      * 무게가 다르다.
      */
-    fun report(
-        reporterId: UUID,
-        reportedId: UUID,
-        reason: ReportReason,
-        detail: String?,
-    ) {
-        val notification = persistence.saveAndBlock(reporterId, reportedId, reason, detail)
+    fun report(command: ReportUserCommand) {
+        val notification = persistence.saveAndBlock(command)
         runCatching { reportNotifier.notify(notification) }
-            .onFailure { log.warn("신고 알림 전달 실패 reportedId={}", reportedId, it) }
+            .onFailure { log.warn("신고 알림 전달 실패 reportedId={}", command.reportedId, it) }
     }
 }

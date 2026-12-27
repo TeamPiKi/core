@@ -4,7 +4,9 @@ import com.depromeet.piki.block.domain.UserBlock
 import com.depromeet.piki.block.domain.UserBlockException
 import com.depromeet.piki.block.repository.UserBlockRepository
 import com.depromeet.piki.block.service.dto.BlockListResult
+import com.depromeet.piki.block.service.dto.BlockUserCommand
 import com.depromeet.piki.block.service.dto.BlockedUserResult
+import com.depromeet.piki.block.service.dto.UnblockUserCommand
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -40,18 +42,15 @@ class UserBlockService(
      * 상대가 없거나 탈퇴했으면 404 다 — 탈퇴를 409 로 알리면 그 계정이 있었다는 사실이 드러난다(#1288 과 같은 판단).
      */
     @Transactional
-    fun block(
-        userId: UUID,
-        blockedId: UUID,
-    ) {
-        if (userId == blockedId) throw UserBlockException.selfNotAllowed()
-        val locked = userService.lockPairForUpdate(userId, blockedId)
-        requireMember(locked[userId] ?: throw UserException.notFound())
-        requireActiveTarget(locked[blockedId])
+    fun block(command: BlockUserCommand) {
+        if (command.userId == command.blockedId) throw UserBlockException.selfNotAllowed()
+        val locked = userService.lockPairForUpdate(command.userId, command.blockedId)
+        requireMember(locked[command.userId] ?: throw UserException.notFound())
+        requireActiveTarget(locked[command.blockedId])
         // 친구 끊기는 차단이 이미 걸려 있어도 돌린다 — 1회차와 2회차의 결과 상태가 같아야 멱등이다
-        blockedRelationRemovePorts.forEach { it.removeBetween(userId, blockedId) }
-        if (userBlockRepository.exists(userId, blockedId)) return
-        userBlockRepository.save(UserBlock(userId = userId, blockedId = blockedId))
+        blockedRelationRemovePorts.forEach { it.removeBetween(command.userId, command.blockedId) }
+        if (userBlockRepository.exists(command.userId, command.blockedId)) return
+        userBlockRepository.save(UserBlock(userId = command.userId, blockedId = command.blockedId))
     }
 
     /**
@@ -63,12 +62,9 @@ class UserBlockService(
      * 상대의 존재를 확인하지 않는다 — 이미 탈퇴한 사람에 대한 차단도 거둘 수 있어야 한다.
      */
     @Transactional
-    fun unblock(
-        userId: UUID,
-        blockedId: UUID,
-    ) {
-        requireMember(userService.findActiveById(userId))
-        userBlockRepository.delete(userId, blockedId)
+    fun unblock(command: UnblockUserCommand) {
+        requireMember(userService.findActiveById(command.userId))
+        userBlockRepository.delete(command.userId, command.blockedId)
     }
 
     /**

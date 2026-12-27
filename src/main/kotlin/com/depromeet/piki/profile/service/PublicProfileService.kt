@@ -9,6 +9,8 @@ import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.product.source.SourcePlatformResolver
 import com.depromeet.piki.profile.domain.ProfileExposure
 import com.depromeet.piki.profile.domain.ProfileRelation
+import com.depromeet.piki.profile.service.dto.GetProfileQuery
+import com.depromeet.piki.profile.service.dto.GetPublicFolderQuery
 import com.depromeet.piki.profile.service.dto.PublicFolderDetailResult
 import com.depromeet.piki.profile.service.dto.PublicFolderSummaryResult
 import com.depromeet.piki.profile.service.dto.PublicProfileResult
@@ -51,26 +53,23 @@ class PublicProfileService(
      * 가르면 "저 사람이 나를 차단했다" 가 드러난다. 반대로 내가 차단한 경우는 내가 한 일이라 숨기지 않는다.
      */
     @Transactional(readOnly = true)
-    fun getProfile(
-        viewerId: UUID?,
-        ownerId: UUID,
-    ): PublicProfileResult {
-        val owner = activeOwner(ownerId)
-        val relation = relationOf(viewerId, ownerId)
+    fun getProfile(query: GetProfileQuery): PublicProfileResult {
+        val owner = activeOwner(query.ownerId)
+        val relation = relationOf(query.viewerId, query.ownerId)
         val exposure =
             ProfileExposure.of(
-                viewerId = viewerId,
-                ownerId = ownerId,
+                viewerId = query.viewerId,
+                ownerId = query.ownerId,
                 isOwnerProfilePublic = owner.isProfilePublic,
-                isBlocked = relation == ProfileRelation.BLOCKED || blockedMe(viewerId, ownerId),
+                isBlocked = relation == ProfileRelation.BLOCKED || blockedMe(query.viewerId, query.ownerId),
             )
         // 아무것도 못 보는 사람이면 폴더를 읽지 않고 끝낸다. **가드가 아니라 질의 절약이다** —
         // 아래 publicFoldersOf 의 필터가 같은 판정을 이미 하므로, 이 줄을 지워도 응답은 같다(실측).
         // 공개 폴더 하나라도 볼 수 있는지가 곧 "가려짐" 의 반대다. 상대가 나를 차단한 경우도 비공개 프로필과 같은 true 라 차단이 드러나지 않는다
         val foldersHidden = !exposure.canSeeFolder(isFolderPublic = true)
-        val folders = if (foldersHidden) emptyList() else publicFoldersOf(ownerId, exposure)
+        val folders = if (foldersHidden) emptyList() else publicFoldersOf(query.ownerId, exposure)
         return PublicProfileResult(
-            userId = ownerId,
+            userId = query.ownerId,
             nickname = owner.nickname,
             profileImage = owner.profileImage,
             relation = relation,
@@ -89,23 +88,19 @@ class PublicProfileService(
      * 있는지**는 내려보내지 않는다 — 주인의 비공개 폴더 id 가 보는 사람에게 드러나기 때문이다.
      */
     @Transactional(readOnly = true)
-    fun getPublicFolder(
-        viewerId: UUID?,
-        ownerId: UUID,
-        folderId: Long,
-    ): PublicFolderDetailResult {
-        val owner = activeOwner(ownerId)
+    fun getPublicFolder(query: GetPublicFolderQuery): PublicFolderDetailResult {
+        val owner = activeOwner(query.ownerId)
         val exposure =
             ProfileExposure.of(
-                viewerId = viewerId,
-                ownerId = ownerId,
+                viewerId = query.viewerId,
+                ownerId = query.ownerId,
                 isOwnerProfilePublic = owner.isProfilePublic,
-                isBlocked = blockedEitherWay(viewerId, ownerId),
+                isBlocked = blockedEitherWay(query.viewerId, query.ownerId),
             )
-        val folder = folderRepository.findOwned(folderId, ownerId) ?: throw UserException.notFound()
+        val folder = folderRepository.findOwned(query.folderId, query.ownerId) ?: throw UserException.notFound()
         if (!exposure.canSeeFolder(folder.isPublic)) throw UserException.notFound()
 
-        val wishIds = folderWishRepository.findWishIdsByFolderId(folderId)
+        val wishIds = folderWishRepository.findWishIdsByFolderId(query.folderId)
         val wishes = wishRepository.findAllByIds(wishIds).filter { it.isActive() }
         val cards = itemCardService.cardsOf(wishes.map { it.cardQuery() })
         return PublicFolderDetailResult(
@@ -120,7 +115,7 @@ class PublicProfileService(
                         sourcePlatform = sourcePlatformResolver.resolve(card.sourceLink),
                     )
                 },
-            savedWishIdByItemId = savedWishIdByItemId(viewerId, wishes.mapNotNull { it.itemId }),
+            savedWishIdByItemId = savedWishIdByItemId(query.viewerId, wishes.mapNotNull { it.itemId }),
         )
     }
 

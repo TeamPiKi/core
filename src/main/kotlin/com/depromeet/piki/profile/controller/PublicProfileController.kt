@@ -4,6 +4,8 @@ import com.depromeet.piki.common.response.ApiResponseBody
 import com.depromeet.piki.profile.controller.dto.PublicFolderDetailResponse
 import com.depromeet.piki.profile.controller.dto.PublicProfileResponse
 import com.depromeet.piki.profile.service.PublicProfileService
+import com.depromeet.piki.profile.service.dto.GetProfileQuery
+import com.depromeet.piki.profile.service.dto.GetPublicFolderQuery
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -21,8 +23,10 @@ class PublicProfileController(
         // permitAll — 토큰이 있으면 principal 이 채워지고, 없으면 null(비로그인)
         @AuthenticationPrincipal viewerId: UUID?,
         @PathVariable userId: UUID,
-    ): ApiResponseBody<PublicProfileResponse> =
-        ApiResponseBody.ok(PublicProfileResponse.from(publicProfileService.getProfile(viewerId, userId)))
+    ): ApiResponseBody<PublicProfileResponse> {
+        val profile = publicProfileService.getProfile(GetProfileQuery(viewerId = viewerId, ownerId = userId))
+        return ApiResponseBody.ok(PublicProfileResponse.from(profile))
+    }
 
     @GetMapping("/{userId}/folders/{folderId}")
     override fun getPublicFolder(
@@ -30,7 +34,7 @@ class PublicProfileController(
         @PathVariable userId: UUID,
         @PathVariable folderId: Long,
     ): ApiResponseBody<PublicFolderDetailResponse> {
-        val detail = publicProfileService.getPublicFolder(viewerId, userId, folderId)
+        val detail = publicProfileService.getPublicFolder(GetPublicFolderQuery(viewerId = viewerId, ownerId = userId, folderId = folderId))
         return ApiResponseBody.ok(PublicFolderDetailResponse.from(detail))
     }
 }
