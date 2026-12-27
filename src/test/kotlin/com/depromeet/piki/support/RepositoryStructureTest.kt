@@ -90,20 +90,41 @@ class RepositoryStructureTest {
 
     @Test
     fun `저장소 구현체는 RepositoryImpl 로 끝나고 같은 이름의 인터페이스를 구현한다`() {
-        val beans = classes.filter { it.isAnnotatedWith(RepositoryBean::class.java) }
         val actual =
-            beans
+            repositoryBeans
                 .filterNot { bean ->
                     bean.shortName.endsWith("RepositoryImpl") &&
                         bean.rawInterfaces.any { it.shortName == bean.shortName.removeSuffix("Impl") }
                 }.map { it.shortName }
                 .toSet()
 
-        assertTrue(beans.isNotEmpty(), "검사할 구현체를 하나도 찾지 못했다")
+        assertTrue(repositoryBeans.isNotEmpty(), "검사할 구현체를 하나도 찾지 못했다")
         assertEquals(withoutInterface, actual, "XxxRepository 인터페이스와 XxxRepositoryImpl 로 나눈다. 이미 나눈 항목은 withoutInterface 에서 지운다")
     }
 
+    @Test
+    fun `저장소 구현체는 직접 주입받지 않는다`() {
+        val injected =
+            repositoryBeans
+                .filterNot { it.shortName in withoutInterface }
+                .flatMap { bean -> bean.directDependenciesToSelf.map { it.originClass.shortName to bean.shortName } }
+                .filterNot { (user, bean) -> user == bean }
+                .distinct()
+
+        assertEquals(emptyList(), injected, "구현체 대신 XxxRepository 인터페이스를 주입받는다")
+    }
+
+    @Test
+    fun `SQL 을 직접 쓰는 클래스는 저장소 구현체다`() {
+        val sqlUsers =
+            classes.filter { type -> type.directDependenciesFromSelf.any { it.targetClass.packageName.startsWith(JDBC_PACKAGE) } }
+
+        assertTrue(sqlUsers.isNotEmpty(), "검사할 클래스를 하나도 찾지 못했다")
+        assertEquals(emptyList(), sqlUsers.map { it.shortName }.distinct() - repositoryBeans.map { it.shortName }.toSet())
+    }
+
     companion object {
+        private const val JDBC_PACKAGE = "org.springframework.jdbc.core"
         private const val BASE_PACKAGE = "com.depromeet.piki."
 
         // JUnit 은 테스트마다 인스턴스를 새로 만들어, 클래스 스캔을 한 번만 하려고 companion 에 둔다
@@ -114,6 +135,8 @@ class RepositoryStructureTest {
         private val springDataRepositories: List<JavaClass> by lazy {
             classes.filter { it.isInterface && it.isAssignableTo(SpringDataRepository::class.java) }
         }
+
+        private val repositoryBeans: List<JavaClass> by lazy { classes.filter { it.isAnnotatedWith(RepositoryBean::class.java) } }
 
         private val JavaClass.shortName: String
             get() = name.removePrefix(BASE_PACKAGE).substringBefore('$')

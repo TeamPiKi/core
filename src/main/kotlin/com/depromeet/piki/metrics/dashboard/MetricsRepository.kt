@@ -3,6 +3,8 @@ package com.depromeet.piki.metrics.dashboard
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+// 운영 통계 집계 전용 읽기 저장소. from·to 는 UTC 이고 구간은 [from, to) 다. 서비스가 조회 구간(KST)을 변환해 넘긴다.
+// exclude=true 면 개발진(developers)을 뺀다.
 interface MetricsRepository {
     fun countActiveUsersBefore(
         from: LocalDateTime,
@@ -144,3 +146,11 @@ interface MetricsRepository {
         exclude: Boolean,
     ): Long
 }
+
+// 파싱 출처별 집계 결과 — 위시(등록+새로고침) vs 토너먼트(전용 아이템), 각 READY/FAILED.
+data class ParsingBySource(
+    val wishReady: Long,
+    val wishFailed: Long,
+    val tournamentReady: Long,
+    val tournamentFailed: Long,
+)

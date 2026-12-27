@@ -6,9 +6,7 @@ import java.sql.Timestamp
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-// 운영 통계 집계 전용 읽기 저장소. 모든 시각 컬럼(created_at 등)은 JVM 기본 TZ(UTC)로 저장되므로, 서비스가 조회 구간(KST)을
-// UTC LocalDateTime(from·to)으로 변환해 넘긴다. "구간 내"는 [from, to), "구간 전"은 < from. KST 시간대별 집계는 created_at 에
-// +9h 를 더해 버킷팅한다. user_daily_activity.active_date 만은 이미 KST 날짜로 적재돼 그대로 쓴다.
+// KST 시간대별 집계는 created_at 에 +9h 를 더해 버킷팅한다. user_daily_activity.active_date 만은 이미 KST 날짜로 적재돼 그대로 쓴다.
 //
 // 개발진(내부 유저) 제외 토글: per-user 집계는 exclude=true 일 때 developers 명단을 NOT IN 으로 뺀다(/admin/metrics 토글, 기본 제외).
 // developers 는 개발진 user_id 를 보관한다(이메일은 user_details 에 있으니 중복 저장 안 함 — 넣을 때 이메일로 1회 해석).
@@ -406,11 +404,3 @@ class MetricsRepositoryImpl(
         private const val DEVELOPER_IDS = "SELECT user_id FROM developers"
     }
 }
-
-// 파싱 출처별 집계 결과 — 위시(등록+새로고침) vs 토너먼트(전용 아이템), 각 READY/FAILED.
-data class ParsingBySource(
-    val wishReady: Long,
-    val wishFailed: Long,
-    val tournamentReady: Long,
-    val tournamentFailed: Long,
-)
