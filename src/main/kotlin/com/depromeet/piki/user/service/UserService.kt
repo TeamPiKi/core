@@ -7,6 +7,8 @@ import com.depromeet.piki.user.event.UserCreated
 import com.depromeet.piki.user.event.UserProfileHidden
 import com.depromeet.piki.user.repository.UserDetailRepository
 import com.depromeet.piki.user.repository.UserRepository
+import com.depromeet.piki.user.service.dto.UpdateProfileCommand
+import com.depromeet.piki.user.service.dto.UpdateProfileImageCommand
 import com.depromeet.piki.user.service.dto.UserProfileResult
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
@@ -240,7 +242,7 @@ class UserService(
         return userRepository.findByIds(userIds).filter { it.isActive() }
     }
 
-    // 두 사용자 행을 함께 잠근다(#1288 친구 추가). 활성 판정은 하지 않고 찾은 것만 돌려준다 —
+    // 여러 사용자 행을 함께 잠근다(#1288 친구 추가). 활성 판정은 하지 않고 찾은 것만 돌려준다 —
     // 같은 "탈퇴함" 이라도 경로마다 응답이 달라서다(요청자 본인은 409, 상대는 404).
     // 없는 id 는 결과에 없다.
     //
@@ -248,12 +250,9 @@ class UserService(
     // 탈퇴 cascade 도 user 행을 먼저 잠그므로 이 순서와 맞물린다.
     //
     // 반드시 트랜잭션 안에서 호출한다 — 락은 트랜잭션 경계까지만 유지된다.
-    fun lockPairForUpdate(
-        first: UUID,
-        second: UUID,
-    ): Map<UUID, User> {
+    fun lockAllForUpdate(userIds: Set<UUID>): Map<UUID, User> {
         checkInTransaction()
-        return userRepository.findAllByIdsForUpdate(setOf(first, second)).associateBy { it.id }
+        return userRepository.findAllByIdsForUpdate(userIds).associateBy { it.id }
     }
 
     // 잠긴 활성 조회 — 활성 확인과 쓰기를 같은 트랜잭션에서 원자화해야 하는 쓰기 경로 전용(#776).
@@ -305,10 +304,7 @@ class UserService(
     // 담당하고, 이 메서드는 그 뒤에 남는 판정이 없음을 뜻한다. 앱이 호출을 멈추면 엔드포인트째 제거한다.
     //
     // DB 를 보지 않으므로 @Transactional 도 두지 않는다.
-    fun isNicknameAvailable(
-        nickname: String,
-        userId: UUID?,
-    ): Boolean {
+    fun isNicknameAvailable(nickname: String): Boolean {
         User.checkNicknameFormat(nickname)
         return true
     }
@@ -317,48 +313,40 @@ class UserService(
     // "닉네임은 됐는데 이미지는 실패" 같은 부분 성공을 막는다. 이미지 S3 업로드(외부 호출)는 ProfileUpdateService 가
     // 트랜잭션 밖에서 끝낸 뒤 그 결과 URL 만 여기로 위임한다 (## 트랜잭션 경계 — 외부 호출은 트랜잭션 밖).
     @Transactional
-    fun updateProfile(
-        userId: UUID,
-        nickname: String?,
-        profileImageUrl: String?,
-        isProfilePublic: Boolean? = null,
-    ): User {
-        val user = findActiveByIdForUpdate(userId)
+    fun updateProfile(command: UpdateProfileCommand): User {
+        val user = findActiveByIdForUpdate(command.userId)
         // 무엇이 바뀌었는지만 남긴다 — 닉네임 원문은 PII 라 값이 아니라 "어떤 필드가 변경됐나"만 로깅한다.
         val changedFields =
             buildList {
                 // 게스트 거절(403)이 닉네임 변경보다 먼저 나도록 맨 앞에 둔다
-                isProfilePublic?.let {
+                command.isProfilePublic?.let {
                     val wasPublic = user.isProfilePublic
                     user.changeProfileVisibility(it)
-                    if (wasPublic && !it) eventPublisher.publishEvent(UserProfileHidden(userId))
+                    if (wasPublic && !it) eventPublisher.publishEvent(UserProfileHidden(command.userId))
                     add("isProfilePublic")
                 }
-                nickname?.let {
+                command.nickname?.let {
                     // 중복 검사가 없다(#1287) — 같은 닉네임을 여러 사람이 쓸 수 있다. 형식·예약 접두사는 updateNickname 이 본다.
                     user.updateNickname(it)
                     add("nickname")
                 }
-                profileImageUrl?.let {
+                command.profileImageUrl?.let {
                     user.updateProfileImage(it)
                     add("profileImage")
                 }
             }
         // 닉네임에 유일 제약이 없어(#1287) 검사와 저장 사이의 race 창도 사라졌다. 충돌 변환 없이 그대로 저장한다.
         val saved = userRepository.save(user)
-        log.info("내 정보 수정 userId={} 변경필드={}", userId, changedFields)
+        log.info("내 정보 수정 userId={} 변경필드={}", command.userId, changedFields)
         return saved
     }
 
     // 소셜 가입/연동 시 provider 가 준 프로필 이미지 URL 영속화만 담당하는 짧은 트랜잭션 (SocialAccountWriter 전용).
     // 내 정보 수정(PATCH /me) 경로는 ProfileUpdateService → updateProfile 로 가며, 이 메서드는 닉네임과 무관한 auth 경로다.
     @Transactional
-    fun updateProfileImageUrl(
-        userId: UUID,
-        profileImageUrl: String,
-    ): User {
-        val user = findActiveByIdForUpdate(userId)
-        user.updateProfileImage(profileImageUrl)
+    fun updateProfileImageUrl(command: UpdateProfileImageCommand): User {
+        val user = findActiveByIdForUpdate(command.userId)
+        user.updateProfileImage(command.profileImageUrl)
         return userRepository.save(user)
     }
 

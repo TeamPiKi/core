@@ -39,7 +39,7 @@ class FriendshipService(
      *  - 같은 A→B 요청 둘이 동시에 `exists=false` 를 읽으면 뒤쪽 INSERT 가 유니크 위반으로 떨어져,
      *    멱등이어야 할 재요청이 오류를 받는다.
      *
-     * 잠금 순서는 [UserService.lockPairForUpdate] 가 id 오름차순으로 고정한다 — A→B 와 B→A 가 동시에
+     * 잠금 순서는 [UserService.lockAllForUpdate] 가 id 오름차순으로 고정한다 — A→B 와 B→A 가 동시에
      * 와도 교착하지 않는다. 탈퇴 cascade 도 user 행을 먼저 잠그므로 그쪽과도 맞물린다.
      *
      * save 를 try/catch 로 감싸 중복만 삼키는 방법은 쓰지 않는다. 같은 트랜잭션에서 난 예외가 트랜잭션을
@@ -56,7 +56,7 @@ class FriendshipService(
     fun add(command: AddFriendCommand) {
         // 잠그기 전에 거른다 — 자기 자신이면 잠글 쌍이 아니고, 입력만 보고 판정할 수 있다
         if (command.userId == command.friendId) throw FriendshipException.selfNotAllowed()
-        val locked = userService.lockPairForUpdate(command.userId, command.friendId)
+        val locked = userService.lockAllForUpdate(setOf(command.userId, command.friendId))
         requireMember(locked[command.userId] ?: throw UserException.notFound())
         requireActiveTarget(locked[command.friendId])
         // 차단은 부재·탈퇴와 같은 404 로 묶는다. 위 KDoc 참고

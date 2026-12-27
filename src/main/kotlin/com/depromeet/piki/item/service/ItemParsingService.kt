@@ -10,6 +10,7 @@ import com.depromeet.piki.item.event.ItemParsingIncomplete
 import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemRepository
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
+import com.depromeet.piki.item.service.dto.ApplyExtractedCommand
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.service.ProductSnapshot
 import org.slf4j.LoggerFactory
@@ -29,12 +30,9 @@ class ItemParsingService(
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Transactional
-    fun applyExtracted(
-        requestId: Long,
-        extracted: ProductSnapshot,
-    ): ExtractionSettlement {
-        val request = itemParseRequestRepository.findInProgressForUpdate(requestId) ?: return ExtractionSettlement.Superseded
-        return settleExtracted(request, extracted)
+    fun applyExtracted(command: ApplyExtractedCommand): ExtractionSettlement {
+        val request = itemParseRequestRepository.findInProgressForUpdate(command.requestId) ?: return ExtractionSettlement.Superseded
+        return settleExtracted(request, command.extracted)
     }
 
     @Transactional

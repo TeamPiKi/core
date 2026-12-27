@@ -4,6 +4,8 @@ import com.depromeet.piki.common.response.ApiResponseBody
 import com.depromeet.piki.notification.fcm.controller.dto.FcmDeviceUnregisterRequest
 import com.depromeet.piki.notification.fcm.controller.dto.FcmTokenRegisterRequest
 import com.depromeet.piki.notification.fcm.service.UserDeviceService
+import com.depromeet.piki.notification.fcm.service.dto.RegisterDeviceCommand
+import com.depromeet.piki.notification.fcm.service.dto.UnregisterDeviceCommand
 import jakarta.validation.Valid
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -23,7 +25,7 @@ class FcmTokenController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: FcmTokenRegisterRequest,
     ): ApiResponseBody<Unit> {
-        userDeviceService.register(userId = userId, deviceId = request.deviceId, fcmToken = request.token)
+        userDeviceService.register(RegisterDeviceCommand(userId = userId, deviceId = request.deviceId, fcmToken = request.token))
         return ApiResponseBody.ok()
     }
 
@@ -32,7 +34,7 @@ class FcmTokenController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: FcmDeviceUnregisterRequest,
     ): ApiResponseBody<Unit> {
-        userDeviceService.unregister(userId = userId, deviceId = request.deviceId)
+        userDeviceService.unregister(UnregisterDeviceCommand(userId = userId, deviceId = request.deviceId))
         return ApiResponseBody.ok()
     }
 }

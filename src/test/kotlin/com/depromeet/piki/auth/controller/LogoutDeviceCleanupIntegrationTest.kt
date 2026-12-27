@@ -4,6 +4,7 @@ import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
 import com.depromeet.piki.auth.service.AuthService
 import com.depromeet.piki.auth.service.LogoutCleanupPort
+import com.depromeet.piki.auth.service.dto.LogoutCommand
 import com.depromeet.piki.auth.web.DeviceCookie
 import com.depromeet.piki.notification.fcm.controller.dto.FcmTokenRegisterRequest
 import com.depromeet.piki.notification.fcm.repository.UserDeviceRepository
@@ -154,7 +155,7 @@ class LogoutDeviceCleanupIntegrationTest : IntegrationTestSupport() {
                 }
             }
 
-        AuthService(userService, jwtProvider, refreshTokenStore, listOf(failing, recording)).logout(userId, refreshToken, "device-1")
+        AuthService(userService, jwtProvider, refreshTokenStore, listOf(failing, recording)).logout(LogoutCommand(userId, refreshToken, "device-1"))
 
         assertNull(refreshTokenStore.get(userId, sessionId), "세션이 남아 있다")
         assertEquals(listOf("device-1"), cleaned)

@@ -41,9 +41,10 @@ class MetricsController(
         @RequestParam(defaultValue = "true") excludeInternal: Boolean,
         model: Model,
     ): String {
-        val range = metricsService.resolveRange(preset, from, to)
-        model.addAttribute("snapshot", metricsService.snapshot(range.from, range.to, excludeInternal))
-        model.addAttribute("comparison", metricsService.compareWithPrevious(range.from, range.to, excludeInternal))
+        val range = metricsService.resolveRange(ResolveMetricsRangeQuery(preset = preset, from = from, to = to))
+        val query = GetMetricsQuery(from = range.from, to = range.to, excludeInternal = excludeInternal)
+        model.addAttribute("snapshot", metricsService.snapshot(query))
+        model.addAttribute("comparison", metricsService.compareWithPrevious(query))
         model.addAttribute("activePreset", range.preset)
         model.addAttribute("excludeInternal", excludeInternal)
         return "admin/metrics"
@@ -66,10 +67,11 @@ class MetricsController(
         response: HttpServletResponse,
         model: Model,
     ): String {
-        val range = metricsService.resolveRange(preset, from, to)
-        val snapshot = metricsService.snapshot(range.from, range.to, excludeInternal)
+        val range = metricsService.resolveRange(ResolveMetricsRangeQuery(preset = preset, from = from, to = to))
+        val query = GetMetricsQuery(from = range.from, to = range.to, excludeInternal = excludeInternal)
+        val snapshot = metricsService.snapshot(query)
         model.addAttribute("snapshot", snapshot)
-        model.addAttribute("comparison", metricsService.compareWithPrevious(range.from, range.to, excludeInternal))
+        model.addAttribute("comparison", metricsService.compareWithPrevious(query))
         model.addAttribute("excludeInternal", excludeInternal)
         model.addAttribute("generatedAt", LocalDateTime.now(KST))
 

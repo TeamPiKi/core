@@ -41,7 +41,7 @@ class UserReportPersistenceService(
         // 커밋된 탈퇴를 뒤의 잠금이 반영해 주지 않는다 — 탈퇴한 계정에 신고·차단 행이 남는다. (2) REPEATABLE
         // READ 에서 첫 일반 읽기가 스냅샷을 고정해, 아래 누적 수 집계가 그 뒤 커밋된 신고를 세지 않는다
         // (동시 신고 때 "누적 1건" 이 나간다). 잠금 읽기를 맨 앞에 두면 둘 다 닫힌다.
-        val locked = userService.lockPairForUpdate(command.reporterId, command.reportedId)
+        val locked = userService.lockAllForUpdate(setOf(command.reporterId, command.reportedId))
         requireMember(locked[command.reporterId] ?: throw UserException.notFound())
         requireActiveTarget(locked[command.reportedId])
 

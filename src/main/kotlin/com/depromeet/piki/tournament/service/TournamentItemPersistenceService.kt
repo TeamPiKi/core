@@ -9,6 +9,7 @@ import com.depromeet.piki.item.domain.UserInput
 import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.item.service.ParsingEnqueuer
 import com.depromeet.piki.item.service.UserInputRecorder
+import com.depromeet.piki.item.service.dto.RecordUserInputCommand
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.tournament.domain.Tournament
 import com.depromeet.piki.tournament.domain.TournamentErrorCode
@@ -139,7 +140,7 @@ class TournamentItemPersistenceService(
         verifyEditor(tournamentItem, tournamentId, userId)
         val input = UserInput(name = name, price = price, imageUrl = imageUrl, currency = currency, originalPrice = originalPrice)
         val values = itemCardService.cardOf(tournamentItem.cardQuery(tournament)).userInputValues(input)
-        userInputRecorder.record(tournamentItem.slot, tournamentItem.itemId, values, createdBy = userId)
+        userInputRecorder.record(RecordUserInputCommand(slot = tournamentItem.slot, itemId = tournamentItem.itemId, values = values, createdBy = userId))
     }
 
     // 이미지를 올리기 전에 거절해 S3 에 고아 객체가 남지 않게 한다. 최종 판정은 applyUserInput 이 락 안에서 다시 한다

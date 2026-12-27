@@ -10,6 +10,7 @@ import com.depromeet.piki.notification.controller.dto.NotificationReadResponse
 import com.depromeet.piki.notification.service.NotificationDeleteOrchestrator
 import com.depromeet.piki.notification.service.NotificationReadOrchestrator
 import com.depromeet.piki.notification.service.NotificationService
+import com.depromeet.piki.notification.service.dto.GetNotificationHistoryQuery
 import jakarta.validation.Valid
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -34,7 +35,7 @@ class NotificationHistoryController(
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false) size: Int?,
     ): ApiResponseBody<NotificationHistoryResponse> {
-        val page = notificationService.getHistory(userId = userId, rawCursor = cursor, rawSize = size)
+        val page = notificationService.getHistory(GetNotificationHistoryQuery(userId = userId, rawCursor = cursor, rawSize = size))
         return ApiResponseBody.ok(
             data = NotificationHistoryResponse.of(page.notifications, page.unreadCount),
             pageResponse = PageResponse(nextCursor = page.nextCursor, hasNext = page.hasNext),
@@ -46,7 +47,7 @@ class NotificationHistoryController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: NotificationReadRequest,
     ): ApiResponseBody<NotificationReadResponse> {
-        val unreadCount = notificationReadOrchestrator.readAndSyncBadge(userId = userId, command = request.toCommand())
+        val unreadCount = notificationReadOrchestrator.readAndSyncBadge(request.toCommand(userId))
         return ApiResponseBody.ok(data = NotificationReadResponse.of(unreadCount))
     }
 
@@ -55,7 +56,7 @@ class NotificationHistoryController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: NotificationDeleteRequest,
     ): ApiResponseBody<NotificationDeleteResponse> {
-        val unreadCount = notificationDeleteOrchestrator.deleteAndSyncBadge(userId = userId, command = request.toCommand())
+        val unreadCount = notificationDeleteOrchestrator.deleteAndSyncBadge(request.toCommand(userId))
         return ApiResponseBody.ok(data = NotificationDeleteResponse.of(unreadCount))
     }
 }

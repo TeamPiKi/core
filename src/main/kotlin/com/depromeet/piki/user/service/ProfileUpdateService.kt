@@ -10,6 +10,8 @@ import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.ProfileImageFile
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
+import com.depromeet.piki.user.service.dto.PresignProfileImageCommand
+import com.depromeet.piki.user.service.dto.UpdateMeCommand
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -33,34 +35,25 @@ class ProfileUpdateService(
 
     // 업로드 URL 발급. 권한(MEMBER)을 여기서 먼저 본다 — 게스트에게는 발급 자체를 막아 S3 에 올릴 기회를 주지 않는다.
     // 형식은 ProfileImageFile 의 허용 목록으로 거른다(확정 단계 of() 와 같은 정책).
-    fun presignProfileImage(
-        userId: UUID,
-        contentType: String,
-        contentLength: Long?,
-    ): PresignedRawUploadResult {
-        requireMemberForProfileImage(userId)
+    fun presignProfileImage(command: PresignProfileImageCommand): PresignedRawUploadResult {
+        requireMemberForProfileImage(command.userId)
         return imagePresignService.presignProfileUpload(
             PresignProfileUploadCommand(
-                userId = userId,
-                extension = ProfileImageFile.extensionForMimeType(contentType),
-                contentType = contentType,
-                size = UploadSize.of(contentLength),
+                userId = command.userId,
+                extension = ProfileImageFile.extensionForMimeType(command.contentType),
+                contentType = command.contentType,
+                size = UploadSize.of(command.contentLength),
             ),
         )
     }
 
-    fun updateMe(
-        userId: UUID,
-        nickname: String?,
-        imageKey: String?,
-        isProfilePublic: Boolean? = null,
-    ): User {
+    fun updateMe(command: UpdateMeCommand): User {
         // 이미지가 없으면 외부 호출이 없으므로 곧장 영속화로 — 닉네임·공개 설정만 갱신하거나(닉네임은 게스트도 가능), 모두 비면 무동작으로 통과한다.
-        imageKey ?: return userService.updateProfile(userId, nickname, null, isProfilePublic)
+        command.imageKey ?: return userService.updateProfile(command.toUpdateProfileCommand(profileImageUrl = null))
         // 권한을 내려받기·검증보다 먼저 본다 — 게스트의 요청은 내용과 무관하게 403 으로 끊는다
         // (authorization before payload processing). 발급 단계에서 이미 막지만, 확정도 스스로 방어한다.
-        requireMemberForProfileImage(userId)
-        val key = ProfileImageKey.parse(imageKey, owner = userId)
+        requireMemberForProfileImage(command.userId)
+        val key = ProfileImageKey.parse(command.imageKey, owner = command.userId)
         imagePresignService.verifyUploaded(listOf(key))
         val bytes = imageStorage.download(key.value)
         // 발급 때 우리가 붙인 확장자로 클라가 선언했던 MIME 을 되찾아 실제 바이트와 맞춘다. 어긋나면 이미지가 아닌 파일이 공개 버킷에 남지 않게 지운다
@@ -68,7 +61,7 @@ class ProfileUpdateService(
             .onFailure { deleteQuietly(key.value) }
             .getOrThrow()
         // 저장이 실패해도 객체는 남긴다. 같은 키로 다시 확정할 수 있어야 하고 탈퇴 때 접두째 지워진다
-        return userService.updateProfile(userId, nickname, imageStorage.urlOf(key.value), isProfilePublic)
+        return userService.updateProfile(command.toUpdateProfileCommand(profileImageUrl = imageStorage.urlOf(key.value)))
     }
 
     // 프로필 이미지 변경은 MEMBER 전용 — 게스트는 PII 를 갖지 않는다.

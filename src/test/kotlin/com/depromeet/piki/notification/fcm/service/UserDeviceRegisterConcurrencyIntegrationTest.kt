@@ -1,5 +1,6 @@
 package com.depromeet.piki.notification.fcm.service
 
+import com.depromeet.piki.notification.fcm.service.dto.RegisterDeviceCommand
 import com.depromeet.piki.support.IntegrationTestSupport
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -45,7 +46,7 @@ class UserDeviceRegisterConcurrencyIntegrationTest : IntegrationTestSupport() {
                 pool.submit {
                     ready.countDown()
                     start.await()
-                    runCatching { userDeviceService.register(userId, deviceId, token) }
+                    runCatching { userDeviceService.register(RegisterDeviceCommand(userId, deviceId, token)) }
                         .onFailure { errors.add(it) }
                 }
             }
@@ -79,7 +80,7 @@ class UserDeviceRegisterConcurrencyIntegrationTest : IntegrationTestSupport() {
         val userId = UUID.randomUUID()
         val oldDeviceId = "old-device-${UUID.randomUUID()}"
         val newDeviceId = "new-device-${UUID.randomUUID()}"
-        userDeviceService.register(userId, oldDeviceId, token) // 기존 holder 생성
+        userDeviceService.register(RegisterDeviceCommand(userId, oldDeviceId, token)) // 기존 holder 생성
 
         val threadCount = 4
         val pool = Executors.newFixedThreadPool(threadCount)
@@ -92,7 +93,7 @@ class UserDeviceRegisterConcurrencyIntegrationTest : IntegrationTestSupport() {
                 pool.submit {
                     ready.countDown()
                     start.await()
-                    runCatching { userDeviceService.register(userId, newDeviceId, token) }
+                    runCatching { userDeviceService.register(RegisterDeviceCommand(userId, newDeviceId, token)) }
                         .onFailure { errors.add(it) }
                 }
             }

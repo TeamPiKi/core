@@ -2,10 +2,12 @@ package com.depromeet.piki.user.service
 
 import com.depromeet.piki.notification.fcm.repository.UserDeviceRepository
 import com.depromeet.piki.notification.fcm.service.UserDeviceService
+import com.depromeet.piki.notification.fcm.service.dto.RegisterDeviceCommand
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.uuidToBytes
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
+import com.depromeet.piki.user.service.dto.UpdateProfileCommand
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
@@ -89,7 +91,7 @@ class UserWithdrawalRaceConcurrencyIntegrationTest : IntegrationTestSupport() {
                 val userId = newMember()
                 try {
                     raceWithWithdrawal(pool, userId) {
-                        userService.updateProfile(userId, "wn${UUID.randomUUID().toString().take(4)}", null)
+                        userService.updateProfile(UpdateProfileCommand(userId, "wn${UUID.randomUUID().toString().take(4)}", null))
                     }
                     val row = userRow(userId)
                     assertNotNull(row.deletedAt, "탈퇴가 관여했으면 종단은 반드시 tombstone(deleted_at 채워짐) — 계정 부활 금지 (iter=$i)")
@@ -118,7 +120,7 @@ class UserWithdrawalRaceConcurrencyIntegrationTest : IntegrationTestSupport() {
                 val userId = newMember()
                 try {
                     raceWithWithdrawal(pool, userId) {
-                        userDeviceService.register(userId, "device-$i", "token-$userId-$i")
+                        userDeviceService.register(RegisterDeviceCommand(userId, "device-$i", "token-$userId-$i"))
                     }
                     val row = userRow(userId)
                     assertNotNull(row.deletedAt, "탈퇴가 관여했으면 종단은 tombstone (iter=$i)")
@@ -137,7 +139,7 @@ class UserWithdrawalRaceConcurrencyIntegrationTest : IntegrationTestSupport() {
         val userId = newMember()
         withdrawalService.withdraw(userId)
         try {
-            val e = assertFailsWith<UserException> { userDeviceService.register(userId, "device-wd", "token-wd") }
+            val e = assertFailsWith<UserException> { userDeviceService.register(RegisterDeviceCommand(userId, "device-wd", "token-wd")) }
             assertEquals(HttpStatus.CONFLICT, e.httpStatus, "탈퇴 유저 등록은 409(deletedUser)여야 한다")
             assertEquals(emptyList(), userDeviceRepository.findAllByUserId(userId), "tombstone 유저의 기기 행이 남으면 안 된다")
         } finally {

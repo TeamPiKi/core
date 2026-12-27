@@ -140,8 +140,8 @@ class ExtractionRuleStoreIntegrationTest : IntegrationTestSupport() {
             val deleted = store.create(command("""{"host": "musinsa.com", "fetch": "RENDER"}""", label = "무신사"))
             val versionBefore = published().version
 
-            store.update(disabled, command("""{"host": "oliveyoung.co.kr", "fetch": "RENDER"}""", enabled = false))
-            store.delete(deleted, "tester")
+            store.update(UpdateExtractionRuleCommand(disabled, command("""{"host": "oliveyoung.co.kr", "fetch": "RENDER"}""", enabled = false)))
+            store.delete(DeleteExtractionRuleCommand(deleted, "tester"))
 
             val set = published()
             assertEquals(listOf(kept), set.rulesList.map { it.id })
@@ -217,9 +217,9 @@ class ExtractionRuleStoreIntegrationTest : IntegrationTestSupport() {
 
             assertFailsWith<IllegalArgumentException> { store.create(command("""{"host": "oliveyoung.co.kr", "curentPrice": {}}""")) }
             assertFailsWith<IllegalArgumentException> { store.create(command("""{"absentOriginalPrice": "NO_DISCOUNT"}""")) }
-            assertFailsWith<IllegalArgumentException> { store.update(existing, command("""{"host": """)) }
+            assertFailsWith<IllegalArgumentException> { store.update(UpdateExtractionRuleCommand(existing, command("""{"host": """))) }
             assertFailsWith<IllegalArgumentException> { store.create(command("""{"host": "oliveyoung.co.kr", "fetch": "RENDER"}""", label = " ")) }
-            assertFailsWith<IllegalArgumentException> { store.delete(existing + 1_000, "tester") }
+            assertFailsWith<IllegalArgumentException> { store.delete(DeleteExtractionRuleCommand(existing + 1_000, "tester")) }
 
             assertEquals(1, ruleRepository.count())
             assertEquals(revisionsBefore, revisionRepository.count())

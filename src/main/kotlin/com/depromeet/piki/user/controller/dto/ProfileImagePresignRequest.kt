@@ -1,7 +1,9 @@
 package com.depromeet.piki.user.controller.dto
 
+import com.depromeet.piki.user.service.dto.PresignProfileImageCommand
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
+import java.util.UUID
 
 // 프로필 이미지 presigned 발급 요청 — 올릴 이미지의 content-type 과 바이트 수.
 // 허용 형식(ProfileImageFile)·크기(UploadSize) 검증은 서버가 도메인 정책으로 하므로 여기선 content-type 공백만 막는다.
@@ -21,6 +23,9 @@ data class ProfileImagePresignRequest(
     )
     val contentLength: Long?,
 ) {
+    fun toCommand(userId: UUID): PresignProfileImageCommand =
+        PresignProfileImageCommand(userId = userId, contentType = contentType, contentLength = contentLength)
+
     // Bean Validation 위반 메시지의 single source (UserUpdateRequest 와 같은 규약).
     companion object {
         const val CONTENT_TYPE_REQUIRED_MESSAGE = "이미지 형식을 입력해 주세요."

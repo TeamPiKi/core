@@ -2,6 +2,7 @@ package com.depromeet.piki.metrics.report
 
 import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.metrics.config.MetricsReportProperties
+import com.depromeet.piki.metrics.dashboard.GetMetricsQuery
 import com.depromeet.piki.metrics.dashboard.MetricsRepository
 import com.depromeet.piki.metrics.dashboard.MetricsService
 import org.slf4j.LoggerFactory
@@ -43,9 +44,9 @@ class WeeklyReportService(
         val prev = ReportWindow.previousWeek(week)
         val d30 = ReportWindow.trailing30d(week.to)
 
-        val cur = metricsService.snapshot(week.from, week.to, EXCLUDE_INTERNAL)
-        val prevSnap = metricsService.snapshot(prev.from, prev.to, EXCLUDE_INTERNAL)
-        val d30Snap = metricsService.snapshot(d30.from, d30.to, EXCLUDE_INTERNAL)
+        val cur = metricsService.snapshot(GetMetricsQuery(week.from, week.to, EXCLUDE_INTERNAL))
+        val prevSnap = metricsService.snapshot(GetMetricsQuery(prev.from, prev.to, EXCLUDE_INTERNAL))
+        val d30Snap = metricsService.snapshot(GetMetricsQuery(d30.from, d30.to, EXCLUDE_INTERNAL))
 
         // 추가 지표 — 시각 컬럼은 UTC 저장이라 MetricsService.snapshot 과 동일하게 KST→UTC 변환해 조회한다.
         val cumulativeProvider = metricsRepository.countCumulativeByProvider(toUtc(week.to), EXCLUDE_INTERNAL)

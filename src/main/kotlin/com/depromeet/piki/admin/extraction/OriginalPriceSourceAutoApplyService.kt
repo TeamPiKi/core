@@ -6,6 +6,7 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.domain.ProductLink
+import com.depromeet.piki.product.rule.AppendOriginalPriceSourceCommand
 import com.depromeet.piki.product.rule.ExtractionRuleEntity
 import com.depromeet.piki.product.rule.ExtractionRuleJson
 import com.depromeet.piki.product.rule.ExtractionRuleRepository
@@ -133,7 +134,8 @@ class OriginalPriceSourceAutoApplyService(
         }
         requireSampleUnchanged(entity, current, named, newSourceId, budget)
         budget.check()
-        if (!store.appendOriginalPriceSource(ruleId, checkedRuleJson, source, ACTOR)) {
+        val append = AppendOriginalPriceSourceCommand(id = ruleId, checkedRuleJson = checkedRuleJson, source = source, actor = ACTOR)
+        if (!store.appendOriginalPriceSource(append)) {
             reject(AutoApplyRejection.RULE_CHANGED, "#$ruleId")
         }
         return AutoApplyOutcome.Applied(ruleId)
