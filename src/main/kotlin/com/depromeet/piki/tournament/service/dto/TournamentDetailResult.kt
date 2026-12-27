@@ -4,7 +4,7 @@ import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.tournament.domain.TournamentHistory
 import java.util.UUID
 
-sealed class TournamentDetail {
+sealed class TournamentDetailResult {
     data class Pending(
         val tournamentId: Long,
         val name: String,
@@ -18,7 +18,7 @@ sealed class TournamentDetail {
         // true 이면 클라이언트가 "주최자가 시작했습니다, 지금 시작하세요" UI 를 보여야 한다.
         val ownerStarted: Boolean = false,
         val sourceTournamentId: Long? = null,
-    ) : TournamentDetail()
+    ) : TournamentDetailResult()
 
     data class InProgress(
         val tournamentId: Long,
@@ -31,12 +31,12 @@ sealed class TournamentDetail {
         val isOwner: Boolean,
         val isRoot: Boolean,
         val sourceTournamentId: Long? = null,
-    ) : TournamentDetail()
+    ) : TournamentDetailResult()
 
     data class Completed(
         val tournamentId: Long,
         val name: String,
-        val result: List<RankedItem>,
+        val result: List<RankedItemResult>,
         // 그룹 결과 "조회 가능" 여부 — 완료 플레이어 수 >= 2 (progressive gate).
         val hasGroupResult: Boolean,
         // 소셜(그룹) 토너먼트 여부 — 참여자 수 >= 2 (완료 무관). 결과 화면 배너 "노출" 을 이 값으로 가른다(#975).
@@ -47,7 +47,7 @@ sealed class TournamentDetail {
         val canAddItem: Boolean,
         val playLinkExpiresAt: java.time.LocalDateTime?,
         val sourceTournamentId: Long? = null,
-    ) : TournamentDetail()
+    ) : TournamentDetailResult()
 
     data class ItemDetail(
         val tournamentItemId: Long,

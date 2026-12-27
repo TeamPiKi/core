@@ -1,6 +1,6 @@
 package com.depromeet.piki.image.controller.dto
 
-import com.depromeet.piki.image.service.dto.PresignedRawUpload
+import com.depromeet.piki.image.service.dto.PresignedRawUploadResult
 import io.swagger.v3.oas.annotations.media.Schema
 
 // presigned 발급 응답 — 각 이미지의 업로드 URL·key. 클라는 uploadUrl 로 S3 에 직접 PUT 한 뒤,
@@ -12,7 +12,7 @@ data class PresignedImageUploadResponse(
     val uploads: List<PresignedImageUpload>,
 ) {
     companion object {
-        fun from(uploads: List<PresignedRawUpload>): PresignedImageUploadResponse =
+        fun from(uploads: List<PresignedRawUploadResult>): PresignedImageUploadResponse =
             PresignedImageUploadResponse(uploads = uploads.map(PresignedImageUpload::from))
     }
 }

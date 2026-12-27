@@ -2,7 +2,7 @@ package com.depromeet.piki.tournament.service.dto
 
 import com.depromeet.piki.item.domain.ItemStatus
 
-data class TournamentItemDetail(
+data class TournamentItemDetailResult(
     val tournamentItemId: Long,
     val itemId: Long?,
     val sourceUrl: String?,

@@ -2,7 +2,7 @@ package com.depromeet.piki.tournament.service.dto
 
 import java.time.LocalDateTime
 
-data class PlayLinkInfo(
+data class PlayLinkResult(
     val sourceTournamentId: Long,
     val tournamentName: String,
     val itemCount: Int,

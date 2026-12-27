@@ -1,6 +1,6 @@
 package com.depromeet.piki.tournament.controller.dto
 
-import com.depromeet.piki.auth.service.dto.TokenPair
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.auth.web.TokenCarrying
 import com.depromeet.piki.tournament.service.dto.JoinTournamentAsGuestResult
 import com.fasterxml.jackson.annotation.JsonIgnore

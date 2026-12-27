@@ -26,19 +26,19 @@ import com.depromeet.piki.tournament.repository.TournamentUserRepository
 import com.depromeet.piki.tournament.service.dto.AddTournamentItemsFromWish
 import com.depromeet.piki.tournament.service.dto.CreateTournament
 import com.depromeet.piki.tournament.service.dto.CreateTournamentResult
+import com.depromeet.piki.tournament.service.dto.GroupItemResult
 import com.depromeet.piki.tournament.service.dto.GroupResult
-import com.depromeet.piki.tournament.service.dto.GroupResultItem
-import com.depromeet.piki.tournament.service.dto.ParticipantSummary
-import com.depromeet.piki.tournament.service.dto.PlayLinkInfo
-import com.depromeet.piki.tournament.service.dto.RankedItem
+import com.depromeet.piki.tournament.service.dto.ParticipantSummaryResult
+import com.depromeet.piki.tournament.service.dto.PlayLinkResult
+import com.depromeet.piki.tournament.service.dto.RankedItemResult
 import com.depromeet.piki.tournament.service.dto.RecordMatch
 import com.depromeet.piki.tournament.service.dto.RecordMatchResult
-import com.depromeet.piki.tournament.service.dto.StartResult
-import com.depromeet.piki.tournament.service.dto.TournamentDetail
-import com.depromeet.piki.tournament.service.dto.TournamentInvitePreview
-import com.depromeet.piki.tournament.service.dto.TournamentItemDetail
-import com.depromeet.piki.tournament.service.dto.TournamentStartResult
-import com.depromeet.piki.tournament.service.dto.TournamentSummary
+import com.depromeet.piki.tournament.service.dto.StartTournamentItemResult
+import com.depromeet.piki.tournament.service.dto.StartTournamentResult
+import com.depromeet.piki.tournament.service.dto.TournamentDetailResult
+import com.depromeet.piki.tournament.service.dto.TournamentInvitePreviewResult
+import com.depromeet.piki.tournament.service.dto.TournamentItemDetailResult
+import com.depromeet.piki.tournament.service.dto.TournamentSummaryResult
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -284,7 +284,7 @@ class TournamentService(
     fun start(
         userId: UUID,
         tournamentId: Long,
-    ): StartResult {
+    ): StartTournamentResult {
         // 상태 전이(PENDING→IN_PROGRESS) + 이벤트 발행을 하므로 행 락으로 읽는다. 락 없이 읽으면 동시 요청이 둘 다
         // PENDING 검증을 통과해 TournamentStarted 를 중복 발행(참가자에게 시작 알림 중복 도달)할 수 있다.
         // 다른 상태 전이 메서드(join·recordMatch 등)와 동일한 forUpdate 패턴. 클론 id 로 와도 ROOT 로 해소해 락을 잡는다.
@@ -307,7 +307,7 @@ class TournamentService(
         owner: com.depromeet.piki.tournament.domain.TournamentUser,
         userId: UUID,
         tournamentId: Long,
-    ): StartResult {
+    ): StartTournamentResult {
         if (!tournament.isPending()) throw TournamentException.notPendingTournament()
         val tournamentItems = tournamentItemsOf(tournament)
         if (tournamentItems.size !in TOURNAMENT_MIN_ITEM_COUNT..TOURNAMENT_MAX_ITEM_COUNT) {
@@ -340,7 +340,7 @@ class TournamentService(
     private fun startAsMember(
         root: Tournament,
         callerTU: com.depromeet.piki.tournament.domain.TournamentUser,
-    ): StartResult {
+    ): StartTournamentResult {
         // 주최자가 구성을 잠그고 시작한(PENDING 아님) 뒤에만 멤버가 자기 플레이를 시작할 수 있다.
         if (root.isPending()) throw TournamentException.notInProgressTournament()
 
@@ -361,14 +361,14 @@ class TournamentService(
         tournamentId: Long,
         tournamentItems: List<TournamentItem>,
         cardById: Map<Long, ItemCard>,
-    ): StartResult =
-        StartResult(
+    ): StartTournamentResult =
+        StartTournamentResult(
             tournamentId = tournamentId,
             items =
                 tournamentItems
                     .map { item ->
                         val snapshot = item.requireValue(cardById)
-                        TournamentStartResult(
+                        StartTournamentItemResult(
                             tournamentItemId = item.getId(),
                             name = snapshot.name,
                             price = snapshot.price,
@@ -384,7 +384,7 @@ class TournamentService(
     fun getTournamentById(
         tournamentId: Long,
         userId: UUID,
-    ): TournamentDetail {
+    ): TournamentDetailResult {
         val requested =
             tournamentRepository.findTournamentById(tournamentId)
                 ?: throw TournamentException.notFoundTournament()
@@ -427,12 +427,12 @@ class TournamentService(
         isOwner: Boolean,
         ownerStarted: Boolean,
         viewerId: UUID,
-    ): TournamentDetail.Pending {
+    ): TournamentDetailResult.Pending {
         val tournamentItems = tournamentItemsOf(tournament)
         val cardById = cardsOf(tournament, tournamentItems)
         val tournamentUsers = tournamentUserRepository.findByTournamentId(tournament.getId())
         val itemCountByUserId = tournamentItems.groupingBy { it.userId }.eachCount()
-        return TournamentDetail.Pending(
+        return TournamentDetailResult.Pending(
             tournamentId = tournament.getId(),
             name = tournament.name,
             inviteCode = tournament.inviteCode,
@@ -462,7 +462,7 @@ class TournamentService(
         ownerTournamentUserId: Long,
         viewerId: UUID,
         itemCountByUserId: Map<UUID, Int>,
-    ): List<TournamentDetail.ParticipantDetail> {
+    ): List<TournamentDetailResult.ParticipantDetail> {
         val userById = userRepository
             .findByIds(tournamentUsers.map { it.userId }.toSet())
             .associateBy { it.id }
@@ -478,7 +478,7 @@ class TournamentService(
                 // mapNotNull 로 떨구면 참가자 수(DB 카운트, #1062)와 목록이 어긋나고 본인도 대기실에서 사라진다.
                 // 행이 없으면 알 수 없는 유저로 간주 — 마스킹 프사 + isWithdrawn=true 로 FE 가 "유저 알수없음" 을 렌더한다.
                 val user = userById[tu.userId]
-                TournamentDetail.ParticipantDetail(
+                TournamentDetailResult.ParticipantDetail(
                     userId = tu.userId,
                     // 토너먼트 닉네임 우선, 레거시(NULL)면 프로필 닉네임, 그것도 없으면 알 수 없음(#1018)
                     nickname = tu.nickname ?: user?.nickname ?: UNKNOWN_PARTICIPANT_NICKNAME,
@@ -495,7 +495,7 @@ class TournamentService(
         tournament: Tournament,
         currentUser: com.depromeet.piki.tournament.domain.TournamentUser,
         isOwner: Boolean,
-    ): TournamentDetail.InProgress {
+    ): TournamentDetailResult.InProgress {
         // 본인 history만 사용 — 다른 참여자의 매치는 본인 진행 상태에 영향을 주지 않는다.
         val histories =
             tournamentRepository.findHistoriesByTournamentIdAndTournamentUserId(
@@ -506,7 +506,7 @@ class TournamentService(
         val lastHistory =
             histories
                 .maxByOrNull { it.getId() }
-                ?.let { TournamentDetail.HistoryEntry.from(it) }
+                ?.let { TournamentDetailResult.HistoryEntry.from(it) }
         val allTournamentItems = tournamentItemsOf(tournament)
         val currentRound = computeExpectedRound(allTournamentItems.size, histories)
         // 브래킷 파생이 라운드 시작 시점 집합(= remainingItems 의 상위집합)을 쓰므로 전체 아이템의 값을 잡는다.
@@ -528,7 +528,7 @@ class TournamentService(
                 .map { toItemDetail(it, cardById) }
                 .sortedWith(compareBy({ it.price }, { it.tournamentItemId }))
         val bracket = deriveBracket(allTournamentItems, cardById, histories, currentRound, currentUser.getId())
-        return TournamentDetail.InProgress(
+        return TournamentDetailResult.InProgress(
             tournamentId = tournament.getId(),
             name = tournament.name,
             currentRound = currentRound,
@@ -549,7 +549,7 @@ class TournamentService(
         userId: UUID,
         tournamentId: Long,
         tournamentItemId: Long,
-    ): TournamentItemDetail {
+    ): TournamentItemDetailResult {
         val requested =
             tournamentRepository.findTournamentById(tournamentId)
                 ?: throw TournamentException.notFoundTournament()
@@ -563,7 +563,7 @@ class TournamentService(
         if (tournamentItem.tournamentId != tournament.getId()) throw TournamentException.notFoundTournamentItem()
         val card = itemCardService.cardOf(tournamentItem.cardQuery(tournament))
         val itemId = tournamentItem.itemId
-        return TournamentItemDetail(
+        return TournamentItemDetailResult(
             tournamentItemId = tournamentItem.getId(),
             itemId = itemId,
             sourceUrl = card.sourceLink?.toString(),
@@ -585,7 +585,7 @@ class TournamentService(
         playType: TournamentPlayType?,
         ownedOnly: Boolean,
         limit: Int?,
-    ): List<TournamentSummary> {
+    ): List<TournamentSummaryResult> {
         limit?.let { if (it < 1) throw TournamentException.invalidLimit() }
 
         // 가시성 필터·playType·최근순·limit 을 쿼리가 끝낸다. 가시성·상태는 전역 status 가 아니라 내 참여 행 status 로
@@ -636,7 +636,7 @@ class TournamentService(
 
         return limited.map { tournament ->
             val effectiveStatus = myStatusByTournamentId[tournament.getId()] ?: tournament.status
-            TournamentSummary.of(
+            TournamentSummaryResult.of(
                 tournament = tournament,
                 participantProfileImages = profileImagesByTournamentId[tournament.getId()] ?: emptyList(),
                 participantCount = participantCountByTournamentId[tournament.getId()] ?: 0,
@@ -857,21 +857,21 @@ class TournamentService(
         groupFlags: GroupFlags,
         isOwner: Boolean,
         canAddItem: Boolean,
-    ): TournamentDetail.Completed {
+    ): TournamentDetailResult.Completed {
         val rankedPairs = computeRanking(histories)
         val tournamentItemById =
             tournamentItemRepository
                 .findByIds(rankedPairs.map { it.first })
                 .associateBy { it.getId() }
         val cardById = cardsOf(tournament, tournamentItemById.values)
-        return TournamentDetail.Completed(
+        return TournamentDetailResult.Completed(
             tournamentId = tournament.getId(),
             name = tournament.name,
             result =
                 rankedPairs.map { (tournamentItemId, rank) ->
                     val tournamentItem = tournamentItemById.getValue(tournamentItemId)
                     val snapshot = tournamentItem.requireValue(cardById)
-                    RankedItem(
+                    RankedItemResult(
                         rank = rank,
                         tournamentItemId = tournamentItemId,
                         itemId = snapshot.itemId,
@@ -951,7 +951,7 @@ class TournamentService(
     fun getInvitePreview(
         tournamentId: Long,
         userId: UUID?,
-    ): TournamentInvitePreview {
+    ): TournamentInvitePreviewResult {
         val tournament =
             tournamentRepository.findTournamentById(tournamentId)
                 ?: throw TournamentException.notFoundTournament()
@@ -959,7 +959,7 @@ class TournamentService(
         val itemCount = tournamentItemRepository.countByTournamentId(tournamentId)
         val participantCount = tournamentUserRepository.countByTournamentId(tournamentId)
         val joined = userId?.let { tournamentUserRepository.existsByTournamentIdAndUserId(tournamentId, it) } ?: false
-        return TournamentInvitePreview(
+        return TournamentInvitePreviewResult(
             tournamentId = tournamentId,
             tournamentName = tournament.name,
             itemCount = itemCount,
@@ -972,7 +972,7 @@ class TournamentService(
     fun getInvitePreviewByCode(
         code: String,
         userId: UUID?,
-    ): TournamentInvitePreview {
+    ): TournamentInvitePreviewResult {
         val tournament =
             tournamentRepository.findTournamentByInviteCode(code)
                 ?: throw TournamentException.invalidInviteCode()
@@ -991,7 +991,7 @@ class TournamentService(
         val participantCount = tournamentUserRepository.countByTournamentId(tournament.getId())
         val joined =
             userId?.let { tournamentUserRepository.existsByTournamentIdAndUserId(tournament.getId(), it) } ?: false
-        return TournamentInvitePreview(
+        return TournamentInvitePreviewResult(
             tournamentId = tournament.getId(),
             tournamentName = tournament.name,
             itemCount = itemCount,
@@ -1031,14 +1031,14 @@ class TournamentService(
     }
 
     @Transactional(readOnly = true)
-    fun getPlayLinkInfo(tournamentId: Long): PlayLinkInfo {
+    fun getPlayLinkInfo(tournamentId: Long): PlayLinkResult {
         val tournament =
             tournamentRepository.findTournamentById(tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         val expiresAt = tournament.playLinkExpiresAt ?: throw TournamentException.playLinkNotCreated()
         if (!tournament.isPlayLinkValid()) throw TournamentException.playLinkExpired()
         val itemCount = tournamentItemRepository.countByTournamentId(tournamentId)
-        return PlayLinkInfo(
+        return PlayLinkResult(
             sourceTournamentId = tournamentId,
             tournamentName = tournament.name,
             itemCount = itemCount,
@@ -1184,8 +1184,8 @@ class TournamentService(
 
         // "선택자" = 해당 아이템을 자신의 1위(우승)로 고른 참여자
         // itemId 단위로 집계하고 정렬 후 그룹 rank 를 부여한다.
-        val winnersByItemId = mutableMapOf<Long, MutableList<ParticipantSummary>>()
-        val referenceItemsById: MutableMap<Long, RankedItem> = mutableMapOf()
+        val winnersByItemId = mutableMapOf<Long, MutableList<ParticipantSummaryResult>>()
+        val referenceItemsById: MutableMap<Long, RankedItemResult> = mutableMapOf()
 
         val allHistories = tournamentRepository.findHistoriesByTournamentIds(listOf(rootId))
         val allTournamentItemIds =
@@ -1201,7 +1201,7 @@ class TournamentService(
             val ranked = runCatching { computeRanking(playHistories) }.getOrNull() ?: continue
             val user = userById[play.userId] ?: continue
             val participant =
-                ParticipantSummary(
+                ParticipantSummaryResult(
                     userId = user.id,
                     nickname = nicknameByUserId[play.userId] ?: user.nickname,
                     profileImage = user.profileImage,
@@ -1224,7 +1224,7 @@ class TournamentService(
                 // rank 는 이후 정렬 순위로 재계산되므로 여기서는 0 으로 채운다.
                 referenceItemsById.putIfAbsent(
                     snapshot.itemId,
-                    RankedItem(
+                    RankedItemResult(
                         rank = 0,
                         tournamentItemId = tournamentItemId,
                         itemId = snapshot.itemId,
@@ -1243,7 +1243,7 @@ class TournamentService(
             referenceItemsById.values
                 .sortedByDescending { winnersByItemId[it.itemId]?.size ?: 0 }
                 .mapIndexed { idx, ref ->
-                    GroupResultItem(
+                    GroupItemResult(
                         rank = idx + 1,
                         itemId = ref.itemId,
                         name = ref.name,
@@ -1307,9 +1307,9 @@ class TournamentService(
     private fun toItemDetail(
         tournamentItem: TournamentItem,
         cardById: Map<Long, ItemCard>,
-    ): TournamentDetail.ItemDetail {
+    ): TournamentDetailResult.ItemDetail {
         val card = tournamentItem.cardIn(cardById)
-        return TournamentDetail.ItemDetail(
+        return TournamentDetailResult.ItemDetail(
             tournamentItemId = tournamentItem.getId(),
             itemId = card.itemId,
             userId = tournamentItem.userId,
@@ -1357,7 +1357,7 @@ class TournamentService(
         histories: List<TournamentHistory>,
         round: Int,
         tournamentUserId: Long,
-    ): TournamentDetail.MatchDetail? =
+    ): TournamentDetailResult.MatchDetail? =
         deriveBracket(allTournamentItems, cardById, histories, round, tournamentUserId)
             .firstUnplayed(playedPairsIn(histories, round))
             ?.let { toMatchDetail(it, allTournamentItems, cardById) }
@@ -1375,7 +1375,7 @@ class TournamentService(
         pair: RoundBracket.MatchPair,
         tournamentItems: List<TournamentItem>,
         cardById: Map<Long, ItemCard>,
-    ): TournamentDetail.MatchDetail {
+    ): TournamentDetailResult.MatchDetail {
         val itemById = tournamentItems.associateBy { it.getId() }
 
         // 페어는 방금 이 아이템 목록에서 파생됐으므로 조회가 빌 수 없다 — 비면 파생 입력이 어긋난 코드 버그다.
@@ -1384,7 +1384,7 @@ class TournamentService(
                 itemById[tournamentItemId] ?: error("브래킷 페어 아이템 없음 — tournamentItemId=$tournamentItemId"),
                 cardById,
             )
-        return TournamentDetail.MatchDetail(first = detailOf(pair.first), second = detailOf(pair.second))
+        return TournamentDetailResult.MatchDetail(first = detailOf(pair.first), second = detailOf(pair.second))
     }
 
     // 호출부는 전부 rootOf·rootForUpdate 로 ROOT 를 해소한 뒤 넘기므로, 아이템은 언제나 그 토너먼트 자신의 것이다.

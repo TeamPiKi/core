@@ -1,6 +1,7 @@
 package com.depromeet.piki.folder.service
 
 import com.depromeet.piki.folder.repository.PublicFolderCountRepository
+import com.depromeet.piki.folder.service.dto.PublicFolderCountsResult
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -22,16 +23,10 @@ class PublicFolderCountReader(
      * 맵에서 빠진 id 를 호출자가 매번 orEmpty 로 다루게 하면 "폴더가 0개" 와 "안 물어봤다" 가 섞인다.
      */
     @Transactional(readOnly = true)
-    fun countsOf(userIds: Collection<UUID>): Map<UUID, PublicFolderCounts> {
+    fun countsOf(userIds: Collection<UUID>): Map<UUID, PublicFolderCountsResult> {
         if (userIds.isEmpty()) return emptyMap()
         val folders = publicFolderCountRepository.countPublicFolders(userIds).associate { it.userId to it.count }
         val wishes = publicFolderCountRepository.countWishesInPublicFolders(userIds).associate { it.userId to it.count }
-        return userIds.associateWith { PublicFolderCounts(folders[it] ?: 0L, wishes[it] ?: 0L) }
+        return userIds.associateWith { PublicFolderCountsResult(folders[it] ?: 0L, wishes[it] ?: 0L) }
     }
 }
-
-// 한 사람의 공개 집계. 둘 다 공개 폴더 기준이다
-data class PublicFolderCounts(
-    val folderCount: Long,
-    val wishCount: Long,
-)

@@ -1,4 +1,4 @@
-package com.depromeet.piki.userreport.service.dto
+package com.depromeet.piki.userreport.service
 
 import com.depromeet.piki.userreport.domain.ReportReason
 import java.time.LocalDateTime

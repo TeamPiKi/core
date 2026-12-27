@@ -3,8 +3,8 @@ package com.depromeet.piki.block.service
 import com.depromeet.piki.block.domain.UserBlock
 import com.depromeet.piki.block.domain.UserBlockException
 import com.depromeet.piki.block.repository.UserBlockRepository
-import com.depromeet.piki.block.service.dto.BlockList
-import com.depromeet.piki.block.service.dto.BlockedUser
+import com.depromeet.piki.block.service.dto.BlockListResult
+import com.depromeet.piki.block.service.dto.BlockedUserResult
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -80,14 +80,14 @@ class UserBlockService(
      * 여기 닿지 않지만, 그 사이의 짧은 틈이나 과거 데이터를 위해 조회에서도 한 번 거른다.
      */
     @Transactional(readOnly = true)
-    fun list(userId: UUID): BlockList {
+    fun list(userId: UUID): BlockListResult {
         requireMember(userService.findActiveById(userId))
         val blockedIds = userBlockRepository.findAllByUserId(userId).map { it.blockedId }
         val usersById = userService.findActiveByIds(blockedIds).associateBy { it.id }
-        return BlockList(
+        return BlockListResult(
             blocked =
                 blockedIds.mapNotNull { usersById[it] }.map {
-                    BlockedUser(userId = it.id, nickname = it.nickname, profileImage = it.profileImage)
+                    BlockedUserResult(userId = it.id, nickname = it.nickname, profileImage = it.profileImage)
                 },
         )
     }

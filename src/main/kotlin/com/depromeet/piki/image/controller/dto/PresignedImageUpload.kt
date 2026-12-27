@@ -1,6 +1,6 @@
 package com.depromeet.piki.image.controller.dto
 
-import com.depromeet.piki.image.service.dto.PresignedRawUpload
+import com.depromeet.piki.image.service.dto.PresignedRawUploadResult
 import io.swagger.v3.oas.annotations.media.Schema
 
 // presigned 업로드 대상 한 건. 여러 장을 한 번에 발급하는 경로(위시·토너먼트 등록)는 이 타입의 목록을
@@ -25,7 +25,7 @@ data class PresignedImageUpload(
     val contentType: String,
 ) {
     companion object {
-        fun from(upload: PresignedRawUpload): PresignedImageUpload =
+        fun from(upload: PresignedRawUploadResult): PresignedImageUpload =
             PresignedImageUpload(
                 imageKey = upload.imageKey.value,
                 uploadUrl = upload.uploadUrl,

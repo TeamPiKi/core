@@ -3,7 +3,7 @@ package com.depromeet.piki.wishlist.service
 import com.depromeet.piki.common.ratelimit.ItemQuotaGuard
 import com.depromeet.piki.common.storage.ImageStorage
 import com.depromeet.piki.image.service.ImagePresignService
-import com.depromeet.piki.image.service.dto.PresignedRawUpload
+import com.depromeet.piki.image.service.dto.PresignedRawUploadResult
 import com.depromeet.piki.item.domain.ItemErrorCode
 import com.depromeet.piki.item.repository.ItemSnapshotRepository
 import com.depromeet.piki.item.service.ItemCardService
@@ -69,7 +69,7 @@ class WishlistService(
         return wishPersistenceService.persist(command).withSourcePlatform().withFolderIds()
     }
 
-    fun presignImageUploads(command: PresignWishImageUploadsCommand): List<PresignedRawUpload> {
+    fun presignImageUploads(command: PresignWishImageUploadsCommand): List<PresignedRawUploadResult> {
         requireMember(command.userId)
         if (command.uploadFormats.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw WishException.invalidImageCount()
         itemQuotaGuard.consume(command.userId, command.uploadFormats.size, ItemErrorCode.QUOTA_EXCEEDED)

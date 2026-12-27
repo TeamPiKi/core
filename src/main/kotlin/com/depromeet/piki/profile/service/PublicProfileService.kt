@@ -9,9 +9,9 @@ import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.product.source.SourcePlatformResolver
 import com.depromeet.piki.profile.domain.ProfileExposure
 import com.depromeet.piki.profile.domain.ProfileRelation
-import com.depromeet.piki.profile.service.dto.PublicFolderDetail
-import com.depromeet.piki.profile.service.dto.PublicFolderSummary
-import com.depromeet.piki.profile.service.dto.PublicProfile
+import com.depromeet.piki.profile.service.dto.PublicFolderDetailResult
+import com.depromeet.piki.profile.service.dto.PublicFolderSummaryResult
+import com.depromeet.piki.profile.service.dto.PublicProfileResult
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
 import com.depromeet.piki.user.service.UserService
@@ -54,7 +54,7 @@ class PublicProfileService(
     fun getProfile(
         viewerId: UUID?,
         ownerId: UUID,
-    ): PublicProfile {
+    ): PublicProfileResult {
         val owner = activeOwner(ownerId)
         val relation = relationOf(viewerId, ownerId)
         val exposure =
@@ -69,7 +69,7 @@ class PublicProfileService(
         // 공개 폴더 하나라도 볼 수 있는지가 곧 "가려짐" 의 반대다. 상대가 나를 차단한 경우도 비공개 프로필과 같은 true 라 차단이 드러나지 않는다
         val foldersHidden = !exposure.canSeeFolder(isFolderPublic = true)
         val folders = if (foldersHidden) emptyList() else publicFoldersOf(ownerId, exposure)
-        return PublicProfile(
+        return PublicProfileResult(
             userId = ownerId,
             nickname = owner.nickname,
             profileImage = owner.profileImage,
@@ -93,7 +93,7 @@ class PublicProfileService(
         viewerId: UUID?,
         ownerId: UUID,
         folderId: Long,
-    ): PublicFolderDetail {
+    ): PublicFolderDetailResult {
         val owner = activeOwner(ownerId)
         val exposure =
             ProfileExposure.of(
@@ -108,7 +108,7 @@ class PublicProfileService(
         val wishIds = folderWishRepository.findWishIdsByFolderId(folderId)
         val wishes = wishRepository.findAllByIds(wishIds).filter { it.isActive() }
         val cards = itemCardService.cardsOf(wishes.map { it.cardQuery() })
-        return PublicFolderDetail(
+        return PublicFolderDetailResult(
             folderId = folder.getId(),
             name = folder.name,
             wishes =
@@ -140,13 +140,13 @@ class PublicProfileService(
     private fun publicFoldersOf(
         ownerId: UUID,
         exposure: ProfileExposure,
-    ): List<PublicFolderSummary> {
+    ): List<PublicFolderSummaryResult> {
         val visible = folderRepository.findAllByUserId(ownerId).filter { exposure.canSeeFolder(it.isPublic) }
         val wishIdsByFolder = folderWishRepository.findLiveWishIdsByFolderIds(visible.map { it.getId() })
         // 표지는 내 폴더 목록과 같은 계산이다. 공개 폴더 안 위시는 원래 보는 사람에게 보이는 위시라 노출 규칙과 어긋나지 않는다
         val coversByFolder = folderCovers.coversOf(wishIdsByFolder)
         return visible.map { folder ->
-            PublicFolderSummary(
+            PublicFolderSummaryResult(
                 folderId = folder.getId(),
                 name = folder.name,
                 wishCount = wishIdsByFolder[folder.getId()].orEmpty().size,

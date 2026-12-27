@@ -1,6 +1,6 @@
 package com.depromeet.piki.auth.controller.dto
 
-import com.depromeet.piki.auth.service.dto.TokenPair
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.user.controller.dto.UserResponse
 import com.depromeet.piki.user.domain.IdentityType
 import tools.jackson.module.kotlin.jacksonObjectMapper

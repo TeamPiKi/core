@@ -2,7 +2,7 @@ package com.depromeet.piki.tournament.controller.dto
 
 import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.tournament.domain.TournamentStatus
-import com.depromeet.piki.tournament.service.dto.TournamentDetail
+import com.depromeet.piki.tournament.service.dto.TournamentDetailResult
 import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.LocalDateTime
 import java.util.UUID
@@ -36,7 +36,7 @@ data class TournamentDetailResponse(
         val status: ItemStatus,
     ) {
         companion object {
-            fun from(d: TournamentDetail.ItemDetail): ItemDetailResponse =
+            fun from(d: TournamentDetailResult.ItemDetail): ItemDetailResponse =
                 ItemDetailResponse(
                     tournamentItemId = d.tournamentItemId,
                     itemId = d.itemId,
@@ -58,7 +58,7 @@ data class TournamentDetailResponse(
         val second: ItemDetailResponse,
     ) {
         companion object {
-            fun from(m: TournamentDetail.MatchDetail): MatchResponse =
+            fun from(m: TournamentDetailResult.MatchDetail): MatchResponse =
                 MatchResponse(ItemDetailResponse.from(m.first), ItemDetailResponse.from(m.second))
         }
     }
@@ -71,7 +71,7 @@ data class TournamentDetailResponse(
         val selectedTournamentItemId: Long,
     ) {
         companion object {
-            fun from(h: TournamentDetail.HistoryEntry): HistoryResponse =
+            fun from(h: TournamentDetailResult.HistoryEntry): HistoryResponse =
                 HistoryResponse(h.currentRound, h.firstTournamentItemId, h.secondTournamentItemId, h.selectedTournamentItemId)
         }
     }
@@ -89,7 +89,7 @@ data class TournamentDetailResponse(
         val itemCount: Int,
     ) {
         companion object {
-            fun from(p: TournamentDetail.ParticipantDetail): ParticipantResponse =
+            fun from(p: TournamentDetailResult.ParticipantDetail): ParticipantResponse =
                 ParticipantResponse(p.userId, p.nickname, p.profileImage, p.isWithdrawn, p.isHost, p.itemCount)
         }
     }
@@ -130,7 +130,7 @@ data class TournamentDetailResponse(
         val playLinkExpiresAt: LocalDateTime?,
     ) {
         companion object {
-            fun from(completed: TournamentDetail.Completed): CompletedData =
+            fun from(completed: TournamentDetailResult.Completed): CompletedData =
                 CompletedData(
                     result = completed.result.map { RankedItemResponse.from(it) },
                     hasGroupResult = completed.hasGroupResult,
@@ -142,9 +142,9 @@ data class TournamentDetailResponse(
     }
 
     companion object {
-        fun from(detail: TournamentDetail): TournamentDetailResponse =
+        fun from(detail: TournamentDetailResult): TournamentDetailResponse =
             when (detail) {
-                is TournamentDetail.Pending ->
+                is TournamentDetailResult.Pending ->
                     TournamentDetailResponse(
                         tournamentId = detail.tournamentId,
                         name = detail.name,
@@ -165,7 +165,7 @@ data class TournamentDetailResponse(
                         completed = null,
                     )
 
-                is TournamentDetail.InProgress ->
+                is TournamentDetailResult.InProgress ->
                     TournamentDetailResponse(
                         tournamentId = detail.tournamentId,
                         name = detail.name,
@@ -184,7 +184,7 @@ data class TournamentDetailResponse(
                         completed = null,
                     )
 
-                is TournamentDetail.Completed ->
+                is TournamentDetailResult.Completed ->
                     TournamentDetailResponse(
                         tournamentId = detail.tournamentId,
                         name = detail.name,

@@ -13,7 +13,7 @@ import com.depromeet.piki.userreport.domain.ReportReason
 import com.depromeet.piki.userreport.domain.UserReport
 import com.depromeet.piki.userreport.domain.UserReportErrorCode
 import com.depromeet.piki.userreport.service.DiscordReportNotifier
-import com.depromeet.piki.userreport.service.dto.ReportNotification
+import com.depromeet.piki.userreport.service.ReportNotification
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders

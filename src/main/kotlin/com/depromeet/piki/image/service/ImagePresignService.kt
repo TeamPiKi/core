@@ -8,7 +8,7 @@ import com.depromeet.piki.image.domain.UploadedImageKey
 import com.depromeet.piki.image.domain.ImageUploadException
 import com.depromeet.piki.image.domain.UploadFormat
 import com.depromeet.piki.image.domain.UploadSize
-import com.depromeet.piki.image.service.dto.PresignedRawUpload
+import com.depromeet.piki.image.service.dto.PresignedRawUploadResult
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -21,7 +21,7 @@ class ImagePresignService(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    fun presignProductUploads(formats: List<UploadFormat>): List<PresignedRawUpload> =
+    fun presignProductUploads(formats: List<UploadFormat>): List<PresignedRawUploadResult> =
         formats.map { presign(ProductImageKey.newRaw(it.extension), it.contentType, it.size) }
 
     fun presignProfileUpload(
@@ -29,15 +29,15 @@ class ImagePresignService(
         extension: String,
         contentType: String,
         size: UploadSize,
-    ): PresignedRawUpload = presign(ProfileImageKey.newFor(owner, extension), contentType, size)
+    ): PresignedRawUploadResult = presign(ProfileImageKey.newFor(owner, extension), contentType, size)
 
     private fun presign(
         key: UploadedImageKey,
         contentType: String,
         size: UploadSize,
-    ): PresignedRawUpload {
+    ): PresignedRawUploadResult {
         val url = imageStorage.presignUpload(key.value, contentType, size.bytes, s3Properties.presignedUploadExpiry)
-        return PresignedRawUpload(imageKey = key, uploadUrl = url, contentType = contentType)
+        return PresignedRawUploadResult(imageKey = key, uploadUrl = url, contentType = contentType)
     }
 
     fun verifyUploaded(keys: List<UploadedImageKey>) {

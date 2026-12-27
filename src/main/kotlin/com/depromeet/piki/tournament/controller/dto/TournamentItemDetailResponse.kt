@@ -1,7 +1,7 @@
 package com.depromeet.piki.tournament.controller.dto
 
 import com.depromeet.piki.item.domain.ItemStatus
-import com.depromeet.piki.tournament.service.dto.TournamentItemDetail
+import com.depromeet.piki.tournament.service.dto.TournamentItemDetailResult
 import com.fasterxml.jackson.annotation.JsonInclude
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -20,7 +20,7 @@ data class TournamentItemDetailResponse(
     val memo: String? = null,
 ) {
     companion object {
-        fun from(detail: TournamentItemDetail): TournamentItemDetailResponse =
+        fun from(detail: TournamentItemDetailResult): TournamentItemDetailResponse =
             TournamentItemDetailResponse(
                 tournamentItemId = detail.tournamentItemId,
                 itemId = detail.itemId,

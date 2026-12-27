@@ -2,8 +2,8 @@ package com.depromeet.piki.auth.controller
 
 import com.depromeet.piki.auth.controller.dto.OAuthLoginRequest
 import com.depromeet.piki.auth.controller.dto.OAuthLoginResponse
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthException
-import com.depromeet.piki.auth.service.dto.TokenPair
 import com.depromeet.piki.common.exception.CommonErrorCode
 import com.depromeet.piki.common.openapi.OpenApiObjectMapper
 import com.depromeet.piki.common.openapi.binds

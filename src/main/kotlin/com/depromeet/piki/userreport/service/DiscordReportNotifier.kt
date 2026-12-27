@@ -1,7 +1,6 @@
 package com.depromeet.piki.userreport.service
 
 import com.depromeet.piki.userreport.config.UserReportProperties
-import com.depromeet.piki.userreport.service.dto.ReportNotification
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.time.LocalDateTime

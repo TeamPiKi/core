@@ -4,7 +4,7 @@ import com.depromeet.piki.notification.domain.NotificationCursor
 import com.depromeet.piki.notification.domain.NotificationHistorySize
 import com.depromeet.piki.notification.repository.NotificationRepository
 import com.depromeet.piki.notification.service.dto.NotificationDeleteCommand
-import com.depromeet.piki.notification.service.dto.NotificationHistoryPage
+import com.depromeet.piki.notification.service.dto.NotificationHistoryResult
 import com.depromeet.piki.notification.service.dto.NotificationReadCommand
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -24,7 +24,7 @@ class NotificationService(
         userId: UUID,
         rawCursor: String?,
         rawSize: Int?,
-    ): NotificationHistoryPage {
+    ): NotificationHistoryResult {
         val cursor = NotificationCursor.parse(rawCursor)
         val size = NotificationHistorySize.of(rawSize).value
         val fetched = notificationRepository.findPage(userId, cursor, size + 1)
@@ -37,7 +37,7 @@ class NotificationService(
                 ?.getId()
                 ?.toString()
                 .takeIf { hasNext }
-        return NotificationHistoryPage(
+        return NotificationHistoryResult(
             notifications = page,
             unreadCount = unreadCount,
             nextCursor = nextCursor,

@@ -27,7 +27,7 @@ interface TournamentUserJpaRepository : JpaRepository<TournamentUser, Long> {
     // 한 토너먼트의 대기실·진행·결과 화면이기 때문이다.
     //
     // 비교 대상은 저장된 nickname 이 아니라 **화면에 뜨는 표시명**이다. 레거시 참여 행은 nickname 이 NULL 이고
-    // 표시 때 users.nickname 으로 폴백하므로(TournamentDetail.ParticipantDetail), 저장값만 비교하면 그 행의
+    // 표시 때 users.nickname 으로 폴백하므로(TournamentDetailResult.ParticipantDetail), 저장값만 비교하면 그 행의
     // 표시명과 겹치는 값이 통과해 같은 판에 같은 이름 둘이 생긴다. COALESCE 로 폴백까지 같은 기준에 넣는다.
     //
     // FK·연관관계를 두지 않는 규약이라 암시적 조인으로 users 를 엮는다.
