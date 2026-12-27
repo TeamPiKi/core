@@ -1,6 +1,5 @@
-package com.depromeet.piki.auth.service.dto
+package com.depromeet.piki.auth.domain
 
-import com.depromeet.piki.auth.domain.TokenPair
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

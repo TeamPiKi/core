@@ -1,6 +1,6 @@
 package com.depromeet.piki.tournament.controller.dto
 
-import com.depromeet.piki.tournament.service.dto.PlayLinkResult
+import com.depromeet.piki.tournament.service.dto.PlayLinkInfoResult
 import java.time.LocalDateTime
 
 data class PlayLinkInfoResponse(
@@ -10,7 +10,7 @@ data class PlayLinkInfoResponse(
     val playLinkExpiresAt: LocalDateTime,
 ) {
     companion object {
-        fun from(info: PlayLinkResult): PlayLinkInfoResponse =
+        fun from(info: PlayLinkInfoResult): PlayLinkInfoResponse =
             PlayLinkInfoResponse(
                 sourceTournamentId = info.sourceTournamentId,
                 tournamentName = info.tournamentName,

@@ -1,6 +1,5 @@
 package com.depromeet.piki.support
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -18,13 +17,9 @@ class ServiceDtoNameTest {
     @Test
     fun `서비스 입출력 이름은 Command 나 Query 나 Result 로 끝난다`() {
         val names =
-            SOURCE_ROOT
-                .walkTopDown()
-                .filter { it.isFile && it.extension == "kt" }
-                .map { it.relativeTo(SOURCE_ROOT).invariantSeparatorsPath.substringBeforeLast('/').replace('/', '.') to it.readText() }
-                .filter { (packageName, _) -> packageName.endsWith(".service.dto") }
-                .flatMap { (packageName, source) -> DECLARATION.findAll(source).map { "$packageName.${it.groupValues[1]}" } }
-                .toList()
+            MainClasses.all
+                .filter { it.packageName.endsWith(".service.dto") && !it.enclosingClass.isPresent }
+                .map { MainClasses.shortName(it) }
         val misnamed = names.filterNot { name -> SUFFIXES.any { name.endsWith(it) } }.toSet()
 
         assertTrue(names.isNotEmpty(), "검사할 입출력을 하나도 찾지 못했다")
@@ -32,10 +27,6 @@ class ServiceDtoNameTest {
     }
 
     companion object {
-        private val SOURCE_ROOT = File("src/main/kotlin/com/depromeet/piki")
-
-        // 줄 맨 앞의 선언만 본다. 묶음 안의 중첩 타입은 바깥 이름으로 역할이 드러난다
-        private val DECLARATION = Regex("""^(?:@\S+ )*(?:\w+ )*(?:class|object|interface) (\w+)""", RegexOption.MULTILINE)
         private val SUFFIXES = listOf("Command", "Query", "Result")
     }
 }

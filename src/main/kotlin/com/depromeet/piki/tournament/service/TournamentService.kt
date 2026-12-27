@@ -29,7 +29,7 @@ import com.depromeet.piki.tournament.service.dto.CreateTournamentResult
 import com.depromeet.piki.tournament.service.dto.GroupItemResult
 import com.depromeet.piki.tournament.service.dto.GroupResult
 import com.depromeet.piki.tournament.service.dto.ParticipantSummaryResult
-import com.depromeet.piki.tournament.service.dto.PlayLinkResult
+import com.depromeet.piki.tournament.service.dto.PlayLinkInfoResult
 import com.depromeet.piki.tournament.service.dto.RankedItemResult
 import com.depromeet.piki.tournament.service.dto.RecordMatch
 import com.depromeet.piki.tournament.service.dto.RecordMatchResult
@@ -1031,14 +1031,14 @@ class TournamentService(
     }
 
     @Transactional(readOnly = true)
-    fun getPlayLinkInfo(tournamentId: Long): PlayLinkResult {
+    fun getPlayLinkInfo(tournamentId: Long): PlayLinkInfoResult {
         val tournament =
             tournamentRepository.findTournamentById(tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         val expiresAt = tournament.playLinkExpiresAt ?: throw TournamentException.playLinkNotCreated()
         if (!tournament.isPlayLinkValid()) throw TournamentException.playLinkExpired()
         val itemCount = tournamentItemRepository.countByTournamentId(tournamentId)
-        return PlayLinkResult(
+        return PlayLinkInfoResult(
             sourceTournamentId = tournamentId,
             tournamentName = tournament.name,
             itemCount = itemCount,
