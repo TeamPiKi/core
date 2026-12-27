@@ -4,9 +4,15 @@ import com.depromeet.piki.folder.domain.FolderException
 import com.depromeet.piki.folder.domain.FolderName
 import com.depromeet.piki.folder.domain.FolderWishIds
 import com.depromeet.piki.folder.domain.FolderWishSelection
+import com.depromeet.piki.folder.service.dto.ChangeFolderVisibilityCommand
+import com.depromeet.piki.folder.service.dto.CreateFolderCommand
+import com.depromeet.piki.folder.service.dto.MoveFolderWishesCommand
+import com.depromeet.piki.folder.service.dto.PutFolderWishesCommand
+import com.depromeet.piki.folder.service.dto.RenameFolderCommand
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotNull
+import java.util.UUID
 
 // 이름·개수 규칙은 값 객체가 맡아 FOLDER code 로 거절한다. Bean Validation 을 두지 않는 이유는
 // 같은 규칙이 COMMON-INVALID-INPUT 과 FOLDER code 로 갈려 나가지 않게 하기 위해서다
@@ -19,7 +25,12 @@ data class FolderNameRequest(
     )
     val name: String?,
 ) {
-    fun toFolderName(): FolderName = FolderName.of(name)
+    fun toCreateCommand(userId: UUID): CreateFolderCommand = CreateFolderCommand(userId = userId, name = FolderName.of(name))
+
+    fun toRenameCommand(
+        userId: UUID,
+        folderId: Long,
+    ): RenameFolderCommand = RenameFolderCommand(userId = userId, folderId = folderId, name = FolderName.of(name))
 }
 
 @Schema(description = "폴더 공개 여부 바꾸기 요청")
@@ -32,8 +43,12 @@ data class FolderVisibilityRequest(
     )
     val isPublic: Boolean?,
 ) {
-    // @NotNull 이 걸러 여기서는 null 이 아니다
-    fun toIsPublic(): Boolean = requireNotNull(isPublic)
+    // @NotNull 이 걸러 여기서는 isPublic 이 null 이 아니다
+    fun toCommand(
+        userId: UUID,
+        folderId: Long,
+    ): ChangeFolderVisibilityCommand =
+        ChangeFolderVisibilityCommand(userId = userId, folderId = folderId, isPublic = requireNotNull(isPublic))
 
     companion object {
         const val IS_PUBLIC_REQUIRED_MESSAGE = "공개 여부를 선택해 주세요."
@@ -52,7 +67,11 @@ data class FolderWishesRequest(
     )
     val wishIds: List<Long>?,
 ) {
-    fun toFolderWishIds(): FolderWishIds = FolderWishIds.of(wishIds)
+    fun toCommand(
+        userId: UUID,
+        folderId: Long,
+    ): PutFolderWishesCommand =
+        PutFolderWishesCommand(userId = userId, folderId = folderId, wishIds = FolderWishIds.of(wishIds))
 }
 
 @Schema(description = "다른 폴더로 위시 옮기기 요청")
@@ -74,8 +93,15 @@ data class FolderMoveRequest(
     )
     val all: Boolean? = null,
 ) {
-    fun toSelection(): FolderWishSelection = FolderWishSelection.of(all, wishIds)
-
-    // 대상이 빠진 요청은 "그런 폴더 없음" 과 같게 다룬다
-    fun toTargetFolderId(): Long = targetFolderId ?: throw FolderException.notFound()
+    fun toCommand(
+        userId: UUID,
+        folderId: Long,
+    ): MoveFolderWishesCommand =
+        MoveFolderWishesCommand(
+            userId = userId,
+            folderId = folderId,
+            // 대상이 빠진 요청은 "그런 폴더 없음" 과 같게 다룬다
+            targetFolderId = targetFolderId ?: throw FolderException.notFound(),
+            selection = FolderWishSelection.of(all, wishIds),
+        )
 }

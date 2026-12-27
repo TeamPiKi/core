@@ -5,6 +5,7 @@ import com.depromeet.piki.announcement.domain.AnnouncementCursor
 import com.depromeet.piki.announcement.domain.AnnouncementException
 import com.depromeet.piki.announcement.repository.AnnouncementRepository
 import com.depromeet.piki.announcement.service.dto.AnnouncementPageResult
+import com.depromeet.piki.announcement.service.dto.ListSentAnnouncementsQuery
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -23,13 +24,10 @@ class AnnouncementQueryService(
     // 정렬 키를 id 가 아니라 sentAt 으로 둔다 — 예약 발송으로 등록순(id)과 발송순이 어긋나도 목록이 실제 발송순을 따르게.
     // size+1 을 조회해 hasNext 를 판정하고, 초과분을 잘라 다음 커서(마지막 항목의 sentAt·id)를 만든다.
     @Transactional(readOnly = true)
-    fun listSent(
-        cursor: AnnouncementCursor?,
-        size: Int,
-    ): AnnouncementPageResult {
-        val pageSize = size.coerceIn(1, MAX_PAGE_SIZE)
+    fun listSent(query: ListSentAnnouncementsQuery): AnnouncementPageResult {
+        val pageSize = query.size.coerceIn(1, MAX_PAGE_SIZE)
         val rows =
-            cursor
+            query.cursor
                 ?.let {
                     announcementRepository.findNextByStatusAndSentAtCursor(Announcement.STATUS_SENT, it.sentAt, it.id, pageSize + 1)
                 }

@@ -3,6 +3,8 @@ package com.depromeet.piki.friendship.controller
 import com.depromeet.piki.common.response.ApiResponseBody
 import com.depromeet.piki.friendship.controller.dto.FriendListResponse
 import com.depromeet.piki.friendship.service.FriendshipService
+import com.depromeet.piki.friendship.service.dto.AddFriendCommand
+import com.depromeet.piki.friendship.service.dto.RemoveFriendCommand
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -26,7 +28,7 @@ class FriendshipController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable friendId: UUID,
     ): ApiResponseBody<Unit> {
-        friendshipService.add(userId, friendId)
+        friendshipService.add(AddFriendCommand(userId = userId, friendId = friendId))
         return ApiResponseBody.ok()
     }
 
@@ -36,7 +38,7 @@ class FriendshipController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable friendId: UUID,
     ): ApiResponseBody<Unit> {
-        friendshipService.remove(userId, friendId)
+        friendshipService.remove(RemoveFriendCommand(userId = userId, friendId = friendId))
         return ApiResponseBody.ok()
     }
 

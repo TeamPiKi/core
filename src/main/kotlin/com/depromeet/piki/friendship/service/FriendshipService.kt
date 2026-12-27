@@ -5,8 +5,10 @@ import com.depromeet.piki.folder.service.PublicFolderCountReader
 import com.depromeet.piki.friendship.domain.Friendship
 import com.depromeet.piki.friendship.domain.FriendshipException
 import com.depromeet.piki.friendship.repository.FriendshipRepository
+import com.depromeet.piki.friendship.service.dto.AddFriendCommand
 import com.depromeet.piki.friendship.service.dto.FriendListResult
 import com.depromeet.piki.friendship.service.dto.FriendSummaryResult
+import com.depromeet.piki.friendship.service.dto.RemoveFriendCommand
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -51,19 +53,16 @@ class FriendshipService(
      * 화면에도 친구 추가 대신 차단 해제가 뜬다.
      */
     @Transactional
-    fun add(
-        userId: UUID,
-        friendId: UUID,
-    ) {
+    fun add(command: AddFriendCommand) {
         // 잠그기 전에 거른다 — 자기 자신이면 잠글 쌍이 아니고, 입력만 보고 판정할 수 있다
-        if (userId == friendId) throw FriendshipException.selfNotAllowed()
-        val locked = userService.lockPairForUpdate(userId, friendId)
-        requireMember(locked[userId] ?: throw UserException.notFound())
-        requireActiveTarget(locked[friendId])
+        if (command.userId == command.friendId) throw FriendshipException.selfNotAllowed()
+        val locked = userService.lockPairForUpdate(command.userId, command.friendId)
+        requireMember(locked[command.userId] ?: throw UserException.notFound())
+        requireActiveTarget(locked[command.friendId])
         // 차단은 부재·탈퇴와 같은 404 로 묶는다. 위 KDoc 참고
-        if (userBlockRepository.existsBetween(userId, friendId)) throw UserException.notFound()
-        if (friendshipRepository.exists(userId, friendId)) return
-        friendshipRepository.save(Friendship(userId = userId, friendId = friendId))
+        if (userBlockRepository.existsBetween(command.userId, command.friendId)) throw UserException.notFound()
+        if (friendshipRepository.exists(command.userId, command.friendId)) return
+        friendshipRepository.save(Friendship(userId = command.userId, friendId = command.friendId))
     }
 
     /**
@@ -73,12 +72,9 @@ class FriendshipService(
      * 탈퇴 cascade 가 먼저 지웠으면 지울 행이 없는 것뿐이다.
      */
     @Transactional
-    fun remove(
-        userId: UUID,
-        friendId: UUID,
-    ) {
-        requireMember(userService.findActiveById(userId))
-        friendshipRepository.delete(userId, friendId)
+    fun remove(command: RemoveFriendCommand) {
+        requireMember(userService.findActiveById(command.userId))
+        friendshipRepository.delete(command.userId, command.friendId)
     }
 
     /**

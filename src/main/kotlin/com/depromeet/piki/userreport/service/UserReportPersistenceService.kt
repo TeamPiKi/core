@@ -1,17 +1,17 @@
 package com.depromeet.piki.userreport.service
 
 import com.depromeet.piki.block.service.UserBlockService
+import com.depromeet.piki.block.service.dto.BlockUserCommand
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
 import com.depromeet.piki.user.service.UserService
-import com.depromeet.piki.userreport.domain.ReportReason
 import com.depromeet.piki.userreport.domain.UserReport
 import com.depromeet.piki.userreport.domain.UserReportException
 import com.depromeet.piki.userreport.repository.UserReportRepository
+import com.depromeet.piki.userreport.service.dto.ReportUserCommand
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.util.UUID
 
 /**
  * 신고 저장과 차단 적용을 한 트랜잭션에 묶는다(#1291).
@@ -29,16 +29,11 @@ class UserReportPersistenceService(
     private val userService: UserService,
 ) {
     @Transactional
-    fun saveAndBlock(
-        reporterId: UUID,
-        reportedId: UUID,
-        reason: ReportReason,
-        detail: String?,
-    ): ReportNotification {
-        if (reporterId == reportedId) throw UserReportException.selfNotAllowed()
+    fun saveAndBlock(command: ReportUserCommand): ReportNotification {
+        if (command.reporterId == command.reportedId) throw UserReportException.selfNotAllowed()
         // 기타가 아닌 사유에 상세가 함께 오면 거른다. 화면이 사유를 바꿀 때 입력을 비우므로 정상 흐름에선 안 온다
-        detail?.takeIf { it.isNotBlank() }?.let {
-            if (!reason.allowsDetail()) throw UserReportException.detailNotAllowed()
+        command.detail?.takeIf { it.isNotBlank() }?.let {
+            if (!command.reason.allowsDetail()) throw UserReportException.detailNotAllowed()
         }
         // 두 행을 먼저 잠근 뒤 그 값으로 검사한다(차단 경로와 같은 순서, #776).
         //
@@ -46,21 +41,21 @@ class UserReportPersistenceService(
         // 커밋된 탈퇴를 뒤의 잠금이 반영해 주지 않는다 — 탈퇴한 계정에 신고·차단 행이 남는다. (2) REPEATABLE
         // READ 에서 첫 일반 읽기가 스냅샷을 고정해, 아래 누적 수 집계가 그 뒤 커밋된 신고를 세지 않는다
         // (동시 신고 때 "누적 1건" 이 나간다). 잠금 읽기를 맨 앞에 두면 둘 다 닫힌다.
-        val locked = userService.lockPairForUpdate(reporterId, reportedId)
-        requireMember(locked[reporterId] ?: throw UserException.notFound())
-        requireActiveTarget(locked[reportedId])
+        val locked = userService.lockPairForUpdate(command.reporterId, command.reportedId)
+        requireMember(locked[command.reporterId] ?: throw UserException.notFound())
+        requireActiveTarget(locked[command.reportedId])
 
         val saved =
             userReportRepository.save(
                 UserReport(
-                    reporterId = reporterId,
-                    reportedId = reportedId,
-                    reason = reason,
-                    detail = detail?.takeIf { it.isNotBlank() },
+                    reporterId = command.reporterId,
+                    reportedId = command.reportedId,
+                    reason = command.reason,
+                    detail = command.detail?.takeIf { it.isNotBlank() },
                 ),
             )
         // 신고는 차단을 동반한다(기획 확정). 이미 차단했으면 그 서비스가 멱등으로 통과시킨다
-        userBlockService.block(reporterId, reportedId)
+        userBlockService.block(BlockUserCommand(userId = command.reporterId, blockedId = command.reportedId))
 
         return notificationOf(saved)
     }

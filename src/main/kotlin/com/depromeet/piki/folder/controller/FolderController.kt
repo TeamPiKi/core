@@ -10,6 +10,8 @@ import com.depromeet.piki.folder.controller.dto.FolderWishCountResponse
 import com.depromeet.piki.folder.controller.dto.FolderWishesRequest
 import com.depromeet.piki.folder.domain.FolderWishSelection
 import com.depromeet.piki.folder.service.FolderService
+import com.depromeet.piki.folder.service.dto.DeleteFolderCommand
+import com.depromeet.piki.folder.service.dto.TakeOutFolderWishesCommand
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -36,7 +38,7 @@ class FolderController(
         @AuthenticationPrincipal userId: UUID,
         @RequestBody request: FolderNameRequest,
     ): ApiResponseBody<FolderResponse> {
-        val result = folderService.create(userId, request.toFolderName())
+        val result = folderService.create(request.toCreateCommand(userId))
         return ApiResponseBody.created(FolderResponse.from(result))
     }
 
@@ -51,7 +53,7 @@ class FolderController(
         @PathVariable folderId: Long,
         @RequestBody request: FolderNameRequest,
     ): ApiResponseBody<FolderResponse> {
-        val result = folderService.rename(userId, folderId, request.toFolderName())
+        val result = folderService.rename(request.toRenameCommand(userId, folderId))
         return ApiResponseBody.ok(FolderResponse.from(result))
     }
 
@@ -62,7 +64,7 @@ class FolderController(
         @PathVariable folderId: Long,
         @Valid @RequestBody request: FolderVisibilityRequest,
     ): ApiResponseBody<FolderResponse> {
-        val result = folderService.changeVisibility(userId, folderId, request.toIsPublic())
+        val result = folderService.changeVisibility(request.toCommand(userId, folderId))
         return ApiResponseBody.ok(FolderResponse.from(result))
     }
 
@@ -71,7 +73,7 @@ class FolderController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable folderId: Long,
     ): ApiResponseBody<Unit> {
-        folderService.delete(userId, folderId)
+        folderService.delete(DeleteFolderCommand(userId = userId, folderId = folderId))
         return ApiResponseBody.ok()
     }
 
@@ -81,7 +83,7 @@ class FolderController(
         @PathVariable folderId: Long,
         @RequestBody request: FolderWishesRequest,
     ): ApiResponseBody<FolderWishCountResponse> {
-        val result = folderService.putWishes(userId, folderId, request.toFolderWishIds())
+        val result = folderService.putWishes(request.toCommand(userId, folderId))
         return ApiResponseBody.ok(FolderWishCountResponse.from(result))
     }
 
@@ -93,7 +95,8 @@ class FolderController(
         @RequestParam(name = "wishIds", required = false) wishIds: List<Long>?,
         @RequestParam(name = "all", required = false) all: Boolean?,
     ): ApiResponseBody<FolderWishCountResponse> {
-        val result = folderService.takeOutWishes(userId, folderId, FolderWishSelection.of(all, wishIds))
+        val command = TakeOutFolderWishesCommand(userId = userId, folderId = folderId, selection = FolderWishSelection.of(all, wishIds))
+        val result = folderService.takeOutWishes(command)
         return ApiResponseBody.ok(FolderWishCountResponse.from(result))
     }
 
@@ -103,7 +106,7 @@ class FolderController(
         @PathVariable folderId: Long,
         @RequestBody request: FolderMoveRequest,
     ): ApiResponseBody<FolderMoveResponse> {
-        val result = folderService.moveWishes(userId, folderId, request.toTargetFolderId(), request.toSelection())
+        val result = folderService.moveWishes(request.toCommand(userId, folderId))
         return ApiResponseBody.ok(FolderMoveResponse.from(result))
     }
 }

@@ -27,7 +27,7 @@ class UserReportController(
         @PathVariable reportedId: UUID,
         @Valid @RequestBody request: ReportRequest,
     ): ApiResponseBody<Unit> {
-        userReportService.report(userId, reportedId, request.reason, request.detail)
+        userReportService.report(request.toCommand(reporterId = userId, reportedId = reportedId))
         return ApiResponseBody.created()
     }
 }

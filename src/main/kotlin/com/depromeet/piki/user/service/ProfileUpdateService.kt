@@ -4,6 +4,7 @@ import com.depromeet.piki.common.storage.ImageStorage
 import com.depromeet.piki.image.domain.ProfileImageKey
 import com.depromeet.piki.image.domain.UploadSize
 import com.depromeet.piki.image.service.ImagePresignService
+import com.depromeet.piki.image.service.dto.PresignProfileUploadCommand
 import com.depromeet.piki.image.service.dto.PresignedRawUploadResult
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.ProfileImageFile
@@ -39,10 +40,12 @@ class ProfileUpdateService(
     ): PresignedRawUploadResult {
         requireMemberForProfileImage(userId)
         return imagePresignService.presignProfileUpload(
-            owner = userId,
-            extension = ProfileImageFile.extensionForMimeType(contentType),
-            contentType = contentType,
-            size = UploadSize.of(contentLength),
+            PresignProfileUploadCommand(
+                userId = userId,
+                extension = ProfileImageFile.extensionForMimeType(contentType),
+                contentType = contentType,
+                size = UploadSize.of(contentLength),
+            ),
         )
     }
 

@@ -2,6 +2,8 @@ package com.depromeet.piki.block.controller
 
 import com.depromeet.piki.block.controller.dto.BlockListResponse
 import com.depromeet.piki.block.service.UserBlockService
+import com.depromeet.piki.block.service.dto.BlockUserCommand
+import com.depromeet.piki.block.service.dto.UnblockUserCommand
 import com.depromeet.piki.common.response.ApiResponseBody
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -26,7 +28,7 @@ class UserBlockController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable blockedId: UUID,
     ): ApiResponseBody<Unit> {
-        userBlockService.block(userId, blockedId)
+        userBlockService.block(BlockUserCommand(userId = userId, blockedId = blockedId))
         return ApiResponseBody.ok()
     }
 
@@ -36,7 +38,7 @@ class UserBlockController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable blockedId: UUID,
     ): ApiResponseBody<Unit> {
-        userBlockService.unblock(userId, blockedId)
+        userBlockService.unblock(UnblockUserCommand(userId = userId, blockedId = blockedId))
         return ApiResponseBody.ok()
     }
 
