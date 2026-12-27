@@ -4,7 +4,7 @@ import com.depromeet.piki.auth.controller.dto.GuestCreateResponse
 import com.depromeet.piki.auth.controller.dto.LogoutResponse
 import com.depromeet.piki.auth.controller.dto.TokenRefreshRequest
 import com.depromeet.piki.auth.controller.dto.TokenRefreshResponse
-import com.depromeet.piki.auth.exception.AuthException
+import com.depromeet.piki.auth.domain.AuthException
 import com.depromeet.piki.auth.service.AuthService
 import com.depromeet.piki.auth.web.DeviceCookie
 import com.depromeet.piki.auth.web.TokenCookieWriter

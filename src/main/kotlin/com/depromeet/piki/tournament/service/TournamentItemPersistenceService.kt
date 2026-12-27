@@ -11,6 +11,8 @@ import com.depromeet.piki.item.service.ParsingEnqueuer
 import com.depromeet.piki.item.service.UserInputRecorder
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.tournament.domain.Tournament
+import com.depromeet.piki.tournament.domain.TournamentErrorCode
+import com.depromeet.piki.tournament.domain.TournamentException
 import com.depromeet.piki.tournament.domain.TournamentItem
 import com.depromeet.piki.tournament.event.TournamentItemAdded
 import com.depromeet.piki.tournament.repository.TournamentItemRepository

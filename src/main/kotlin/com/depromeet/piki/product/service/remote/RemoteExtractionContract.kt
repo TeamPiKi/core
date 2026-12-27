@@ -2,7 +2,7 @@ package com.depromeet.piki.product.service.remote
 
 import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.contracts.extraction.v1.ExtractionErrorCode
-import com.depromeet.piki.product.service.ProductSnapshotException
+import com.depromeet.piki.product.domain.ProductSnapshotException
 import com.google.protobuf.util.JsonFormat
 import org.springframework.http.MediaType
 import org.springframework.http.converter.HttpMessageConverter

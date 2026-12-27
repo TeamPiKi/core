@@ -1,7 +1,7 @@
 package com.depromeet.piki.common.openapi
 
 import com.depromeet.piki.announcement.domain.AnnouncementErrorCode
-import com.depromeet.piki.auth.exception.AuthErrorCode
+import com.depromeet.piki.auth.domain.AuthErrorCode
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthErrorCode
 import com.depromeet.piki.auth.infrastructure.oauth.apple.AppleErrorCode
 import com.depromeet.piki.common.exception.CommonErrorCode
@@ -15,7 +15,7 @@ import com.depromeet.piki.image.domain.ProductImageErrorCode
 import com.depromeet.piki.item.domain.ItemErrorCode
 import com.depromeet.piki.notification.domain.NotificationErrorCode
 import com.depromeet.piki.product.domain.ProductLinkErrorCode
-import com.depromeet.piki.tournament.service.TournamentErrorCode
+import com.depromeet.piki.tournament.domain.TournamentErrorCode
 import com.depromeet.piki.user.domain.UserErrorCode
 import com.depromeet.piki.wishlist.domain.WishErrorCode
 import org.springdoc.core.customizers.OpenApiCustomizer

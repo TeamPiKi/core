@@ -15,7 +15,7 @@ import com.depromeet.piki.support.imageItem
 import com.depromeet.piki.support.itemVersion
 import com.depromeet.piki.support.presignImages
 import com.depromeet.piki.support.uuidToBytes
-import com.depromeet.piki.tournament.service.TournamentErrorCode
+import com.depromeet.piki.tournament.domain.TournamentErrorCode
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.wishlist.domain.Wish
 import com.depromeet.piki.wishlist.domain.WishErrorCode

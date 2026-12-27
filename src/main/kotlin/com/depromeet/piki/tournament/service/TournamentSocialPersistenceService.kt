@@ -1,5 +1,6 @@
 package com.depromeet.piki.tournament.service
 
+import com.depromeet.piki.tournament.domain.TournamentException
 import com.depromeet.piki.tournament.domain.TournamentUser
 import com.depromeet.piki.tournament.event.TournamentJoined
 import com.depromeet.piki.tournament.repository.TournamentRepository

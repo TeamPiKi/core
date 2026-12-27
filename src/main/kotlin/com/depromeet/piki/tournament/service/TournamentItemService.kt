@@ -11,6 +11,7 @@ import com.depromeet.piki.item.domain.ItemErrorCode
 import com.depromeet.piki.item.service.ItemRegistrar
 import com.depromeet.piki.item.service.UniqueConflictRetry
 import com.depromeet.piki.product.domain.ProductLink
+import com.depromeet.piki.tournament.domain.TournamentException
 import com.depromeet.piki.tournament.repository.TournamentRepository
 import com.depromeet.piki.tournament.repository.TournamentUserRepository
 import com.depromeet.piki.tournament.service.dto.AddTournamentItemsFromWish

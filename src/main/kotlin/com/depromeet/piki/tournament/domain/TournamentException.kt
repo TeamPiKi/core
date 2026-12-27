@@ -1,4 +1,4 @@
-package com.depromeet.piki.tournament.service
+package com.depromeet.piki.tournament.domain
 
 import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.common.exception.ErrorCategory

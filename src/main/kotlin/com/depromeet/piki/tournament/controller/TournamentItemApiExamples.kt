@@ -21,8 +21,8 @@ import com.depromeet.piki.tournament.controller.dto.AddTournamentItemsFromImages
 import com.depromeet.piki.tournament.controller.dto.AddTournamentItemsFromWishResponse
 import com.depromeet.piki.tournament.controller.dto.AddTournamentItemsRequest
 import com.depromeet.piki.tournament.controller.dto.TournamentItemDetailResponse
-import com.depromeet.piki.tournament.service.TournamentErrorCode
-import com.depromeet.piki.tournament.service.TournamentException
+import com.depromeet.piki.tournament.domain.TournamentErrorCode
+import com.depromeet.piki.tournament.domain.TournamentException
 import org.springdoc.core.customizers.OperationCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

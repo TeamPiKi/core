@@ -2,7 +2,7 @@ package com.depromeet.piki.item.service
 
 import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.common.exception.HttpMappable
-import com.depromeet.piki.product.service.ProductSnapshotException
+import com.depromeet.piki.product.domain.ProductSnapshotException
 import com.depromeet.piki.product.service.remote.ProductExtractorException
 import kotlin.test.Test
 import kotlin.test.assertEquals
