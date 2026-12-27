@@ -14,8 +14,8 @@ import com.depromeet.piki.tournament.repository.TournamentUserRepository
 import com.depromeet.piki.tournament.service.dto.AddTournamentItemFromLinkCommand
 import com.depromeet.piki.tournament.service.dto.AddTournamentItemsFromWishCommand
 import com.depromeet.piki.tournament.service.dto.CheckTournamentItemsAddableQuery
+import com.depromeet.piki.tournament.service.dto.ConfirmTournamentImageRegistrationCommand
 import com.depromeet.piki.tournament.service.dto.PresignTournamentImageUploadsCommand
-import com.depromeet.piki.tournament.service.dto.RegisterTournamentImagesCommand
 import com.depromeet.piki.tournament.service.dto.RegisterTournamentLinkCommand
 import com.depromeet.piki.tournament.service.dto.UpdateTournamentItemCommand
 import org.springframework.stereotype.Service
@@ -66,7 +66,7 @@ class TournamentItemService(
         return imagePresignService.presignProductUploads(command.uploadFormats)
     }
 
-    fun confirmImageRegistration(command: RegisterTournamentImagesCommand): List<Long> {
+    fun confirmImageRegistration(command: ConfirmTournamentImageRegistrationCommand): List<Long> {
         if (command.imageKeys.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw TournamentException.invalidImageCount()
         tournamentItemPersistenceService.verifyCanAddItems(CheckTournamentItemsAddableQuery(userId = command.userId, tournamentId = command.tournamentId))
         imagePresignService.verifyUploaded(command.imageKeys)

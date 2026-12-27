@@ -375,7 +375,7 @@ class NotificationRecipientResolutionIntegrationTest : IntegrationTestSupport() 
         itemParsingService.failLatest(entityManager, ItemSlot.tournamentItem(mergedId))
 
         val userInput = UserInput(name = "직접 입력한 이름", price = 10_000, imageUrl = "https://img.example.com/u.png", currency = "KRW", originalPrice = null)
-        tournamentItemPersistenceService.applyUserInput(ApplyTournamentUserInputCommand(adder, tournamentId, mergedId, userInput))
+        tournamentItemPersistenceService.applyUserInput(ApplyTournamentUserInputCommand(userId = adder, tournamentId = tournamentId, tournamentItemId = mergedId, userInput = userInput))
         val event = lastEvent<ItemSlotMerged>()
 
         assertEquals(setOf(adder), mergedHandler.resolveRecipients(event))

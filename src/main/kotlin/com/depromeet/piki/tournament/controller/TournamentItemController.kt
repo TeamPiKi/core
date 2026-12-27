@@ -13,10 +13,10 @@ import com.depromeet.piki.tournament.controller.dto.TournamentItemDetailResponse
 import com.depromeet.piki.tournament.controller.dto.UpdateTournamentItemRequest
 import com.depromeet.piki.tournament.service.TournamentItemService
 import com.depromeet.piki.tournament.service.TournamentService
+import com.depromeet.piki.tournament.service.dto.ConfirmTournamentImageRegistrationCommand
 import com.depromeet.piki.tournament.service.dto.DeleteTournamentItemCommand
 import com.depromeet.piki.tournament.service.dto.GetTournamentItemQuery
 import com.depromeet.piki.tournament.service.dto.PresignTournamentImageUploadsCommand
-import com.depromeet.piki.tournament.service.dto.RegisterTournamentImagesCommand
 import jakarta.validation.Valid
 import org.springframework.http.MediaType
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -86,7 +86,7 @@ class TournamentItemController(
         @PathVariable tournamentId: Long,
         @RequestBody request: ConfirmImageUploadRequest,
     ): ApiResponseBody<AddTournamentItemsFromImagesResponse> {
-        val command = RegisterTournamentImagesCommand(userId = userId, tournamentId = tournamentId, imageKeys = request.toImageKeys())
+        val command = ConfirmTournamentImageRegistrationCommand(userId = userId, tournamentId = tournamentId, imageKeys = request.toImageKeys())
         val tournamentItemIds = tournamentItemService.confirmImageRegistration(command)
         return ApiResponseBody.ok(AddTournamentItemsFromImagesResponse(tournamentItemIds))
     }

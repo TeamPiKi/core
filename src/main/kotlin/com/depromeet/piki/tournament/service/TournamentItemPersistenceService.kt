@@ -20,7 +20,7 @@ import com.depromeet.piki.tournament.repository.TournamentRepository
 import com.depromeet.piki.tournament.repository.TournamentUserRepository
 import com.depromeet.piki.tournament.service.dto.ApplyTournamentUserInputCommand
 import com.depromeet.piki.tournament.service.dto.CheckTournamentItemsAddableQuery
-import com.depromeet.piki.tournament.service.dto.RegisterTournamentImagesCommand
+import com.depromeet.piki.tournament.service.dto.ConfirmTournamentImageRegistrationCommand
 import com.depromeet.piki.tournament.service.dto.RegisterTournamentLinkCommand
 import com.depromeet.piki.tournament.service.dto.UpdateTournamentItemCommand
 import io.micrometer.core.instrument.MeterRegistry
@@ -95,7 +95,7 @@ class TournamentItemPersistenceService(
     // 토너먼트 행 잠금이 첫 문장이어야 한다. 같은 토너먼트로 오는 confirm 이 여기서 줄을 서므로, 뒤이은 사전 필터가
     // 앞선 confirm 이 커밋한 요청을 정확히 본다. 일반 읽기가 먼저 오면 REPEATABLE READ 스냅샷이 잠금 전에 고정된다.
     @Transactional
-    fun registerImages(command: RegisterTournamentImagesCommand): List<Long> {
+    fun registerImages(command: ConfirmTournamentImageRegistrationCommand): List<Long> {
         validateAddable(lockTournament(command.tournamentId), command.userId, command.tournamentId)
         val newKeys = command.imageKeys.distinct() - tournamentItemRepository.findRequestedImageKeys(command.tournamentId, command.imageKeys)
         if (newKeys.isEmpty()) return emptyList()
