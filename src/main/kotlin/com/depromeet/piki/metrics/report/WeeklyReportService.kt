@@ -44,9 +44,9 @@ class WeeklyReportService(
         val prev = ReportWindow.previousWeek(week)
         val d30 = ReportWindow.trailing30d(week.to)
 
-        val cur = metricsService.snapshot(GetMetricsQuery(week.from, week.to, EXCLUDE_INTERNAL))
-        val prevSnap = metricsService.snapshot(GetMetricsQuery(prev.from, prev.to, EXCLUDE_INTERNAL))
-        val d30Snap = metricsService.snapshot(GetMetricsQuery(d30.from, d30.to, EXCLUDE_INTERNAL))
+        val cur = metricsService.snapshot(GetMetricsQuery(from = week.from, to = week.to, excludeInternal = EXCLUDE_INTERNAL))
+        val prevSnap = metricsService.snapshot(GetMetricsQuery(from = prev.from, to = prev.to, excludeInternal = EXCLUDE_INTERNAL))
+        val d30Snap = metricsService.snapshot(GetMetricsQuery(from = d30.from, to = d30.to, excludeInternal = EXCLUDE_INTERNAL))
 
         // 추가 지표 — 시각 컬럼은 UTC 저장이라 MetricsService.snapshot 과 동일하게 KST→UTC 변환해 조회한다.
         val cumulativeProvider = metricsRepository.countCumulativeByProvider(toUtc(week.to), EXCLUDE_INTERNAL)

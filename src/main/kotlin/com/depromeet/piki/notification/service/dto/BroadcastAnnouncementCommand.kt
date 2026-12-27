@@ -11,5 +11,6 @@ data class BroadcastAnnouncementCommand(
     val refId: Long,
     val recipients: List<UUID>,
 ) {
-    fun toNotification(recipient: UUID): Notification = Notification(recipient, NotificationType.ANNOUNCEMENT, pushTitle, pushBody, refId)
+    fun toNotification(recipient: UUID): Notification =
+        Notification(userId = recipient, type = NotificationType.ANNOUNCEMENT, title = pushTitle, body = pushBody, refId = refId)
 }

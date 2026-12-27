@@ -1,9 +1,11 @@
 package com.depromeet.piki.notification.fcm.controller.dto
 
 import com.depromeet.piki.notification.fcm.domain.UserDevice
+import com.depromeet.piki.notification.fcm.service.dto.UnregisterDeviceCommand
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
+import java.util.UUID
 
 @Schema(description = "FCM 기기 해제 요청 (로그아웃 시 호출 — /auth/logout 보다 먼저)")
 data class FcmDeviceUnregisterRequest(
@@ -16,6 +18,8 @@ data class FcmDeviceUnregisterRequest(
     )
     val deviceId: String,
 ) {
+    fun toCommand(userId: UUID): UnregisterDeviceCommand = UnregisterDeviceCommand(userId = userId, deviceId = deviceId)
+
     // 응답 detail 은 사용자 대면이라 친화 문구로 둔다. OpenApiExamples 가 같은 상수를 참조한다.
     // 입력 검증(400) 실패라 '잠시 후 다시 시도' 류 재시도 유도는 넣지 않는다 — 원인은 앱의 잘못된 요청이라 재시도로 풀리지 않는다.
     companion object {

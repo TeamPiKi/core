@@ -26,9 +26,9 @@ data class NotificationDeleteRequest(
             return byAll xor byIds
         }
 
-    // validSelection 통과 후 호출 — all=true 면 All, 아니면 ids 는 non-null·non-empty 가 보장된다(불변식).
     fun toCommand(userId: UUID): DeleteNotificationsCommand = DeleteNotificationsCommand(userId = userId, selection = toSelection())
 
+    // validSelection 통과 후 호출 — all=true 면 All, 아니면 ids 는 non-null·non-empty 가 보장된다(불변식).
     private fun toSelection(): NotificationSelection =
         if (all == true) {
             NotificationSelection.All
