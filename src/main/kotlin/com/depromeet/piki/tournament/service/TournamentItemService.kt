@@ -6,7 +6,7 @@ import com.depromeet.piki.image.domain.ProductImage
 import com.depromeet.piki.image.domain.ProductImageKey
 import com.depromeet.piki.image.domain.UploadFormat
 import com.depromeet.piki.image.service.ImagePresignService
-import com.depromeet.piki.image.service.dto.PresignedRawUpload
+import com.depromeet.piki.image.service.dto.PresignedRawUploadResult
 import com.depromeet.piki.item.domain.ItemErrorCode
 import com.depromeet.piki.item.service.ItemRegistrar
 import com.depromeet.piki.item.service.UniqueConflictRetry
@@ -66,7 +66,7 @@ class TournamentItemService(
         userId: UUID,
         tournamentId: Long,
         formats: List<UploadFormat>,
-    ): List<PresignedRawUpload> {
+    ): List<PresignedRawUploadResult> {
         if (formats.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw TournamentException.invalidImageCount()
         tournamentItemPersistenceService.verifyCanAddItems(userId, tournamentId)
         itemQuotaGuard.consume(ownerIdOf(tournamentId), formats.size, ItemErrorCode.QUOTA_EXCEEDED)

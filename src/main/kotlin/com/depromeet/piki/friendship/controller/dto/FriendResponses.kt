@@ -1,7 +1,7 @@
 package com.depromeet.piki.friendship.controller.dto
 
-import com.depromeet.piki.friendship.service.dto.FriendList
-import com.depromeet.piki.friendship.service.dto.FriendSummary
+import com.depromeet.piki.friendship.service.dto.FriendListResult
+import com.depromeet.piki.friendship.service.dto.FriendSummaryResult
 import io.swagger.v3.oas.annotations.media.Schema
 import java.util.UUID
 
@@ -13,7 +13,7 @@ data class FriendListResponse(
     val friends: List<FriendResponse>,
 ) {
     companion object {
-        fun from(result: FriendList): FriendListResponse =
+        fun from(result: FriendListResult): FriendListResponse =
             FriendListResponse(
                 friendCount = result.friendCount,
                 friends = result.friends.map { FriendResponse.from(it) },
@@ -36,7 +36,7 @@ data class FriendResponse(
     val wishCount: Long?,
 ) {
     companion object {
-        fun from(summary: FriendSummary): FriendResponse =
+        fun from(summary: FriendSummaryResult): FriendResponse =
             FriendResponse(
                 userId = summary.userId,
                 nickname = summary.nickname,

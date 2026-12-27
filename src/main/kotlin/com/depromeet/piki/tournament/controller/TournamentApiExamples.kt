@@ -1,10 +1,10 @@
 package com.depromeet.piki.tournament.controller
 
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.common.exception.CommonErrorCode
 import com.depromeet.piki.common.openapi.OpenApiObjectMapper
 import com.depromeet.piki.common.openapi.binds
 import com.depromeet.piki.common.openapi.examples
-import com.depromeet.piki.auth.service.dto.TokenPair
 import com.depromeet.piki.common.response.ApiResponseBody
 import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.tournament.controller.dto.CreateTournamentRequest
@@ -22,8 +22,8 @@ import com.depromeet.piki.tournament.controller.dto.TournamentStartResponse
 import com.depromeet.piki.tournament.controller.dto.TournamentSummaryResponse
 import com.depromeet.piki.tournament.controller.dto.UpdateTournamentNicknameRequest
 import com.depromeet.piki.tournament.domain.TournamentException
-import com.depromeet.piki.tournament.service.dto.ParticipantSummary
 import com.depromeet.piki.tournament.domain.TournamentStatus
+import com.depromeet.piki.tournament.service.dto.ParticipantSummaryResult
 import com.depromeet.piki.user.domain.UserException
 import com.depromeet.piki.user.service.DefaultProfileImages
 import org.springdoc.core.customizers.OperationCustomizer
@@ -893,7 +893,7 @@ class TournamentApiExamples(
                                                             // 남은 신원이 지워진다 — 탈퇴 여부(isWithdrawn)도 알려주지 않는다.
                                                             GroupResultResponse.ParticipantSummaryResponse(
                                                                 userId = null,
-                                                                nickname = ParticipantSummary.MASKED_NICKNAME,
+                                                                nickname = ParticipantSummaryResult.MASKED_NICKNAME,
                                                                 profileImage = defaultProfileImages.masked(),
                                                                 isWithdrawn = false,
                                                                 // 가려진 참여자는 배지가 신원을 지목하므로 주최자여도 false 다.
@@ -916,7 +916,7 @@ class TournamentApiExamples(
                                                             // 본인이 고르지 않은 아이템이면 선택자가 전원 가려진다.
                                                             GroupResultResponse.ParticipantSummaryResponse(
                                                                 userId = null,
-                                                                nickname = ParticipantSummary.MASKED_NICKNAME,
+                                                                nickname = ParticipantSummaryResult.MASKED_NICKNAME,
                                                                 profileImage = defaultProfileImages.masked(),
                                                                 isWithdrawn = false,
                                                                 // 가려진 참여자는 배지가 신원을 지목하므로 주최자여도 false 다.

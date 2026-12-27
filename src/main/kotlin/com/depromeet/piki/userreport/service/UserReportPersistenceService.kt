@@ -9,7 +9,6 @@ import com.depromeet.piki.userreport.domain.ReportReason
 import com.depromeet.piki.userreport.domain.UserReport
 import com.depromeet.piki.userreport.domain.UserReportException
 import com.depromeet.piki.userreport.repository.UserReportRepository
-import com.depromeet.piki.userreport.service.dto.ReportNotification
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

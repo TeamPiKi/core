@@ -1,7 +1,7 @@
 package com.depromeet.piki.block.controller.dto
 
-import com.depromeet.piki.block.service.dto.BlockList
-import com.depromeet.piki.block.service.dto.BlockedUser
+import com.depromeet.piki.block.service.dto.BlockListResult
+import com.depromeet.piki.block.service.dto.BlockedUserResult
 import io.swagger.v3.oas.annotations.media.Schema
 import java.util.UUID
 
@@ -11,7 +11,7 @@ data class BlockListResponse(
     val blocked: List<BlockedUserResponse>,
 ) {
     companion object {
-        fun from(result: BlockList): BlockListResponse =
+        fun from(result: BlockListResult): BlockListResponse =
             BlockListResponse(
                 blocked = result.blocked.map { BlockedUserResponse.from(it) },
             )
@@ -28,7 +28,7 @@ data class BlockedUserResponse(
     val profileImage: String,
 ) {
     companion object {
-        fun from(blocked: BlockedUser): BlockedUserResponse =
+        fun from(blocked: BlockedUserResult): BlockedUserResponse =
             BlockedUserResponse(
                 userId = blocked.userId,
                 nickname = blocked.nickname,

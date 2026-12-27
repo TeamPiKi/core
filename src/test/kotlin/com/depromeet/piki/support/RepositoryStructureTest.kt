@@ -1,9 +1,6 @@
 package com.depromeet.piki.support
 
 import com.tngtech.archunit.core.domain.JavaClass
-import com.tngtech.archunit.core.domain.JavaClasses
-import com.tngtech.archunit.core.importer.ClassFileImporter
-import com.tngtech.archunit.core.importer.ImportOption
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -80,12 +77,8 @@ class RepositoryStructureTest {
 
     companion object {
         private const val JDBC_PACKAGE = "org.springframework.jdbc.core"
-        private const val BASE_PACKAGE = "com.depromeet.piki."
 
-        // JUnit 은 테스트마다 인스턴스를 새로 만들어, 클래스 스캔을 한 번만 하려고 companion 에 둔다
-        private val classes: JavaClasses by lazy {
-            ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages("com.depromeet.piki")
-        }
+        private val classes = MainClasses.all
 
         private val springDataRepositories: List<JavaClass> by lazy {
             classes.filter { it.isInterface && it.isAssignableTo(SpringDataRepository::class.java) }
@@ -96,6 +89,6 @@ class RepositoryStructureTest {
         }
 
         private val JavaClass.shortName: String
-            get() = name.removePrefix(BASE_PACKAGE).substringBefore('$')
+            get() = MainClasses.shortName(this)
     }
 }

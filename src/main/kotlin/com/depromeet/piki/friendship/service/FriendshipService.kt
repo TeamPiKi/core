@@ -5,8 +5,8 @@ import com.depromeet.piki.folder.service.PublicFolderCountReader
 import com.depromeet.piki.friendship.domain.Friendship
 import com.depromeet.piki.friendship.domain.FriendshipException
 import com.depromeet.piki.friendship.repository.FriendshipRepository
-import com.depromeet.piki.friendship.service.dto.FriendList
-import com.depromeet.piki.friendship.service.dto.FriendSummary
+import com.depromeet.piki.friendship.service.dto.FriendListResult
+import com.depromeet.piki.friendship.service.dto.FriendSummaryResult
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -92,7 +92,7 @@ class FriendshipService(
      * 않지만, 그 사이의 짧은 틈이나 과거 데이터를 위해 조회에서도 한 번 거른다.
      */
     @Transactional(readOnly = true)
-    fun list(userId: UUID): FriendList {
+    fun list(userId: UUID): FriendListResult {
         // 추가·삭제와 같은 게이트를 건다. 게스트에게 빈 목록을 돌려주면 "친구가 없다" 로 읽혀,
         // 로그인하면 쓸 수 있는 기능이라는 사실이 응답에서 사라진다
         requireMember(userService.findActiveById(userId))
@@ -102,11 +102,11 @@ class FriendshipService(
         val friends = friendIds.mapNotNull { usersById[it] }
         val countedIds = friends.filter { it.isProfilePublic }.map { it.id }
         val counts = publicFolderCountReader.countsOf(countedIds)
-        return FriendList(
+        return FriendListResult(
             friendCount = friends.size,
             friends =
                 friends.map { friend ->
-                    FriendSummary(
+                    FriendSummaryResult(
                         userId = friend.id,
                         nickname = friend.nickname,
                         profileImage = friend.profileImage,

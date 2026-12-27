@@ -1,8 +1,8 @@
 package com.depromeet.piki.announcement.controller
 
 import com.depromeet.piki.announcement.controller.dto.AnnouncementResponse
+import com.depromeet.piki.announcement.domain.AnnouncementCursor
 import com.depromeet.piki.announcement.domain.AnnouncementException
-import com.depromeet.piki.announcement.service.AnnouncementCursor
 import com.depromeet.piki.announcement.service.AnnouncementQueryService
 import com.depromeet.piki.common.response.ApiResponseBody
 import com.depromeet.piki.common.response.PageResponse

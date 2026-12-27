@@ -1,6 +1,6 @@
 package com.depromeet.piki.tournament.controller.dto
 
-import com.depromeet.piki.tournament.service.dto.TournamentInvitePreview
+import com.depromeet.piki.tournament.service.dto.TournamentInvitePreviewResult
 
 data class TournamentInvitePreviewResponse(
     val tournamentId: Long,
@@ -11,7 +11,7 @@ data class TournamentInvitePreviewResponse(
     val joined: Boolean,
 ) {
     companion object {
-        fun from(preview: TournamentInvitePreview): TournamentInvitePreviewResponse =
+        fun from(preview: TournamentInvitePreviewResult): TournamentInvitePreviewResponse =
             TournamentInvitePreviewResponse(
                 tournamentId = preview.tournamentId,
                 tournamentName = preview.tournamentName,

@@ -1,6 +1,6 @@
 package com.depromeet.piki.tournament.controller.dto
 
-import com.depromeet.piki.tournament.service.dto.RankedItem
+import com.depromeet.piki.tournament.service.dto.RankedItemResult
 import com.fasterxml.jackson.annotation.JsonInclude
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -16,7 +16,7 @@ data class RankedItemResponse(
     val imageUrl: String?,
 ) {
     companion object {
-        fun from(r: RankedItem): RankedItemResponse =
+        fun from(r: RankedItemResult): RankedItemResponse =
             RankedItemResponse(
                 rank = r.rank,
                 tournamentItemId = r.tournamentItemId,

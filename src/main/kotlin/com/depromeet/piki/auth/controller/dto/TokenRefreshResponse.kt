@@ -1,6 +1,6 @@
 package com.depromeet.piki.auth.controller.dto
 
-import com.depromeet.piki.auth.service.dto.TokenPair
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.auth.web.TokenCarrying
 import com.fasterxml.jackson.annotation.JsonIgnore
 import io.swagger.v3.oas.annotations.media.Schema

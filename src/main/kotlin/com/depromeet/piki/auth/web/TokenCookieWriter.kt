@@ -1,7 +1,7 @@
 package com.depromeet.piki.auth.web
 
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProperties
-import com.depromeet.piki.auth.service.dto.TokenPair
 import org.springframework.http.ResponseCookie
 import org.springframework.stereotype.Component
 

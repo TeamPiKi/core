@@ -1,6 +1,6 @@
 package com.depromeet.piki.tournament.service.dto
 
-data class TournamentInvitePreview(
+data class TournamentInvitePreviewResult(
     val tournamentId: Long,
     val tournamentName: String,
     val itemCount: Int,

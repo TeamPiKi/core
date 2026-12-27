@@ -1,11 +1,11 @@
 package com.depromeet.piki.auth.service
 
 import com.depromeet.piki.auth.domain.AuthException
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.auth.infrastructure.redis.RefreshOutcome
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
 import com.depromeet.piki.auth.service.dto.SignupResult
-import com.depromeet.piki.auth.service.dto.TokenPair
 import com.depromeet.piki.common.logging.SensitiveData
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.service.UserService

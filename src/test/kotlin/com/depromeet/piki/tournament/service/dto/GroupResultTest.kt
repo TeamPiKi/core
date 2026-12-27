@@ -16,8 +16,8 @@ class GroupResultTest {
         nickname: String,
         isWithdrawn: Boolean = false,
         isHost: Boolean = false,
-    ): ParticipantSummary =
-        ParticipantSummary(
+    ): ParticipantSummaryResult =
+        ParticipantSummaryResult(
             userId = userId,
             nickname = nickname,
             profileImage = "https://cdn.example.com/$nickname.png",
@@ -25,8 +25,8 @@ class GroupResultTest {
             isHost = isHost,
         )
 
-    private fun itemWith(chosenBy: List<ParticipantSummary>): GroupResultItem =
-        GroupResultItem(
+    private fun itemWith(chosenBy: List<ParticipantSummaryResult>): GroupItemResult =
+        GroupItemResult(
             rank = 1,
             itemId = 10,
             name = "나이키 에어맥스",
@@ -71,7 +71,7 @@ class GroupResultTest {
         val other = result.maskedFor(me, maskedImage).items[0].chosenBy[1]
 
         assertNull(other.userId, "가려진 참여자의 userId 가 남으면 토너먼트를 넘나들며 동일인을 추적할 수 있다")
-        assertEquals(ParticipantSummary.MASKED_NICKNAME, other.nickname)
+        assertEquals(ParticipantSummaryResult.MASKED_NICKNAME, other.nickname)
         assertEquals(maskedImage, other.profileImage)
         assertTrue(other.isMasked)
     }
@@ -94,7 +94,7 @@ class GroupResultTest {
         val other = result.maskedFor(me, maskedImage).items[0].chosenBy[1]
 
         assertEquals(false, other.isWithdrawn)
-        assertEquals(ParticipantSummary.MASKED_NICKNAME, other.nickname)
+        assertEquals(ParticipantSummaryResult.MASKED_NICKNAME, other.nickname)
     }
 
     @Test
@@ -115,7 +115,7 @@ class GroupResultTest {
         val other = result.maskedFor(me, maskedImage).items[0].chosenBy[1]
 
         assertEquals(false, other.isHost)
-        assertEquals(ParticipantSummary.MASKED_NICKNAME, other.nickname)
+        assertEquals(ParticipantSummaryResult.MASKED_NICKNAME, other.nickname)
     }
 
     @Test

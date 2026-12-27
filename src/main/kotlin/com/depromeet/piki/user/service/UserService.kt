@@ -7,7 +7,7 @@ import com.depromeet.piki.user.event.UserCreated
 import com.depromeet.piki.user.event.UserProfileHidden
 import com.depromeet.piki.user.repository.UserDetailRepository
 import com.depromeet.piki.user.repository.UserRepository
-import com.depromeet.piki.user.service.dto.UserProfile
+import com.depromeet.piki.user.service.dto.UserProfileResult
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
@@ -294,10 +294,10 @@ class UserService(
     // 마이페이지(GET /me) 조회 — User(정체성)와 UserDetail 의 email 을 한 트랜잭션에서 모은다.
     // email 은 미수집(게스트)·미동의·backfill 전이면 UserDetail 이 없거나 null 이라 그대로 null 로 내려간다.
     @Transactional(readOnly = true)
-    fun getMyProfile(userId: UUID): UserProfile {
+    fun getMyProfile(userId: UUID): UserProfileResult {
         val user = findActiveById(userId)
         val email = userDetailRepository.findByUserId(userId)?.email
-        return UserProfile(user, email)
+        return UserProfileResult(user, email)
     }
 
     // 중복 허용(#1287) 이후 프로필 닉네임에 "이미 쓰는 사람이 있다" 는 사유가 없다. 형식이 맞으면 항상 사용 가능이다.

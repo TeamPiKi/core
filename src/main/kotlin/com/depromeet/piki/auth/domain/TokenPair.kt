@@ -1,4 +1,4 @@
-package com.depromeet.piki.auth.service.dto
+package com.depromeet.piki.auth.domain
 
 data class TokenPair(
     val accessToken: String,

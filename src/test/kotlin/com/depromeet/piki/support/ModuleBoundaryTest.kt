@@ -1,7 +1,6 @@
 package com.depromeet.piki.support
 
-import com.depromeet.piki.PikiApplication
-import org.springframework.modulith.core.ApplicationModules
+import com.depromeet.piki.support.MainClasses.BASE_PACKAGE
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -163,13 +162,11 @@ class ModuleBoundaryTest {
     )
 
     companion object {
-        private const val BASE_PACKAGE = "com.depromeet.piki."
-
         // 여러 모듈의 에러 코드를 모으는 문서 조립 지점이라 모듈 의존으로 치지 않는다. *ApiExamples 도 같다
         private val crossModuleCatalogs = setOf("common.openapi.ErrorCodeRegistry")
 
         // JUnit 은 테스트마다 인스턴스를 새로 만들어, 클래스 스캔을 한 번만 하려고 companion 에 둔다
-        private val modules: ApplicationModules by lazy { ApplicationModules.of(PikiApplication::class.java) }
+        private val modules = MainClasses.modules
 
         private val dependencies: List<ModuleDependency> by lazy {
             modules

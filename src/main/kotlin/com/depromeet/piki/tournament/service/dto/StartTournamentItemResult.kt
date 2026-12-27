@@ -1,9 +1,7 @@
 package com.depromeet.piki.tournament.service.dto
 
-data class RankedItem(
-    val rank: Int,
+data class StartTournamentItemResult(
     val tournamentItemId: Long,
-    val itemId: Long,
     val name: String?,
     val price: Int?,
     val originalPrice: Int?,

@@ -1,6 +1,6 @@
 package com.depromeet.piki.tournament.service.dto
 
-import com.depromeet.piki.auth.service.dto.TokenPair
+import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.user.domain.User
 
 data class JoinTournamentAsGuestResult(

@@ -4,7 +4,7 @@ import com.depromeet.piki.tournament.domain.Tournament
 import com.depromeet.piki.tournament.domain.TournamentStatus
 import java.time.LocalDateTime
 
-data class TournamentSummary(
+data class TournamentSummaryResult(
     val tournamentId: Long,
     val name: String,
     val status: TournamentStatus,
@@ -29,8 +29,8 @@ data class TournamentSummary(
             playedCount: Int,
             thumbnailUrls: List<String>,
             effectiveStatus: TournamentStatus = tournament.status,
-        ): TournamentSummary =
-            TournamentSummary(
+        ): TournamentSummaryResult =
+            TournamentSummaryResult(
                 tournamentId = tournament.getId(),
                 name = tournament.name,
                 status = effectiveStatus,

@@ -3,7 +3,7 @@ package com.depromeet.piki.tournament.service.dto
 import java.util.UUID
 
 data class GroupResult(
-    val items: List<GroupResultItem>,
+    val items: List<GroupItemResult>,
 ) {
     // 게스트 요청자 관점으로 다시 쓴 결과. 본인은 그대로 두고 맨 앞으로 올리고, 나머지 참여자는 신원을 지운다.
     // 상품·순위는 건드리지 않는다 — 결과를 통째로 가리면 플레이를 끝내고도 결과를 못 봐 이탈하므로,
@@ -14,7 +14,7 @@ data class GroupResult(
     ): GroupResult = GroupResult(items = items.map { it.maskedFor(requesterId, maskedProfileImage) })
 }
 
-data class GroupResultItem(
+data class GroupItemResult(
     val rank: Int,
     val itemId: Long,
     val name: String?,
@@ -23,19 +23,19 @@ data class GroupResultItem(
     val discountRate: Int?,
     val currency: String?,
     val imageUrl: String?,
-    val chosenBy: List<ParticipantSummary>,
+    val chosenBy: List<ParticipantSummaryResult>,
 ) {
     fun maskedFor(
         requesterId: UUID,
         maskedProfileImage: String,
-    ): GroupResultItem {
+    ): GroupItemResult {
         // partition 은 원래 순서를 보존하므로, 본인을 앞으로 뽑아내도 나머지 집계 순서는 그대로 남는다.
         val (mine, others) = chosenBy.partition { it.userId == requesterId }
         return copy(chosenBy = mine + others.map { it.masked(maskedProfileImage) })
     }
 }
 
-data class ParticipantSummary(
+data class ParticipantSummaryResult(
     // 가려진 참여자는 null. UUID 는 토너먼트를 넘나들며 "같은 사람" 을 잇는 단서라, 마스킹 대상에겐 내리지 않는다.
     val userId: UUID?,
     val nickname: String,
@@ -51,8 +51,8 @@ data class ParticipantSummary(
     // 탈퇴자인지 주최자인지도 게스트가 알 필요가 없어서다 — 남기면 마스킹이 그만큼 샌다.
     // 특히 주최자 배지는 치명적이다. 게스트는 자기를 초대한 사람이 주최자임을 이미 아니까, 배지 하나가 그 한 명의
     // 신원을 그대로 지목한다.
-    fun masked(maskedProfileImage: String): ParticipantSummary =
-        ParticipantSummary(
+    fun masked(maskedProfileImage: String): ParticipantSummaryResult =
+        ParticipantSummaryResult(
             userId = null,
             nickname = MASKED_NICKNAME,
             profileImage = maskedProfileImage,

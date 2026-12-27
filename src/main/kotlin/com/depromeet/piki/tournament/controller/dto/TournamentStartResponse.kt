@@ -1,6 +1,6 @@
 package com.depromeet.piki.tournament.controller.dto
 
-import com.depromeet.piki.tournament.service.dto.StartResult
+import com.depromeet.piki.tournament.service.dto.StartTournamentResult
 
 data class TournamentStartResponse(
     val tournamentId: Long,
@@ -17,7 +17,7 @@ data class TournamentStartResponse(
     )
 
     companion object {
-        fun from(result: StartResult): TournamentStartResponse =
+        fun from(result: StartTournamentResult): TournamentStartResponse =
             TournamentStartResponse(
                 tournamentId = result.tournamentId,
                 items = result.items.map { item ->

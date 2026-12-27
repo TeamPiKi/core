@@ -1,12 +1,12 @@
 package com.depromeet.piki.announcement.service
 
 import com.depromeet.piki.announcement.domain.Announcement
+import com.depromeet.piki.announcement.domain.AnnouncementCursor
 import com.depromeet.piki.announcement.domain.AnnouncementException
 import com.depromeet.piki.announcement.repository.AnnouncementRepository
+import com.depromeet.piki.announcement.service.dto.AnnouncementPageResult
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.LocalDateTime
-import java.util.Base64
 
 // 유저용 공지 조회(#556) — 발송 완료(SENT)된 공지만 노출한다. 작성·발송은 admin 이, 조회는 여기서.
 @Service
@@ -26,7 +26,7 @@ class AnnouncementQueryService(
     fun listSent(
         cursor: AnnouncementCursor?,
         size: Int,
-    ): AnnouncementPage {
+    ): AnnouncementPageResult {
         val pageSize = size.coerceIn(1, MAX_PAGE_SIZE)
         val rows =
             cursor
@@ -40,44 +40,11 @@ class AnnouncementQueryService(
             items.lastOrNull()
                 ?.takeIf { hasNext }
                 ?.let { AnnouncementCursor(sentAt = requireNotNull(it.sentAt) { "SENT 공지에 sentAt 이 없다" }, id = it.getId()) }
-        return AnnouncementPage(items = items, nextCursor = nextCursor, hasNext = hasNext)
+        return AnnouncementPageResult(items = items, nextCursor = nextCursor, hasNext = hasNext)
     }
 
     companion object {
         const val DEFAULT_PAGE_SIZE = 20
         const val MAX_PAGE_SIZE = 50
-    }
-}
-
-// 커서 페이지 결과 — 컨트롤러가 ApiResponseBody(data + pageResponse)로 펼친다.
-data class AnnouncementPage(
-    val items: List<Announcement>,
-    val nextCursor: AnnouncementCursor?,
-    val hasNext: Boolean,
-)
-
-// 복합 커서 — 정렬 키(sentAt, id)를 그대로 담는다. 클라이언트엔 base64 한 줄(opaque)로 인코딩해 내려가고, 다시 받아 디코딩한다.
-// 단일 id 가 아니라 (sentAt, id) 두 좌표가 필요한 이유는 sentAt 동시각 tie-breaker(id) 때문.
-data class AnnouncementCursor(
-    val sentAt: LocalDateTime,
-    val id: Long,
-) {
-    // "{ISO-8601 LocalDateTime}_{id}" 를 base64 URL-safe 로 — 내부 정렬 키를 노출하지 않고 한 토큰으로 주고받는다.
-    fun encode(): String = Base64.getUrlEncoder().withoutPadding().encodeToString("$sentAt$DELIM$id".toByteArray())
-
-    companion object {
-        private const val DELIM = "_"
-
-        // 잘못된 커서(임의 문자열·변조)는 null → 컨트롤러가 400 으로 변환한다. ISO LocalDateTime 엔 '_' 가 없어 마지막 '_' 로 가른다.
-        fun decode(raw: String): AnnouncementCursor? =
-            runCatching {
-                val decoded = String(Base64.getUrlDecoder().decode(raw))
-                val sep = decoded.lastIndexOf(DELIM)
-                if (sep < 0) return null
-                AnnouncementCursor(
-                    sentAt = LocalDateTime.parse(decoded.substring(0, sep)),
-                    id = decoded.substring(sep + 1).toLong(),
-                )
-            }.getOrNull()
     }
 }

@@ -1,9 +1,9 @@
 package com.depromeet.piki.profile.controller.dto
 
 import com.depromeet.piki.profile.domain.ProfileRelation
-import com.depromeet.piki.profile.service.dto.PublicFolderDetail
-import com.depromeet.piki.profile.service.dto.PublicFolderSummary
-import com.depromeet.piki.profile.service.dto.PublicProfile
+import com.depromeet.piki.profile.service.dto.PublicFolderDetailResult
+import com.depromeet.piki.profile.service.dto.PublicFolderSummaryResult
+import com.depromeet.piki.profile.service.dto.PublicProfileResult
 import com.depromeet.piki.wishlist.controller.dto.WishItemResponse
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
@@ -29,7 +29,7 @@ data class PublicProfileResponse(
     val folders: List<PublicFolderResponse>,
 ) {
     companion object {
-        fun from(profile: PublicProfile): PublicProfileResponse =
+        fun from(profile: PublicProfileResult): PublicProfileResponse =
             PublicProfileResponse(
                 userId = profile.userId,
                 nickname = profile.nickname,
@@ -60,7 +60,7 @@ data class PublicFolderResponse(
     val coverImageUrls: List<String?>,
 ) {
     companion object {
-        fun from(folder: PublicFolderSummary): PublicFolderResponse =
+        fun from(folder: PublicFolderSummaryResult): PublicFolderResponse =
             PublicFolderResponse(
                 folderId = folder.folderId,
                 name = folder.name,
@@ -78,7 +78,7 @@ data class PublicFolderDetailResponse(
     val wishes: List<PublicWishResponse>,
 ) {
     companion object {
-        fun from(detail: PublicFolderDetail): PublicFolderDetailResponse =
+        fun from(detail: PublicFolderDetailResult): PublicFolderDetailResponse =
             PublicFolderDetailResponse(
                 folderId = detail.folderId,
                 name = detail.name,
