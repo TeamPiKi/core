@@ -1,9 +1,11 @@
 package com.depromeet.piki.auth.controller.dto
 
+import com.depromeet.piki.auth.infrastructure.oauth.OAuthProvider
 import com.depromeet.piki.auth.service.dto.OAuthLoginCommand
 import com.fasterxml.jackson.annotation.JsonIgnore
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.AssertTrue
+import java.util.UUID
 
 @Schema(description = "소셜 로그인 요청 — v1(웹): code+redirectUri / v2(SDK): accessToken")
 data class OAuthLoginRequest(
@@ -29,8 +31,18 @@ data class OAuthLoginRequest(
             return v1 xor v2
         }
 
-    fun toCommand(): OAuthLoginCommand =
-        OAuthLoginCommand(code = code, redirectUri = redirectUri, accessToken = accessToken, state = state)
+    fun toCommand(
+        provider: OAuthProvider,
+        currentUserId: UUID?,
+    ): OAuthLoginCommand =
+        OAuthLoginCommand(
+            provider = provider,
+            code = code,
+            redirectUri = redirectUri,
+            accessToken = accessToken,
+            state = state,
+            currentUserId = currentUserId,
+        )
 
     companion object {
         // 응답 detail 은 사용자 대면이라 친화 문구로 둔다. 어느 흐름이 잘못됐는지(앱 구현 버그)는 응답이 아니라

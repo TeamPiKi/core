@@ -1,5 +1,6 @@
 package com.depromeet.piki.item.service
 
+import com.depromeet.piki.item.service.dto.ApplyExtractedCommand
 import com.depromeet.piki.product.domain.ProductSnapshotException
 import com.depromeet.piki.product.service.ProductSnapshot
 import org.slf4j.LoggerFactory
@@ -42,7 +43,7 @@ class ParseResultApplier(
         extracted: ProductSnapshot,
     ): ExtractionSettlement =
         UniqueConflictRetry.once("request=$requestId") {
-            itemParsingService.applyExtracted(requestId, extracted)
+            itemParsingService.applyExtracted(ApplyExtractedCommand(requestId = requestId, extracted = extracted))
         }
 
     // require·check·error 가 던진 예외는 같은 값으로 다시 돌려도 또 막히므로 실패로 닫음

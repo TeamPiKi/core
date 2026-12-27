@@ -31,7 +31,7 @@ class OAuthController(
     ): ApiResponseBody<OAuthLoginResponse> {
         val oAuthProvider = OAuthProvider.from(provider)
         log.info("소셜 로그인 요청: provider={}, 게스트연결={}", oAuthProvider, currentUserId?.let { "있음" } ?: "없음")
-        val result = oAuthLoginService.login(oAuthProvider, request.toCommand(), currentUserId)
+        val result = oAuthLoginService.login(request.toCommand(oAuthProvider, currentUserId))
         return ApiResponseBody.ok(OAuthLoginResponse.from(result.tokenPair, result.user))
     }
 }

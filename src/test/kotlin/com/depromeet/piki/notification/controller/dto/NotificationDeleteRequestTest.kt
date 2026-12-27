@@ -1,10 +1,11 @@
 package com.depromeet.piki.notification.controller.dto
 
-import com.depromeet.piki.notification.service.dto.NotificationDeleteCommand
+import com.depromeet.piki.notification.domain.NotificationSelection
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
+import java.util.UUID
 import java.util.stream.Stream
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -24,13 +25,13 @@ class NotificationDeleteRequestTest {
 
     @Test
     fun `toCommand - all=true 면 All`() {
-        assertIs<NotificationDeleteCommand.All>(NotificationDeleteRequest(all = true).toCommand())
+        assertIs<NotificationSelection.All>(NotificationDeleteRequest(all = true).toCommand(UUID.randomUUID()).selection)
     }
 
     @Test
     fun `toCommand - ids 면 Ids 로 그 목록을 담는다`() {
-        val command = NotificationDeleteRequest(ids = listOf(1L, 2L)).toCommand()
-        val ids = assertIs<NotificationDeleteCommand.Ids>(command)
+        val command = NotificationDeleteRequest(ids = listOf(1L, 2L)).toCommand(UUID.randomUUID())
+        val ids = assertIs<NotificationSelection.Ids>(command.selection)
         assertEquals(listOf(1L, 2L), ids.ids)
     }
 

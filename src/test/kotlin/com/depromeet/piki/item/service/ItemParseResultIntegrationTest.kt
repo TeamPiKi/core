@@ -4,6 +4,7 @@ import com.depromeet.piki.item.domain.ItemStatus
 import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.item.event.ItemParsingCompleted
 import com.depromeet.piki.item.event.ItemParsingFailed
+import com.depromeet.piki.item.service.dto.ApplyExtractedCommand
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.service.ProductSnapshot
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -46,7 +47,7 @@ class ItemParseResultIntegrationTest : IntegrationTestSupport() {
     fun `진행 중인 요청에 추출 결과를 반영하면 요청이 성공으로 닫히고 파싱 완료 사실을 발행한다`() {
         val wish = registerWish("https://www.musinsa.com/products/8300001")
 
-        val settlement = itemParsingService.applyExtracted(requestIdOf(wish), snapshot())
+        val settlement = itemParsingService.applyExtracted(ApplyExtractedCommand(requestIdOf(wish), snapshot()))
 
         assertEquals(ExtractionSettlement.Applied(ItemStatus.READY), settlement)
         assertEquals(ParseRequestStatus.SUCCEEDED, statusOf(wish))
@@ -57,9 +58,9 @@ class ItemParseResultIntegrationTest : IntegrationTestSupport() {
     fun `이미 닫힌 요청에 추출 결과가 다시 오면 반영하지 않는다`() {
         val wish = registerWish("https://www.musinsa.com/products/8300002")
         val requestId = requestIdOf(wish)
-        itemParsingService.applyExtracted(requestId, snapshot())
+        itemParsingService.applyExtracted(ApplyExtractedCommand(requestId, snapshot()))
 
-        val settlement = itemParsingService.applyExtracted(requestId, snapshot())
+        val settlement = itemParsingService.applyExtracted(ApplyExtractedCommand(requestId, snapshot()))
 
         assertEquals(ExtractionSettlement.Superseded, settlement)
         assertEquals(1, applicationEvents.stream(ItemParsingCompleted::class.java).count())
@@ -82,7 +83,7 @@ class ItemParseResultIntegrationTest : IntegrationTestSupport() {
         val requestId = requestIdOf(wish)
         itemParsingService.applyFailed(requestId)
 
-        val settlement = itemParsingService.applyExtracted(requestId, snapshot())
+        val settlement = itemParsingService.applyExtracted(ApplyExtractedCommand(requestId, snapshot()))
 
         assertEquals(ExtractionSettlement.Superseded, settlement)
         assertEquals(ParseRequestStatus.FAILED, statusOf(wish))

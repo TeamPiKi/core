@@ -8,6 +8,7 @@ import com.depromeet.piki.notification.repository.NotificationJpaRepository
 import com.depromeet.piki.notification.service.AnnouncementBroadcaster
 import com.depromeet.piki.notification.service.DeliveryStatus
 import com.depromeet.piki.notification.service.RecipientDelivery
+import com.depromeet.piki.notification.service.dto.BroadcastAnnouncementCommand
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubFcmMessageSender
 import org.junit.jupiter.api.Test
@@ -78,7 +79,7 @@ class AnnouncementSchedulingIntegrationTest : IntegrationTestSupport() {
         stubFcm.onSend = { _, _, _ -> emptyList() } // 죽은 토큰 없음 → 전부 성공
 
         val deliveries = mutableListOf<RecipientDelivery>()
-        broadcaster.broadcast("공지 제목", "공지 본문", pushEnabled = true, refId = 999_001L, recipients = listOf(userId)) { deliveries += it }
+        broadcaster.broadcast(BroadcastAnnouncementCommand("공지 제목", "공지 본문", pushEnabled = true, refId = 999_001L, recipients = listOf(userId))) { deliveries += it }
 
         assertEquals(1, deliveries.size)
         assertEquals(DeliveryStatus.SUCCESS, deliveries.single().status)
@@ -98,7 +99,7 @@ class AnnouncementSchedulingIntegrationTest : IntegrationTestSupport() {
         stubFcm.onSend = { _, _, _ -> error("push_enabled=false 인데 FCM 이 호출됐다") }
 
         val deliveries = mutableListOf<RecipientDelivery>()
-        broadcaster.broadcast("공지 제목", "공지 본문", pushEnabled = false, refId = 999_002L, recipients = listOf(userId)) { deliveries += it }
+        broadcaster.broadcast(BroadcastAnnouncementCommand("공지 제목", "공지 본문", pushEnabled = false, refId = 999_002L, recipients = listOf(userId))) { deliveries += it }
 
         // FCM 은 안 보내지만(SKIPPED), 알림(히스토리)은 그대로 생성된다 — 공지는 알림센터엔 남아야 한다.
         assertEquals(DeliveryStatus.SKIPPED, deliveries.single().status)

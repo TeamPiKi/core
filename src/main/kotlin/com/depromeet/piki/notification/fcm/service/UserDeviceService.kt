@@ -2,6 +2,8 @@ package com.depromeet.piki.notification.fcm.service
 
 import com.depromeet.piki.notification.fcm.domain.UserDevice
 import com.depromeet.piki.notification.fcm.repository.UserDeviceRepository
+import com.depromeet.piki.notification.fcm.service.dto.RegisterDeviceCommand
+import com.depromeet.piki.notification.fcm.service.dto.UnregisterDeviceCommand
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
@@ -26,33 +28,26 @@ class UserDeviceService(
     // register 에 @Transactional 을 두지 않는 게 핵심이다 — 두면 writer.upsert 가 같은 트랜잭션에 합류(REQUIRED)해,
     // 첫 시도의 충돌이 트랜잭션을 rollback-only 로 오염시켜 재시도가 같은 트랜잭션 안에서 또 깨진다. writer 를
     // 별도 빈으로 두고 proxy 를 거쳐 호출해야 매 시도가 독립 트랜잭션이 된다(self-invocation 회피).
-    fun register(
-        userId: UUID,
-        deviceId: String,
-        fcmToken: String,
-    ): UserDevice =
+    fun register(command: RegisterDeviceCommand): UserDevice =
         try {
-            userDeviceWriter.upsert(userId, deviceId, fcmToken)
+            userDeviceWriter.upsert(command)
         } catch (e: DataIntegrityViolationException) {
             log.warn(
                 "FCM 토큰 등록 동시 충돌 — 새 트랜잭션으로 1회 재시도 userId={} deviceId={} reason={}",
-                userId,
-                deviceId.trim(),
+                command.userId,
+                command.deviceId.trim(),
                 e.javaClass.simpleName,
             )
-            userDeviceWriter.upsert(userId, deviceId, fcmToken)
+            userDeviceWriter.upsert(command)
         }
 
     // 기기 해제(DELETE, 로그아웃). 멱등 — 이미 없는 기기를 지워도 무해하다.
     @Transactional
-    fun unregister(
-        userId: UUID,
-        deviceId: String,
-    ) {
+    fun unregister(command: UnregisterDeviceCommand) {
         // 등록과 같은 정규화 — 키 일치를 위해 trim.
-        val device = deviceId.trim()
-        userDeviceRepository.deleteByUserIdAndDeviceId(userId, device)
-        log.info("FCM 토큰 해제 userId={} deviceId={}", userId, device)
+        val device = command.deviceId.trim()
+        userDeviceRepository.deleteByUserIdAndDeviceId(command.userId, device)
+        log.info("FCM 토큰 해제 userId={} deviceId={}", command.userId, device)
     }
 
     // 발송(#245) — 한 사용자의 모든 기기 토큰을 모아 멀티캐스트 대상으로 넘긴다.

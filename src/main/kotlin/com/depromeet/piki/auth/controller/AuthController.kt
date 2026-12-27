@@ -6,6 +6,7 @@ import com.depromeet.piki.auth.controller.dto.TokenRefreshRequest
 import com.depromeet.piki.auth.controller.dto.TokenRefreshResponse
 import com.depromeet.piki.auth.domain.AuthException
 import com.depromeet.piki.auth.service.AuthService
+import com.depromeet.piki.auth.service.dto.LogoutCommand
 import com.depromeet.piki.auth.web.DeviceCookie
 import com.depromeet.piki.auth.web.TokenCookieWriter
 import com.depromeet.piki.common.response.ApiResponseBody
@@ -64,7 +65,7 @@ class AuthController(
         @CookieValue(name = DeviceCookie.DEVICE_ID, required = false) cookieDeviceId: String?,
     ): ApiResponseBody<LogoutResponse> {
         val refreshToken = cookieRefreshToken?.ifBlank { null } ?: request?.refreshToken
-        authService.logout(userId, refreshToken, cookieDeviceId)
+        authService.logout(LogoutCommand(userId = userId, refreshToken = refreshToken, deviceId = cookieDeviceId))
         return ApiResponseBody.ok(LogoutResponse())
     }
 }

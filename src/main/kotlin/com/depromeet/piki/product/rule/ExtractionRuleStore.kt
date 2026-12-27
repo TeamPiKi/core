@@ -13,6 +13,23 @@ data class SaveExtractionRuleCommand(
     val actor: String,
 )
 
+data class UpdateExtractionRuleCommand(
+    val id: Long,
+    val rule: SaveExtractionRuleCommand,
+)
+
+data class DeleteExtractionRuleCommand(
+    val id: Long,
+    val actor: String,
+)
+
+data class AppendOriginalPriceSourceCommand(
+    val id: Long,
+    val checkedRuleJson: String,
+    val source: String,
+    val actor: String,
+)
+
 // 규칙 원본의 쓰기 경계. DB 에 쓰고(ExtractionRuleWriter), 그 트랜잭션이 끝난 뒤 배포본을 다시 올린다.
 //
 // 올리기를 afterCommit 에 걸지 않는 이유: 그 시점은 DB 커넥션을 아직 쥐고 있어 Redis 호출이 커넥션을 붙든다.
@@ -35,29 +52,18 @@ class ExtractionRuleStore(
         return id
     }
 
-    fun update(
-        id: Long,
-        command: SaveExtractionRuleCommand,
-    ) {
-        writer.update(id, normalize(command), command.actor)
+    fun update(command: UpdateExtractionRuleCommand) {
+        writer.update(command.id, normalize(command.rule), command.rule.actor)
         publisher.publishQuietly()
     }
 
-    fun delete(
-        id: Long,
-        actor: String,
-    ) {
-        writer.delete(id, actor)
+    fun delete(command: DeleteExtractionRuleCommand) {
+        writer.delete(command.id, command.actor)
         publisher.publishQuietly()
     }
 
-    fun appendOriginalPriceSource(
-        id: Long,
-        checkedRuleJson: String,
-        source: String,
-        actor: String,
-    ): Boolean {
-        val appended = writer.appendOriginalPriceSource(id, checkedRuleJson, source, actor)
+    fun appendOriginalPriceSource(command: AppendOriginalPriceSourceCommand): Boolean {
+        val appended = writer.appendOriginalPriceSource(command)
         if (appended) publisher.publishQuietly()
         return appended
     }
@@ -114,18 +120,13 @@ class ExtractionRuleWriter(
 
     // 시험 추출은 잠금 밖에서 수십 초 걸린다. 시험한 본문과 지금 본문이 다르면 그 시험은 이 규칙의 것이 아니다
     @Transactional
-    fun appendOriginalPriceSource(
-        id: Long,
-        checkedRuleJson: String,
-        source: String,
-        actor: String,
-    ): Boolean {
-        val rule = ruleRepository.findForUpdate(id) ?: return false
+    fun appendOriginalPriceSource(command: AppendOriginalPriceSourceCommand): Boolean {
+        val rule = ruleRepository.findForUpdate(command.id) ?: return false
         // 호출자가 같은 영속성 컨텍스트에서 이 행을 이미 읽었으면 잠금 조회가 그때의 상태를 돌려준다
         entityManager.refresh(rule)
-        if (!rule.enabled || rule.ruleJson != checkedRuleJson) return false
-        rule.edit(rule.label, ExtractionRuleJson.appendOriginalPriceSource(rule.ruleJson, source), rule.sampleUrl, rule.enabled)
-        revisionRepository.save(ExtractionRuleRevisionEntity.of(rule, ExtractionRuleChange.SAVED, actor))
+        if (!rule.enabled || rule.ruleJson != command.checkedRuleJson) return false
+        rule.edit(rule.label, ExtractionRuleJson.appendOriginalPriceSource(rule.ruleJson, command.source), rule.sampleUrl, rule.enabled)
+        revisionRepository.save(ExtractionRuleRevisionEntity.of(rule, ExtractionRuleChange.SAVED, command.actor))
         return true
     }
 

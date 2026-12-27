@@ -1,6 +1,7 @@
 package com.depromeet.piki.notification.fcm.service
 
 import com.depromeet.piki.auth.service.LogoutCleanupPort
+import com.depromeet.piki.notification.fcm.service.dto.UnregisterDeviceCommand
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -12,5 +13,5 @@ class LoggedOutDeviceCleanupAdapter(
     override fun cleanUp(
         userId: UUID,
         deviceId: String,
-    ) = userDeviceService.unregister(userId, deviceId)
+    ) = userDeviceService.unregister(UnregisterDeviceCommand(userId = userId, deviceId = deviceId))
 }

@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 interface NotificationJpaRepository : JpaRepository<Notification, Long> {
-    // 탈퇴 cascade + 모두 삭제(NotificationDeleteCommand.All) — 그 수신자(userId) 의 알림을 일괄 하드삭제. 멱등(없으면 0건).
+    // 탈퇴 cascade + 모두 삭제(NotificationSelection.All) — 그 수신자(userId) 의 알림을 일괄 하드삭제. 멱등(없으면 0건).
     // 벌크 DELETE 는 1차 캐시를 우회하므로, 삭제 전 pending 을 반영(flush)하고 삭제 후 stale 관리 엔티티를 비운다(clear) —
     // deleteByUserIdAndIds·markRead 와 동일. 이로써 같은 트랜잭션의 이후 조회가 삭제 결과와 어긋나지 않는다.
     @Modifying(flushAutomatically = true, clearAutomatically = true)

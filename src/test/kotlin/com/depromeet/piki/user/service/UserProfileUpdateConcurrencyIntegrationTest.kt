@@ -1,6 +1,7 @@
 package com.depromeet.piki.user.service
 
 import com.depromeet.piki.support.IntegrationTestSupport
+import com.depromeet.piki.user.service.dto.UpdateProfileCommand
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
@@ -46,7 +47,7 @@ class UserProfileUpdateConcurrencyIntegrationTest : IntegrationTestSupport() {
                 pool.submit {
                     ready.countDown()
                     start.await()
-                    runCatching { userService.updateProfile(userId, target, null) }
+                    runCatching { userService.updateProfile(UpdateProfileCommand(userId, target, null)) }
                         .onSuccess { successes.add(userId) }
                         .onFailure { e -> failures.add(e) }
                 }

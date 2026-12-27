@@ -1,9 +1,10 @@
 package com.depromeet.piki.notification.service
 
 import com.depromeet.piki.notification.domain.Notification
+import com.depromeet.piki.notification.domain.NotificationSelection
 import com.depromeet.piki.notification.handler.NotificationEventHandler
 import com.depromeet.piki.notification.handler.RecipientContext
-import com.depromeet.piki.notification.service.dto.NotificationReadCommand
+import com.depromeet.piki.notification.service.dto.ReadNotificationsCommand
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import kotlin.reflect.KClass
@@ -115,7 +116,7 @@ class NotificationDispatcher(
                 // readAndSyncBadge 로 뒤집는 이유: 읽음 UPDATE(짧은 트랜잭션) 뿐 아니라 badge 재동기화까지 함께 한다.
                 // 위 FCM 푸시는 읽음 전 카운트로 배지를 실어 보냈으므로, 그대로 두면 OS 배지만 1 크게 남는다.
                 if (liveDeliveries > 0) {
-                    runCatching { readOrchestrator.readAndSyncBadge(userId, NotificationReadCommand.Ids(listOf(saved.getId()))) }
+                    runCatching { readOrchestrator.readAndSyncBadge(ReadNotificationsCommand(userId, NotificationSelection.Ids(listOf(saved.getId())))) }
                         .onFailure { e -> log.warn("인앱 전달 후 자동읽음 실패 userId={} notificationId={}", userId, saved.getId(), e) }
                 }
             }.onFailure { e -> log.warn("알림 저장 실패로 수신자 건너뜀 userId={}", userId, e) }

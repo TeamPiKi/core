@@ -2,6 +2,7 @@ package com.depromeet.piki.notification.flow
 
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.notification.fcm.service.UserDeviceService
+import com.depromeet.piki.notification.fcm.service.dto.RegisterDeviceCommand
 import com.depromeet.piki.notification.repository.NotificationRepository
 import com.depromeet.piki.notification.service.NotificationDispatcher
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -72,7 +73,7 @@ class NotificationTournamentFlowIntegrationTest : IntegrationTestSupport() {
         val rootId = createRootWithOwnerAndParticipant(owner, participant)
 
         // 2) 참여자가 앱 진입 시 FCM 토큰 등록 (게스트·회원 모두 가능 — 푸시 전달 경로 확보)
-        userDeviceService.register(participant, deviceId = "device-1", fcmToken = "fcm-token-1")
+        userDeviceService.register(RegisterDeviceCommand(participant, deviceId = "device-1", fcmToken = "fcm-token-1"))
         assertEquals(listOf("fcm-token-1"), userDeviceService.findTokens(participant))
 
         // 3) 주최자가 ROOT 를 완료 → 결과 알림 발송(참여자 − 주최자 에게). actor=주최자.

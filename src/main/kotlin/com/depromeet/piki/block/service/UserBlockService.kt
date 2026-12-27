@@ -44,7 +44,7 @@ class UserBlockService(
     @Transactional
     fun block(command: BlockUserCommand) {
         if (command.userId == command.blockedId) throw UserBlockException.selfNotAllowed()
-        val locked = userService.lockPairForUpdate(command.userId, command.blockedId)
+        val locked = userService.lockAllForUpdate(setOf(command.userId, command.blockedId))
         requireMember(locked[command.userId] ?: throw UserException.notFound())
         requireActiveTarget(locked[command.blockedId])
         // 친구 끊기는 차단이 이미 걸려 있어도 돌린다 — 1회차와 2회차의 결과 상태가 같아야 멱등이다

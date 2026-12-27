@@ -10,6 +10,7 @@ import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.item.service.ItemSlotFill
 import com.depromeet.piki.item.service.ParsingEnqueuer
 import com.depromeet.piki.item.service.UserInputRecorder
+import com.depromeet.piki.item.service.dto.RecordUserInputCommand
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.user.service.UserService
 import com.depromeet.piki.wishlist.domain.Wish
@@ -141,7 +142,7 @@ class WishPersistenceService(
         val wish = wishRepository.findByIdForUpdate(command.wishId) ?: throw WishException.notFound()
         wish.verifyOwnedBy(command.userId)
         val values = itemCardService.cardOf(wish.cardQuery()).userInputValues(command.userInput)
-        val fill = userInputRecorder.record(wish.slot, wish.itemId, values, createdBy = command.userId)
+        val fill = userInputRecorder.record(RecordUserInputCommand(slot = wish.slot, itemId = wish.itemId, values = values, createdBy = command.userId))
         val survivor = survivorOf(wish, fill)
         command.memo?.let { writeMemo(survivor, it) }
         return WishResult(wish = survivor, card = itemCardService.cardOf(survivor.cardQuery()))

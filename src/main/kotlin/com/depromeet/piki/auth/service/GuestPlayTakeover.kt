@@ -1,10 +1,10 @@
 package com.depromeet.piki.auth.service
 
+import com.depromeet.piki.auth.service.dto.TakeOverGuestPlayCommand
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.repository.UserRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.util.UUID
 
 // 게스트로 하던 플레이를 방금 로그인한 회원 계정으로 옮긴다(#1081).
 //
@@ -27,17 +27,14 @@ class GuestPlayTakeover(
     //   "게스트로 활동하다 회원이 됐다" 는 사실 자체가 전환 지표의 데이터라 이미 집계된 과거 수치가 사후에 바뀐다.
     // - 알림(notifications)은 이번 범위 밖이다. 과거분이라 가치가 작아 손볼 면적만 늘린다.
     @Transactional
-    fun takeOver(
-        guestId: UUID,
-        memberId: UUID,
-    ) {
-        if (guestId == memberId) return
+    fun takeOver(command: TakeOverGuestPlayCommand) {
+        if (command.guestId == command.memberId) return
         // 게스트 세션이 맞는지 확인한다. 회원 토큰을 들고 다른 회원으로 로그인하는 경우까지 데이터를 옮기면
         // 멀쩡한 계정의 플레이가 빨려 나간다 — 승계는 "버려지는 게스트" 에 한정한다.
-        val guest = userRepository.findById(guestId) ?: return
+        val guest = userRepository.findById(command.guestId) ?: return
         if (guest.identityType != IdentityType.GUEST) return
         guest.deletedAt?.let { return }
 
-        guestPlayTakeoverPort.takeOver(guestId, memberId)
+        guestPlayTakeoverPort.takeOver(command.guestId, command.memberId)
     }
 }

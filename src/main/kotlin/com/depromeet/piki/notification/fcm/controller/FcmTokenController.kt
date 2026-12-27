@@ -23,7 +23,7 @@ class FcmTokenController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: FcmTokenRegisterRequest,
     ): ApiResponseBody<Unit> {
-        userDeviceService.register(userId = userId, deviceId = request.deviceId, fcmToken = request.token)
+        userDeviceService.register(request.toCommand(userId))
         return ApiResponseBody.ok()
     }
 
@@ -32,7 +32,7 @@ class FcmTokenController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: FcmDeviceUnregisterRequest,
     ): ApiResponseBody<Unit> {
-        userDeviceService.unregister(userId = userId, deviceId = request.deviceId)
+        userDeviceService.unregister(request.toCommand(userId))
         return ApiResponseBody.ok()
     }
 }

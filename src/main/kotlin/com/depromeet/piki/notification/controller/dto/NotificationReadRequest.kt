@@ -1,9 +1,11 @@
 package com.depromeet.piki.notification.controller.dto
 
-import com.depromeet.piki.notification.service.dto.NotificationReadCommand
+import com.depromeet.piki.notification.domain.NotificationSelection
+import com.depromeet.piki.notification.service.dto.ReadNotificationsCommand
 import com.fasterxml.jackson.annotation.JsonIgnore
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.AssertTrue
+import java.util.UUID
 
 // 읽음 처리 요청 — all=true(전체 읽음) XOR ids(지정 단건/다건). 정확히 하나만 유효(둘 다·둘 다 없음·빈 ids 는 400).
 @Schema(description = "알림 읽음 처리 요청 — all=true(전체) 또는 ids(지정) 중 정확히 하나")
@@ -23,12 +25,14 @@ data class NotificationReadRequest(
             return byAll xor byIds
         }
 
+    fun toCommand(userId: UUID): ReadNotificationsCommand = ReadNotificationsCommand(userId = userId, selection = toSelection())
+
     // validSelection 통과 후 호출 — all=true 면 All, 아니면 ids 는 non-null·non-empty 가 보장된다(불변식).
-    fun toCommand(): NotificationReadCommand =
+    private fun toSelection(): NotificationSelection =
         if (all == true) {
-            NotificationReadCommand.All
+            NotificationSelection.All
         } else {
-            NotificationReadCommand.Ids(requireNotNull(ids) { "validSelection 통과 시 ids 는 non-null 이다" })
+            NotificationSelection.Ids(requireNotNull(ids) { "validSelection 통과 시 ids 는 non-null 이다" })
         }
 
     companion object {

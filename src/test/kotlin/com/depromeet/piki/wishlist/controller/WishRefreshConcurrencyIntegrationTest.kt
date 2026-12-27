@@ -10,6 +10,7 @@ import com.depromeet.piki.item.repository.ItemParseRequestRepository
 import com.depromeet.piki.item.repository.ItemSnapshotJpaRepository
 import com.depromeet.piki.item.service.ExtractionSettlement
 import com.depromeet.piki.item.service.ItemParsingService
+import com.depromeet.piki.item.service.dto.ApplyExtractedCommand
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.service.ProductSnapshot
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -166,12 +167,14 @@ class WishRefreshConcurrencyIntegrationTest : IntegrationTestSupport() {
                 listOf(
                     {
                         itemParsingService.applyExtracted(
-                            request.getId(),
-                            ProductSnapshot(
-                                name = "확정 상품",
-                                price = 10_000,
-                                currency = "KRW",
-                                imageUrl = "https://img.example.com/a.png",
+                            ApplyExtractedCommand(
+                                request.getId(),
+                                ProductSnapshot(
+                                    name = "확정 상품",
+                                    price = 10_000,
+                                    currency = "KRW",
+                                    imageUrl = "https://img.example.com/a.png",
+                                ),
                             ),
                         ) == ExtractionSettlement.Applied(ItemStatus.READY)
                     },

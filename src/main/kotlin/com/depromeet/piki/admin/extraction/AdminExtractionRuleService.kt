@@ -6,6 +6,7 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.domain.ProductLink
+import com.depromeet.piki.product.rule.DeleteExtractionRuleCommand
 import com.depromeet.piki.product.rule.ExtractionRuleEntity
 import com.depromeet.piki.product.rule.ExtractionRuleJson
 import com.depromeet.piki.product.rule.ExtractionRuleRepository
@@ -16,6 +17,7 @@ import com.depromeet.piki.product.rule.ExtractionRuleSources
 import com.depromeet.piki.product.rule.ExtractionRuleStore
 import com.depromeet.piki.product.rule.RuleSourceUsage
 import com.depromeet.piki.product.rule.SaveExtractionRuleCommand
+import com.depromeet.piki.product.rule.UpdateExtractionRuleCommand
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbe
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbeResult
 import org.springframework.stereotype.Service
@@ -111,7 +113,7 @@ class AdminExtractionRuleService(
         val current = find(id)
         require(baseRevisionId == current.lastRevisionId) { MESSAGE_STALE }
         gate(draft, confirmation)?.let { return it }
-        store.update(id, draft.toCommand(actor))
+        store.update(UpdateExtractionRuleCommand(id = id, rule = draft.toCommand(actor)))
         auditService.record(actor, AdminAuditAction.EXTRACTION_RULE_UPDATE, "#$id ${draft.label.trim()} 수정 (${onOff(draft)})", clientIp)
         return SaveOutcome.Saved(id)
     }
@@ -122,7 +124,7 @@ class AdminExtractionRuleService(
         clientIp: String?,
     ) {
         val label = find(id).rule.label
-        store.delete(id, actor)
+        store.delete(DeleteExtractionRuleCommand(id = id, actor = actor))
         auditService.record(actor, AdminAuditAction.EXTRACTION_RULE_UPDATE, "#$id $label 삭제", clientIp)
     }
 

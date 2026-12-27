@@ -1,7 +1,9 @@
 package com.depromeet.piki.user.controller.dto
 
+import com.depromeet.piki.user.service.dto.UpdateMeCommand
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Size
+import java.util.UUID
 
 @Schema(description = "유저 정보 수정 요청 — 들어온 필드만 갱신한다")
 data class UserUpdateRequest(
@@ -25,6 +27,9 @@ data class UserUpdateRequest(
     )
     val isProfilePublic: Boolean? = null,
 ) {
+    fun toCommand(userId: UUID): UpdateMeCommand =
+        UpdateMeCommand(userId = userId, nickname = nickname, imageKey = imageKey, isProfilePublic = isProfilePublic)
+
     // Bean Validation 위반 메시지의 single source. OpenAPI example(UserApiExamples)이 같은 상수를 참조해
     // "필드 검증 문구가 @field 와 example 두 곳에서 따로 노는" 어긋남을 컴파일 타임에 막는다.
     companion object {

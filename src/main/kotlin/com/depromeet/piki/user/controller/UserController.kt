@@ -46,7 +46,7 @@ class UserController(
     ): ApiResponseBody<PresignedImageUpload> {
         // 업로드 URL 발급만 한다 — 바이트는 클라가 S3 로 직접 보내고 서버를 거치지 않는다.
         // 권한(MEMBER)·형식 검증은 발급 단계에서 끝내, 올릴 자격이 없는 요청에 URL 을 주지 않는다.
-        val upload = profileUpdateService.presignProfileImage(userId, request.contentType, request.contentLength)
+        val upload = profileUpdateService.presignProfileImage(request.toCommand(userId))
         return ApiResponseBody.ok(PresignedImageUpload.from(upload))
     }
 
@@ -59,7 +59,7 @@ class UserController(
         // 서버가 raw 를 읽어 검증한 뒤 확정 경로에 저장한다(ProfileUpdateService). 외부 호출은 트랜잭션 밖에서,
         // 영속화는 짧은 단일 트랜잭션으로 처리해 부분 성공을 막는다.
         // email 은 수정 대상이 아니므로 수정 응답엔 담지 않는다 (PII 표면 최소화). 마이페이지 email 은 GET /me 가 제공.
-        val user = profileUpdateService.updateMe(userId, request.nickname, request.imageKey, request.isProfilePublic)
+        val user = profileUpdateService.updateMe(request.toCommand(userId))
         return ApiResponseBody.ok(UserResponse.from(user))
     }
 
@@ -78,6 +78,6 @@ class UserController(
         @Valid request: NicknameCheckRequest,
     ): ApiResponseBody<NicknameCheckResponse> =
         ApiResponseBody.ok(
-            NicknameCheckResponse(available = userService.isNicknameAvailable(request.nickname, userId)),
+            NicknameCheckResponse(available = userService.isNicknameAvailable(request.nickname)),
         )
 }

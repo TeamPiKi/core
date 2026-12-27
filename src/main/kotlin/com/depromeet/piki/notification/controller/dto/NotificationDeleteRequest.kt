@@ -1,9 +1,11 @@
 package com.depromeet.piki.notification.controller.dto
 
-import com.depromeet.piki.notification.service.dto.NotificationDeleteCommand
+import com.depromeet.piki.notification.domain.NotificationSelection
+import com.depromeet.piki.notification.service.dto.DeleteNotificationsCommand
 import com.fasterxml.jackson.annotation.JsonIgnore
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.AssertTrue
+import java.util.UUID
 
 // 삭제 요청 — all=true(모두 삭제) XOR ids(지정 단건/다건). 읽음(NotificationReadRequest)과 같은 계약을 미러링한다.
 // 정확히 하나만 유효(둘 다·둘 다 없음·빈 ids 는 400). 삭제는 읽음 무관 하드삭제이고 본인 소유만 걸러 멱등이다.
@@ -24,12 +26,14 @@ data class NotificationDeleteRequest(
             return byAll xor byIds
         }
 
+    fun toCommand(userId: UUID): DeleteNotificationsCommand = DeleteNotificationsCommand(userId = userId, selection = toSelection())
+
     // validSelection 통과 후 호출 — all=true 면 All, 아니면 ids 는 non-null·non-empty 가 보장된다(불변식).
-    fun toCommand(): NotificationDeleteCommand =
+    private fun toSelection(): NotificationSelection =
         if (all == true) {
-            NotificationDeleteCommand.All
+            NotificationSelection.All
         } else {
-            NotificationDeleteCommand.Ids(requireNotNull(ids) { "validSelection 통과 시 ids 는 non-null 이다" })
+            NotificationSelection.Ids(requireNotNull(ids) { "validSelection 통과 시 ids 는 non-null 이다" })
         }
 
     companion object {

@@ -5,6 +5,7 @@ import com.depromeet.piki.auth.domain.TokenPair
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.auth.infrastructure.redis.RefreshOutcome
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
+import com.depromeet.piki.auth.service.dto.LogoutCommand
 import com.depromeet.piki.auth.service.dto.SignupResult
 import com.depromeet.piki.common.logging.SensitiveData
 import com.depromeet.piki.user.domain.User
@@ -107,13 +108,9 @@ class AuthService(
 
     // 로그아웃은 "이 기기에서 내 계정을 끊는다" 이므로 세션과 푸시 수신을 함께 정리한다(#893, #922).
     // 세션 무효화를 먼저 끝내고 푸시 해제를 뒤에 둔다 — 알림 정리가 실패해도 재발급 경로는 이미 끊긴 뒤다.
-    fun logout(
-        userId: UUID,
-        refreshToken: String?,
-        deviceId: String?,
-    ) {
-        invalidateSession(userId, refreshToken)
-        cleanUpDevice(userId, deviceId)
+    fun logout(command: LogoutCommand) {
+        invalidateSession(command.userId, command.refreshToken)
+        cleanUpDevice(command.userId, command.deviceId)
     }
 
     // 이 기기의 세션만 끊는다(#893). 다른 기기의 세션은 유지된다.

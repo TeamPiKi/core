@@ -5,6 +5,7 @@ import com.depromeet.piki.admin.audit.AdminAuditService
 import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.notification.service.AnnouncementBroadcaster
 import com.depromeet.piki.notification.service.DeliveryStatus
+import com.depromeet.piki.notification.service.dto.BroadcastAnnouncementCommand
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
@@ -41,11 +42,13 @@ class AnnouncementSendService(
         var skipped = 0
         runCatching {
             broadcaster.broadcast(
-                pushTitle = claim.pushTitle,
-                pushBody = claim.pushBody,
-                pushEnabled = claim.pushEnabled,
-                refId = announcementId,
-                recipients = claim.recipients,
+                BroadcastAnnouncementCommand(
+                    pushTitle = claim.pushTitle,
+                    pushBody = claim.pushBody,
+                    pushEnabled = claim.pushEnabled,
+                    refId = announcementId,
+                    recipients = claim.recipients,
+                ),
             ) { delivery ->
                 buffer += AnnouncementDelivery(announcementId, delivery.userId, delivery.status, delivery.fcmCode)
                 when (delivery.status) {

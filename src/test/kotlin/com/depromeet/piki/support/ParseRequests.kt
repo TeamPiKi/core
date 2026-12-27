@@ -5,6 +5,7 @@ import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.domain.ParseRequestStatus
 import com.depromeet.piki.item.service.ExtractionSettlement
 import com.depromeet.piki.item.service.ItemParsingService
+import com.depromeet.piki.item.service.dto.ApplyExtractedCommand
 import com.depromeet.piki.product.service.ProductSnapshot
 import jakarta.persistence.EntityManager
 import org.springframework.jdbc.core.JdbcTemplate
@@ -16,7 +17,7 @@ fun ItemParsingService.completeLatest(
     entityManager: EntityManager,
     slot: ItemSlot,
     extracted: ProductSnapshot,
-): ExtractionSettlement = applyExtracted(entityManager.latestParseRequestIdOf(slot), extracted)
+): ExtractionSettlement = applyExtracted(ApplyExtractedCommand(entityManager.latestParseRequestIdOf(slot), extracted))
 
 fun ItemParsingService.failLatest(
     entityManager: EntityManager,

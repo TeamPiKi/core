@@ -5,6 +5,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthProvider
 import com.depromeet.piki.auth.infrastructure.oauth.OAuthUserInfo
+import com.depromeet.piki.auth.service.dto.ResolveSocialUserCommand
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.runningQueries
 import com.depromeet.piki.support.uuidToBytes
@@ -75,7 +76,7 @@ class SocialAccountConcurrencyIntegrationTest : IntegrationTestSupport() {
                 pool.submit {
                     ready.countDown()
                     start.await()
-                    runCatching { socialAccountService.resolveUser(userInfo, null).id }
+                    runCatching { socialAccountService.resolveUser(ResolveSocialUserCommand(userInfo, currentUserId = null)).id }
                         .onSuccess { resolvedIds.add(it) }
                         .onFailure { errors.add(it) }
                 }
@@ -108,7 +109,7 @@ class SocialAccountConcurrencyIntegrationTest : IntegrationTestSupport() {
     @Test
     fun `게스트 플레이를 옮기는 도중 회원이 같은 토너먼트에 참여하면 다시 시도해 나머지 토너먼트를 옮긴다`() {
         val userInfo = OAuthUserInfo(OAuthProvider.GOOGLE, "takeover-${UUID.randomUUID()}", null)
-        val memberId = socialAccountService.resolveUser(userInfo, null).id
+        val memberId = socialAccountService.resolveUser(ResolveSocialUserCommand(userInfo, currentUserId = null)).id
         val guestId = UUID.randomUUID()
         userJpaRepository.save(
             User(id = guestId, nickname = "승계게스트", profileImage = "https://cdn.example.com/g.jpg", identityType = IdentityType.GUEST),
@@ -131,7 +132,7 @@ class SocialAccountConcurrencyIntegrationTest : IntegrationTestSupport() {
                 }
             assertTrue(memberJoined.await(5, TimeUnit.SECONDS), "회원의 참여가 먼저 들어가야 한다")
 
-            assertEquals(memberId, socialAccountService.resolveUser(userInfo, guestId).id)
+            assertEquals(memberId, socialAccountService.resolveUser(ResolveSocialUserCommand(userInfo, currentUserId = guestId)).id)
             joining.get(5, TimeUnit.SECONDS)
 
             val (contestedGuestRow, otherRow) = guestRows.map { tournamentUserJpaRepository.findById(it).orElseThrow() }
