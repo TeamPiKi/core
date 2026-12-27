@@ -16,55 +16,12 @@ import org.springframework.stereotype.Repository as RepositoryBean
  * 쓰는 쪽은 `XxxRepository` 만 알고, `XxxRepositoryImpl` 이 Spring Data 의 `XxxJpaRepository` 나 JdbcTemplate 을 감싼다.
  */
 class RepositoryStructureTest {
-    /** Spring Data 인터페이스와 그것을 직접 쓰는 클래스. 아직 3단으로 바꾸지 않은 곳이며 새로 늘리지 않는다. */
+    /** Spring Data 인터페이스와 그것을 직접 쓰는 클래스. */
     private val directUses =
         mapOf(
-            "common.ratelimit.ItemQuotaSettingsJpaRepository" to
-                setOf(
-                    "admin.quota.ItemQuotaSettingsWriter",
-                    "common.ratelimit.DbItemQuotaSettings",
-                ),
-            "product.routing.DomainAccessPolicyJpaRepository" to
-                setOf(
-                    "admin.extraction.AdminExtractionPolicyService",
-                    "product.routing.DbDomainAccessPolicy",
-                ),
-            "product.rule.CommonRuleDomainJpaRepository" to setOf("admin.extraction.AdminCommonRuleDomainService"),
-            "product.rule.ExtractionRuleJpaRepository" to
-                setOf(
-                    "admin.extraction.AdminCommonRuleDomainService",
-                    "admin.extraction.AdminExtractionRuleService",
-                    "admin.extraction.OriginalPriceSourceAutoApplyService",
-                    "product.rule.ExtractionRuleSnapshot",
-                    "product.rule.ExtractionRuleWriter",
-                ),
-            "product.rule.ExtractionRuleRevisionJpaRepository" to
-                setOf(
-                    "admin.extraction.AdminExtractionRuleService",
-                    "product.rule.ExtractionRuleSnapshot",
-                    "product.rule.ExtractionRuleWriter",
-                ),
-            "product.service.remote.ExtractionIdentityJpaRepository" to
-                setOf(
-                    "admin.extraction.AdminExtractionIdentityService",
-                    "product.service.remote.DbExtractionIdentitySettings",
-                ),
-            "product.service.remote.ExtractionModelJpaRepository" to
-                setOf(
-                    "admin.extraction.ExtractionModelWriter",
-                    "product.service.remote.DbExtractionModelSettings",
-                ),
-            "product.source.SourcePlatformJpaRepository" to
-                setOf(
-                    "admin.sourceplatform.AdminSourcePlatformService",
-                    "product.source.DbSourcePlatformResolver",
-                ),
-            // dev 전용이라 지울 때 정리할 곳을 늘리지 않으려고 계속 직접 쓴다
+            // dev 전용이라 지울 때 정리할 곳을 늘리지 않으려고 직접 쓴다
             "user.repository.UserJpaRepository" to setOf("user.controller.DevUserController"),
         )
-
-    /** 인터페이스 없이 SQL 을 직접 쓰는 저장소. 아직 바꾸지 않은 곳이며 새로 늘리지 않는다. */
-    private val withoutInterface = setOf("product.rule.ExtractionRuleSourceRepository")
 
     @Test
     fun `Spring Data 인터페이스 이름은 JpaRepository 로 끝난다`() {
@@ -96,17 +53,15 @@ class RepositoryStructureTest {
                     bean.shortName.endsWith("RepositoryImpl") &&
                         bean.rawInterfaces.any { it.shortName == bean.shortName.removeSuffix("Impl") }
                 }.map { it.shortName }
-                .toSet()
 
         assertTrue(repositoryBeans.isNotEmpty(), "검사할 구현체를 하나도 찾지 못했다")
-        assertEquals(withoutInterface, actual, "XxxRepository 인터페이스와 XxxRepositoryImpl 로 나눈다. 이미 나눈 항목은 withoutInterface 에서 지운다")
+        assertEquals(emptyList(), actual, "XxxRepository 인터페이스와 XxxRepositoryImpl 로 나눈다")
     }
 
     @Test
     fun `저장소 구현체는 직접 주입받지 않는다`() {
         val injected =
             repositoryBeans
-                .filterNot { it.shortName in withoutInterface }
                 .flatMap { bean -> bean.directDependenciesToSelf.map { it.originClass.shortName to bean.shortName } }
                 .filterNot { (user, bean) -> user == bean }
                 .distinct()

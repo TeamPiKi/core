@@ -12,7 +12,7 @@ interface ExtractionIdentitySettings {
 // DB(extraction_identity_settings) 기반 구현. 캐시와 갱신 경로의 이유는 DbExtractionModelSettings 와 같다.
 @Component
 class DbExtractionIdentitySettings(
-    private val repository: ExtractionIdentityJpaRepository,
+    private val repository: ExtractionIdentityRepository,
 ) : ExtractionIdentitySettings {
     @Volatile
     private var identity: String? = null
@@ -28,7 +28,7 @@ class DbExtractionIdentitySettings(
 
     override fun identityOverride(): String? = identity
 
-    fun findOverride(): ExtractionIdentityEntity? = repository.findById(ExtractionIdentityEntity.SINGLE_ROW_ID).orElse(null)
+    fun findOverride(): ExtractionIdentityEntity? = repository.find()
 
     companion object {
         private const val RELOAD_INTERVAL_MS = 300_000L

@@ -45,7 +45,7 @@ interface DomainAccessPolicy {
 // ProductLink.matchesAnyDomain 단일 술어가 진다.
 @Component
 class DbDomainAccessPolicy(
-    private val policyRepository: DomainAccessPolicyJpaRepository,
+    private val policyRepository: DomainAccessPolicyRepository,
 ) : DomainAccessPolicy {
     private val log = LoggerFactory.getLogger(javaClass)
 

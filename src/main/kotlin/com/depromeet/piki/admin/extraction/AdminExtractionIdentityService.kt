@@ -5,7 +5,7 @@ import com.depromeet.piki.admin.audit.AdminAuditService
 import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.service.remote.DbExtractionIdentitySettings
 import com.depromeet.piki.product.service.remote.ExtractionIdentityEntity
-import com.depromeet.piki.product.service.remote.ExtractionIdentityJpaRepository
+import com.depromeet.piki.product.service.remote.ExtractionIdentityRepository
 import com.depromeet.piki.product.service.remote.ExtractionIdentityRule
 import com.depromeet.piki.product.service.remote.ExtractionPolicyPublisher
 import org.springframework.stereotype.Service
@@ -17,7 +17,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @ConditionalOnAdminEnabled
 class AdminExtractionIdentityService(
     private val settings: DbExtractionIdentitySettings,
-    private val repository: ExtractionIdentityJpaRepository,
+    private val repository: ExtractionIdentityRepository,
     private val auditService: AdminAuditService,
     private val policyPublisher: ExtractionPolicyPublisher,
 ) {
@@ -35,7 +35,7 @@ class AdminExtractionIdentityService(
         val identity = rawIdentity.trim()
         val previous = settings.findOverride()?.identity
         if (identity.isEmpty()) {
-            repository.deleteById(ExtractionIdentityEntity.SINGLE_ROW_ID)
+            repository.delete()
         } else {
             ExtractionIdentityRule.violationOf(identity)?.let { throw IllegalArgumentException(it) }
             repository.save(ExtractionIdentityEntity(identity))

@@ -18,7 +18,7 @@ interface ItemQuotaSettings {
 // 오버라이드는 env 기본값 **위에 얹는다.** 행이 없거나 그 컬럼이 null 이면 그 노브는 env 값을 그대로 쓴다.
 @Component
 class DbItemQuotaSettings(
-    private val repository: ItemQuotaSettingsJpaRepository,
+    private val repository: ItemQuotaSettingsRepository,
     private val properties: ItemQuotaProperties,
 ) : ItemQuotaSettings {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -56,7 +56,7 @@ class DbItemQuotaSettings(
     // 캐시 적재와 백오피스 화면이 함께 쓰는 단일 조회 지점. 화면이 캐시가 아니라 저장소를 직접 읽는 이유는
     // 캐시가 afterCommit 갱신이라 방금 저장한 값이 아직 안 보일 수 있어서다(DbExtractionModelSettings 와 같다).
     fun findOverride(): ItemQuotaSettingsEntity? =
-        repository.findById(ItemQuotaSettingsEntity.SINGLE_ROW_ID).orElse(null)
+        repository.find()
 
     companion object {
         // stale 상한. 한도 변경은 사람 손의 백오피스 조작이라 분 단위 전파면 충분하다
