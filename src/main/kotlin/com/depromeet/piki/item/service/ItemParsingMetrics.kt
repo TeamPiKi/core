@@ -1,8 +1,8 @@
 package com.depromeet.piki.item.service
 
 import com.depromeet.piki.common.exception.HttpMappable
-import com.depromeet.piki.product.service.ExtractionFailureBucket
-import com.depromeet.piki.product.service.ExtractionFailureCode
+import com.depromeet.piki.product.domain.ExtractionFailureBucket
+import com.depromeet.piki.product.domain.ExtractionFailureCode
 import com.depromeet.piki.product.service.ProductSnapshot
 
 object ItemParsingMetrics {

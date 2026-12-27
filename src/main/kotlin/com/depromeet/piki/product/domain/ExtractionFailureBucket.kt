@@ -1,4 +1,4 @@
-package com.depromeet.piki.product.service
+package com.depromeet.piki.product.domain
 
 import com.depromeet.piki.common.exception.ErrorCode
 

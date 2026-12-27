@@ -21,9 +21,9 @@ import com.depromeet.piki.tournament.controller.dto.TournamentInvitePreviewRespo
 import com.depromeet.piki.tournament.controller.dto.TournamentStartResponse
 import com.depromeet.piki.tournament.controller.dto.TournamentSummaryResponse
 import com.depromeet.piki.tournament.controller.dto.UpdateTournamentNicknameRequest
+import com.depromeet.piki.tournament.domain.TournamentException
 import com.depromeet.piki.tournament.service.dto.ParticipantSummary
 import com.depromeet.piki.tournament.domain.TournamentStatus
-import com.depromeet.piki.tournament.service.TournamentException
 import com.depromeet.piki.user.domain.UserException
 import com.depromeet.piki.user.service.DefaultProfileImages
 import org.springdoc.core.customizers.OperationCustomizer

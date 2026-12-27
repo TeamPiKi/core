@@ -1,7 +1,7 @@
 package com.depromeet.piki.item.service
 
+import com.depromeet.piki.product.domain.ProductSnapshotException
 import com.depromeet.piki.product.service.ProductSnapshot
-import com.depromeet.piki.product.service.ProductSnapshotException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 

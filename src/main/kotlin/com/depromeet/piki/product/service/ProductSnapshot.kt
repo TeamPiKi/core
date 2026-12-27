@@ -3,6 +3,7 @@ package com.depromeet.piki.product.service
 import com.depromeet.piki.contracts.extraction.v1.ExtractionMethod
 import com.depromeet.piki.product.domain.CurrencyCode
 import com.depromeet.piki.product.domain.ProductLink
+import com.depromeet.piki.product.domain.ProductSnapshotException
 
 // 추출 결과. 링크 추출과 이미지 추출이 같은 모양으로 돌려준다. 엔티티가 아니라서 추출을 트랜잭션 밖에서 끝낼 수 있다
 data class ProductSnapshot(

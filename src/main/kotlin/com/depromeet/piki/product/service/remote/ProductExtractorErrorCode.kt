@@ -1,9 +1,9 @@
 package com.depromeet.piki.product.service.remote
 
 import com.depromeet.piki.common.exception.ErrorCategory
+import com.depromeet.piki.product.domain.ExtractionFailureBucket
+import com.depromeet.piki.product.domain.ExtractionFailureCode
 import com.depromeet.piki.product.domain.ProductLinkErrorCode
-import com.depromeet.piki.product.service.ExtractionFailureBucket
-import com.depromeet.piki.product.service.ExtractionFailureCode
 
 // ProductExtractorException 의 code 배정표(에픽 #728). 번호는 append-only — 재배치·결번 침범 금지.
 // 소비처가 결과 소비자뿐이라 응답 code 로 나가지 않아 ErrorCodeRegistry 에 등록하지 않음

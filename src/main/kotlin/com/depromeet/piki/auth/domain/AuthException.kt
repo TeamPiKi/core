@@ -1,4 +1,4 @@
-package com.depromeet.piki.auth.exception
+package com.depromeet.piki.auth.domain
 
 import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.common.exception.ErrorCategory

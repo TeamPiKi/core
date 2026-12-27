@@ -1,6 +1,7 @@
 package com.depromeet.piki.product.service
 
 import com.depromeet.piki.product.domain.ProductLink
+import com.depromeet.piki.product.domain.ProductSnapshotException
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -1,6 +1,6 @@
 package com.depromeet.piki.auth.service
 
-import com.depromeet.piki.auth.exception.AuthException
+import com.depromeet.piki.auth.domain.AuthException
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.auth.infrastructure.redis.RefreshOutcome
 import com.depromeet.piki.auth.infrastructure.redis.RefreshTokenStore
