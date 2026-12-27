@@ -22,6 +22,12 @@ interface TournamentRepository {
 
     fun findHistoriesByTournamentIds(ids: List<Long>): List<TournamentHistory>
 
+    fun findWinnerItems(
+        userId: UUID,
+        itemIds: Collection<Long>,
+        finalRound: Int,
+    ): List<WinnerItemView>
+
     // 목록 화면용 — 내가 멤버인 토너먼트 중 "보이는 것"만 최근순 limit 개.
     // 가시성 필터·정렬·limit 을 DB 가 처리하므로 호출부는 남은 것에 대해서만 참가자·썸네일을 읽으면 된다.
     fun findVisibleByUserId(

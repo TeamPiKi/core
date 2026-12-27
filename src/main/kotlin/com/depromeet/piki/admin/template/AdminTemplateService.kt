@@ -6,7 +6,7 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.notification.domain.NotificationKind
 import com.depromeet.piki.notification.domain.NotificationTemplateEntity
 import com.depromeet.piki.notification.domain.NotificationType
-import com.depromeet.piki.notification.repository.NotificationTemplateJpaRepository
+import com.depromeet.piki.notification.repository.NotificationTemplateRepository
 import com.depromeet.piki.notification.service.DbNotificationTemplateProvider
 import com.depromeet.piki.notification.service.NotificationTemplateRenderer
 import com.depromeet.piki.notification.service.NotificationTemplateVariables
@@ -21,7 +21,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Service
 @ConditionalOnAdminEnabled
 class AdminTemplateService(
-    private val templateRepository: NotificationTemplateJpaRepository,
+    private val templateRepository: NotificationTemplateRepository,
     private val renderer: NotificationTemplateRenderer,
     private val templateProvider: DbNotificationTemplateProvider,
     private val auditService: AdminAuditService,
@@ -36,7 +36,7 @@ class AdminTemplateService(
             .map(TemplateView::from)
 
     fun get(type: NotificationType): TemplateView =
-        TemplateView.from(templateRepository.findById(type).orElseThrow { IllegalStateException("템플릿 없음: $type") })
+        TemplateView.from(templateRepository.findByType(type) ?: throw IllegalStateException("템플릿 없음: $type"))
 
     @Transactional
     fun update(
@@ -50,7 +50,7 @@ class AdminTemplateService(
         require(type != NotificationType.ANNOUNCEMENT) { "ANNOUNCEMENT 는 템플릿으로 수정할 수 없습니다." }
         validateLengths(title, body)
         validateVariables(type, title, body)
-        val entity = templateRepository.findById(type).orElseThrow { IllegalStateException("템플릿 없음: $type") }
+        val entity = templateRepository.findByType(type) ?: throw IllegalStateException("템플릿 없음: $type")
         entity.update(title, body, pushEnabled)
         templateRepository.save(entity)
         auditService.record(

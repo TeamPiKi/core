@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.extraction
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
-import com.depromeet.piki.admin.audit.AdminAuditLogRepository
+import com.depromeet.piki.admin.audit.AdminAuditLogJpaRepository
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.rule.CommonRuleDomainJpaRepository
 import com.depromeet.piki.product.rule.ExtractionRuleEntity
@@ -43,7 +43,7 @@ class AdminCommonRuleDomainIntegrationTest : IntegrationTestSupport() {
     private lateinit var ruleRepository: ExtractionRuleJpaRepository
 
     @Autowired
-    private lateinit var auditLogRepository: AdminAuditLogRepository
+    private lateinit var auditLogRepository: AdminAuditLogJpaRepository
 
     @Autowired
     private lateinit var probe: StubExtractionRuleProbe

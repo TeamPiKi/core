@@ -1,7 +1,7 @@
 package com.depromeet.piki.announcement.controller
 
 import com.depromeet.piki.announcement.domain.Announcement
-import com.depromeet.piki.announcement.repository.AnnouncementRepository
+import com.depromeet.piki.announcement.repository.AnnouncementJpaRepository
 import com.depromeet.piki.auth.infrastructure.jwt.JwtProvider
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.user.domain.IdentityType
@@ -28,7 +28,7 @@ class AnnouncementControllerIntegrationTest : IntegrationTestSupport() {
 
     @Autowired private lateinit var jwtProvider: JwtProvider
 
-    @Autowired private lateinit var announcementRepository: AnnouncementRepository
+    @Autowired private lateinit var announcementJpaRepository: AnnouncementJpaRepository
 
     private fun authHeader(
         userId: UUID = UUID.randomUUID(),
@@ -46,7 +46,7 @@ class AnnouncementControllerIntegrationTest : IntegrationTestSupport() {
         title: String = "점검 안내",
         body: String = "본문",
     ): Announcement =
-        announcementRepository.save(
+        announcementJpaRepository.save(
             Announcement(title = title, body = body, target = "토큰 보유자 전체").apply {
                 markSending(recipientCount = 1, sentBy = "tester")
                 markSent()
@@ -54,7 +54,7 @@ class AnnouncementControllerIntegrationTest : IntegrationTestSupport() {
         )
 
     // 미발송(DRAFT) 공지 — 유저에게 노출되면 안 된다.
-    private fun draft(): Announcement = announcementRepository.save(Announcement(title = "초안", body = "본문", target = "전체"))
+    private fun draft(): Announcement = announcementJpaRepository.save(Announcement(title = "초안", body = "본문", target = "전체"))
 
     @Test
     fun `SENT 공지를 id 로 조회하면 200 과 본문이 ApiResponseBody contract 로 내려온다`() {

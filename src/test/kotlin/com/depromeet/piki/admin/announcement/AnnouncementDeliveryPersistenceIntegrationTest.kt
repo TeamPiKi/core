@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 @Transactional
 class AnnouncementDeliveryPersistenceIntegrationTest : IntegrationTestSupport() {
     @Autowired
-    private lateinit var deliveryRepository: AnnouncementDeliveryRepository
+    private lateinit var deliveryRepository: AnnouncementDeliveryJpaRepository
 
     @Test
     fun `건별 delivery 행을 저장하고 상태·FCM 코드별로 집계한다`() {

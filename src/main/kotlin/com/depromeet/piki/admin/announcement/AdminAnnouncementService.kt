@@ -1,17 +1,15 @@
 package com.depromeet.piki.admin.announcement
 import com.depromeet.piki.announcement.domain.Announcement
-import com.depromeet.piki.announcement.repository.AnnouncementRepository
-
 import com.depromeet.piki.admin.audit.AdminAuditAction
 import com.depromeet.piki.admin.audit.AdminAuditService
 import com.depromeet.piki.announcement.domain.AnnouncementImageFile
+import com.depromeet.piki.announcement.repository.AnnouncementRepository
 import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.storage.ImageStorage
 import com.depromeet.piki.notification.fcm.service.UserDeviceService
 import com.depromeet.piki.notification.service.DeliveryStatus
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
@@ -35,10 +33,10 @@ class AdminAnnouncementService(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     // 목록(최신순) 페이징 — 누적되는 발송 내역을 한 페이지(PAGE_SIZE)씩만 로드한다.
-    fun list(page: Int): Page<Announcement> = announcementRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(page.coerceAtLeast(0), PAGE_SIZE))
+    fun list(page: Int): Page<Announcement> = announcementRepository.findPageOrderByCreatedAtDesc(page.coerceAtLeast(0), PAGE_SIZE)
 
     fun get(id: Long): Announcement =
-        announcementRepository.findById(id).orElseThrow { IllegalArgumentException("공지를 찾을 수 없습니다.") }
+        announcementRepository.findById(id) ?: throw IllegalArgumentException("공지를 찾을 수 없습니다.")
 
     // 발송 대상자 추출 — 토큰 보유자 수. 예약/발송 확인 페이지가 발송 전에 미리 보여준다(대상자 추출 단계).
     fun recipientCount(): Long = userDeviceService.countTokenHolders()

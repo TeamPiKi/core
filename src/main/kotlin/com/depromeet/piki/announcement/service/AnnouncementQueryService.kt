@@ -3,7 +3,6 @@ package com.depromeet.piki.announcement.service
 import com.depromeet.piki.announcement.domain.Announcement
 import com.depromeet.piki.announcement.domain.AnnouncementException
 import com.depromeet.piki.announcement.repository.AnnouncementRepository
-import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
@@ -29,13 +28,12 @@ class AnnouncementQueryService(
         size: Int,
     ): AnnouncementPage {
         val pageSize = size.coerceIn(1, MAX_PAGE_SIZE)
-        val pageable = PageRequest.of(0, pageSize + 1)
         val rows =
             cursor
                 ?.let {
-                    announcementRepository.findNextByStatusAndSentAtCursor(Announcement.STATUS_SENT, it.sentAt, it.id, pageable)
+                    announcementRepository.findNextByStatusAndSentAtCursor(Announcement.STATUS_SENT, it.sentAt, it.id, pageSize + 1)
                 }
-                ?: announcementRepository.findByStatusOrderBySentAtDescIdDesc(Announcement.STATUS_SENT, pageable)
+                ?: announcementRepository.findByStatusOrderBySentAtDescIdDesc(Announcement.STATUS_SENT, pageSize + 1)
         val hasNext = rows.size > pageSize
         val items = if (hasNext) rows.dropLast(1) else rows
         val nextCursor =

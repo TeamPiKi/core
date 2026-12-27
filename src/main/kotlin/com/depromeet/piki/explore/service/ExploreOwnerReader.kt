@@ -1,7 +1,7 @@
 package com.depromeet.piki.explore.service
 
 import com.depromeet.piki.block.repository.UserBlockRepository
-import com.depromeet.piki.explore.repository.ExploreWishJpaRepository
+import com.depromeet.piki.explore.repository.ExploreWishRepository
 import com.depromeet.piki.explore.service.dto.ExploreFolderResult
 import com.depromeet.piki.explore.service.dto.ExploreOwnerResult
 import com.depromeet.piki.friendship.repository.FriendshipRepository
@@ -16,7 +16,7 @@ import java.util.UUID
 class ExploreOwnerReader(
     private val userBlockRepository: UserBlockRepository,
     private val friendshipRepository: FriendshipRepository,
-    private val exploreWishJpaRepository: ExploreWishJpaRepository,
+    private val exploreWishRepository: ExploreWishRepository,
 ) {
     fun ownerOf(
         viewerId: UUID?,
@@ -32,7 +32,7 @@ class ExploreOwnerReader(
             )
         // 그 사람의 공개 폴더를 볼 수 있는 사람이 곧 그 사람을 담은 사람으로 볼 수 있는 사람이다
         if (!exposure.canSeeFolder(isFolderPublic = true)) return null
-        val folder = wishId?.let { exploreWishJpaRepository.findPublicFoldersOf(it, owner.getId()).firstOrNull() }
+        val folder = wishId?.let { exploreWishRepository.findPublicFoldersOf(it, owner.getId()).firstOrNull() }
         return ExploreOwnerResult(
             userId = owner.getId(),
             nickname = owner.nickname,

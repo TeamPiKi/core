@@ -2,7 +2,7 @@ package com.depromeet.piki.explore.service
 
 import com.depromeet.piki.explore.domain.ExploreCard
 import com.depromeet.piki.explore.domain.ExploreFeed
-import com.depromeet.piki.explore.repository.ExploreWishJpaRepository
+import com.depromeet.piki.explore.repository.ExploreWishRepository
 import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.product.source.SourcePlatformResolver
 import org.springframework.stereotype.Component
@@ -11,13 +11,13 @@ import java.time.LocalDateTime
 
 @Component
 class ExploreFeedBuilder(
-    private val exploreWishJpaRepository: ExploreWishJpaRepository,
+    private val exploreWishRepository: ExploreWishRepository,
     private val itemCardService: ItemCardService,
     private val sourcePlatformResolver: SourcePlatformResolver,
 ) {
     @Transactional(readOnly = true)
     fun build(): ExploreFeed {
-        val wishes = exploreWishJpaRepository.findExposedLatest(SCAN_SIZE)
+        val wishes = exploreWishRepository.findExposedLatest(SCAN_SIZE)
         val cards = itemCardService.cardsOf(wishes.map { it.cardQuery() })
         val candidates =
             wishes.mapNotNull { wish ->

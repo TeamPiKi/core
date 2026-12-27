@@ -1,7 +1,7 @@
 package com.depromeet.piki.explore.service
 
 import com.depromeet.piki.explore.domain.ExploreItem
-import com.depromeet.piki.explore.repository.ExploreWishJpaRepository
+import com.depromeet.piki.explore.repository.ExploreWishRepository
 import com.depromeet.piki.explore.service.dto.ExploreWishDetailResult
 import com.depromeet.piki.explore.service.dto.GetExploreWishQuery
 import com.depromeet.piki.item.domain.CardQuery
@@ -23,7 +23,7 @@ class ExploreWishReader(
     private val wishRepository: WishRepository,
     private val userService: UserService,
     private val exploreOwnerReader: ExploreOwnerReader,
-    private val exploreWishJpaRepository: ExploreWishJpaRepository,
+    private val exploreWishRepository: ExploreWishRepository,
     private val itemCardService: ItemCardService,
     private val sourcePlatformResolver: SourcePlatformResolver,
 ) {
@@ -41,7 +41,7 @@ class ExploreWishReader(
             wish = WishResult(wish = wish, card = card, sourcePlatform = sourcePlatformResolver.resolve(card.sourceLink)),
             owner = ownerResult,
             savedWishId = savedWishIdOf(query.viewerId, itemId),
-            savedUserCount = exploreWishJpaRepository.countLiveByItemId(itemId).toInt(),
+            savedUserCount = exploreWishRepository.countLiveByItemId(itemId).toInt(),
         )
     }
 

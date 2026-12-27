@@ -24,7 +24,7 @@ class ModuleBoundaryTest {
                     "announcement.repository.AnnouncementRepository",
                     "common.ratelimit.ItemQuotaSettingsJpaRepository",
                     "folder.repository.FolderRepository",
-                    "notification.repository.NotificationTemplateJpaRepository",
+                    "notification.repository.NotificationTemplateRepository",
                     "product.routing.DomainAccessPolicyJpaRepository",
                     "product.rule.CommonRuleDomainJpaRepository",
                     "product.rule.ExtractionRuleJpaRepository",

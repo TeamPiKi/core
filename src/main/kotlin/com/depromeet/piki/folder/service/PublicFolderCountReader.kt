@@ -1,6 +1,6 @@
 package com.depromeet.piki.folder.service
 
-import com.depromeet.piki.folder.repository.PublicFolderCountJpaRepository
+import com.depromeet.piki.folder.repository.PublicFolderCountRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -11,7 +11,7 @@ import java.util.UUID
 // 프로필 비공개인 사람은 수를 세지 않고 "비공개" 로 표시하므로 애초에 이 목록에 오지 않는다.
 @Service
 class PublicFolderCountReader(
-    private val publicFolderCountJpaRepository: PublicFolderCountJpaRepository,
+    private val publicFolderCountRepository: PublicFolderCountRepository,
 ) {
     /**
      * [userIds] 각각의 공개 폴더 수와 공개 폴더에 든 위시 수.
@@ -24,8 +24,8 @@ class PublicFolderCountReader(
     @Transactional(readOnly = true)
     fun countsOf(userIds: Collection<UUID>): Map<UUID, PublicFolderCounts> {
         if (userIds.isEmpty()) return emptyMap()
-        val folders = publicFolderCountJpaRepository.countPublicFolders(userIds).associate { it.userId to it.count }
-        val wishes = publicFolderCountJpaRepository.countWishesInPublicFolders(userIds).associate { it.userId to it.count }
+        val folders = publicFolderCountRepository.countPublicFolders(userIds).associate { it.userId to it.count }
+        val wishes = publicFolderCountRepository.countWishesInPublicFolders(userIds).associate { it.userId to it.count }
         return userIds.associateWith { PublicFolderCounts(folders[it] ?: 0L, wishes[it] ?: 0L) }
     }
 }

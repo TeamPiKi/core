@@ -1,7 +1,6 @@
 package com.depromeet.piki.admin.announcement
 import com.depromeet.piki.announcement.domain.Announcement
-import com.depromeet.piki.announcement.repository.AnnouncementRepository
-
+import com.depromeet.piki.announcement.repository.AnnouncementJpaRepository
 import com.depromeet.piki.notification.domain.NotificationType
 import com.depromeet.piki.notification.fcm.domain.UserDevice
 import com.depromeet.piki.notification.fcm.repository.UserDeviceJpaRepository
@@ -24,7 +23,7 @@ import kotlin.test.assertNull
 // 단일 공유 컨텍스트(admin.enabled=true)에서 돌며, 스케줄러 자동 폴링은 꺼두고 dispatchDue() 를 직접 호출해 결정적으로 본다.
 @Transactional
 class AnnouncementSchedulingIntegrationTest : IntegrationTestSupport() {
-    @Autowired private lateinit var announcementRepository: AnnouncementRepository
+    @Autowired private lateinit var announcementJpaRepository: AnnouncementJpaRepository
 
     @Autowired private lateinit var progressWriter: AnnouncementProgressWriter
 
@@ -40,36 +39,36 @@ class AnnouncementSchedulingIntegrationTest : IntegrationTestSupport() {
 
     @Test
     fun `유예시간을 넘긴 예약은 MISSED 로 정리하고 발송하지 않는다`() {
-        val announcement = announcementRepository.save(Announcement("점검 안내", "내용", "토큰 보유자 전체"))
+        val announcement = announcementJpaRepository.save(Announcement("점검 안내", "내용", "토큰 보유자 전체"))
         announcement.schedule(LocalDateTime.now(Announcement.KST).minusHours(3)) // 유예(1h) 한참 초과
-        announcementRepository.save(announcement)
+        announcementJpaRepository.save(announcement)
 
         scheduler.dispatchDue()
 
-        assertEquals(Announcement.STATUS_MISSED, announcementRepository.findById(announcement.getId()).get().status)
+        assertEquals(Announcement.STATUS_MISSED, announcementJpaRepository.findById(announcement.getId()).get().status)
     }
 
     @Test
     fun `유예시간 안에 도래한 예약은 SENDING 으로 클레임된다`() {
-        val announcement = announcementRepository.save(Announcement("공지", "내용", "토큰 보유자 전체"))
+        val announcement = announcementJpaRepository.save(Announcement("공지", "내용", "토큰 보유자 전체"))
         announcement.schedule(LocalDateTime.now(Announcement.KST).minusMinutes(1)) // 1분 전(유예 안)
-        announcementRepository.save(announcement)
+        announcementJpaRepository.save(announcement)
 
         // 도래·유예 분기만 본다(execute 는 @Async). claim 으로 직접 검증.
         assertNotNull(progressWriter.claim(announcement.getId(), "scheduler"))
-        assertEquals(Announcement.STATUS_SENDING, announcementRepository.findById(announcement.getId()).get().status)
+        assertEquals(Announcement.STATUS_SENDING, announcementJpaRepository.findById(announcement.getId()).get().status)
     }
 
     @Test
     fun `claim 은 한 번만 성공하고 두 번째는 null 이다 (중복 발송 차단)`() {
-        val announcement = announcementRepository.save(Announcement("공지", "내용", "토큰 보유자 전체"))
+        val announcement = announcementJpaRepository.save(Announcement("공지", "내용", "토큰 보유자 전체"))
 
         val first = progressWriter.claim(announcement.getId(), "운영자")
         val second = progressWriter.claim(announcement.getId(), "운영자")
 
         assertNotNull(first)
         assertNull(second)
-        assertEquals(Announcement.STATUS_SENDING, announcementRepository.findById(announcement.getId()).get().status)
+        assertEquals(Announcement.STATUS_SENDING, announcementJpaRepository.findById(announcement.getId()).get().status)
     }
 
     @Test
