@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.announcement
 
 import com.depromeet.piki.announcement.domain.Announcement
-import com.depromeet.piki.announcement.repository.AnnouncementRepository
+import com.depromeet.piki.announcement.repository.AnnouncementJpaRepository
 import com.depromeet.piki.support.IntegrationTestSupport
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Test
@@ -26,7 +26,7 @@ import kotlin.test.assertEquals
 class AdminAnnouncementPageRenderIntegrationTest : IntegrationTestSupport() {
     @Autowired private lateinit var webApplicationContext: WebApplicationContext
 
-    @Autowired private lateinit var announcementRepository: AnnouncementRepository
+    @Autowired private lateinit var announcementJpaRepository: AnnouncementJpaRepository
 
     private fun mockMvc(): MockMvc =
         MockMvcBuilders
@@ -45,7 +45,7 @@ class AdminAnnouncementPageRenderIntegrationTest : IntegrationTestSupport() {
 
     @Test
     fun `공지 수정 페이지는 에디터·기존 제목·이미지 업로드 hook 을 채워 렌더된다`() {
-        val a = announcementRepository.save(Announcement("원래 제목", "원래 본문", "토큰 보유자 전체"))
+        val a = announcementJpaRepository.save(Announcement("원래 제목", "원래 본문", "토큰 보유자 전체"))
 
         mockMvc()
             .perform(get("/admin/announcements/${a.getId()}/edit"))
@@ -62,7 +62,7 @@ class AdminAnnouncementPageRenderIntegrationTest : IntegrationTestSupport() {
             .perform(post("/admin/announcements").with(csrf()))
             .andExpect(status().is3xxRedirection)
 
-        val draft = announcementRepository.findAll().single()
+        val draft = announcementJpaRepository.findAll().single()
         assertEquals(true, draft.isDraft)
         assertEquals("(제목 없는 공지)", draft.title)
     }
@@ -70,7 +70,7 @@ class AdminAnnouncementPageRenderIntegrationTest : IntegrationTestSupport() {
     @Test
     fun `발송 확인 페이지는 공지 페이지 렌더 미리보기와 푸시 미리보기를 포함해 렌더된다`() {
         // pushTitle 을 비워 effectivePushTitle 이 공지 title 로 폴백되는지도 함께 확인
-        val a = announcementRepository.save(Announcement("출시 안내", "## 새 기능\n반가워요", "토큰 보유자 전체", true, "", ""))
+        val a = announcementJpaRepository.save(Announcement("출시 안내", "## 새 기능\n반가워요", "토큰 보유자 전체", true, "", ""))
 
         mockMvc()
             .perform(get("/admin/announcements/${a.getId()}/send"))
@@ -82,7 +82,7 @@ class AdminAnnouncementPageRenderIntegrationTest : IntegrationTestSupport() {
 
     @Test
     fun `푸시 비활성 공지의 발송 확인 페이지는 푸시 미발송 안내를 표시한다`() {
-        val a = announcementRepository.save(Announcement("점검 공지", "본문", "토큰 보유자 전체", false, "", ""))
+        val a = announcementJpaRepository.save(Announcement("점검 공지", "본문", "토큰 보유자 전체", false, "", ""))
 
         mockMvc()
             .perform(get("/admin/announcements/${a.getId()}/send"))
@@ -92,7 +92,7 @@ class AdminAnnouncementPageRenderIntegrationTest : IntegrationTestSupport() {
 
     @Test
     fun `DRAFT 공지를 수정하면 제목·본문·푸시필드가 갱신된다`() {
-        val a = announcementRepository.save(Announcement("원래", "원래본문", "토큰 보유자 전체"))
+        val a = announcementJpaRepository.save(Announcement("원래", "원래본문", "토큰 보유자 전체"))
         val id = a.getId()
 
         mockMvc()
@@ -106,7 +106,7 @@ class AdminAnnouncementPageRenderIntegrationTest : IntegrationTestSupport() {
                     .with(csrf()),
             ).andExpect(status().is3xxRedirection)
 
-        val updated = announcementRepository.findById(id).get()
+        val updated = announcementJpaRepository.findById(id).get()
         assertEquals("새 제목", updated.title)
         assertEquals("## 새 본문", updated.body)
         assertEquals("푸시 제목", updated.pushTitle)

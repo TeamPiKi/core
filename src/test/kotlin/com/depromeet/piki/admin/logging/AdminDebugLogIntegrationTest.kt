@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.logging
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
-import com.depromeet.piki.admin.audit.AdminAuditLogRepository
+import com.depromeet.piki.admin.audit.AdminAuditLogJpaRepository
 import com.depromeet.piki.support.IntegrationTestSupport
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Test
@@ -33,7 +33,7 @@ class AdminDebugLogIntegrationTest : IntegrationTestSupport() {
     private lateinit var loggingSystem: LoggingSystem
 
     @Autowired
-    private lateinit var auditLogRepository: AdminAuditLogRepository
+    private lateinit var auditLogRepository: AdminAuditLogJpaRepository
 
     private val serviceLogger = LoggerFactory.getLogger("com.depromeet.piki.notification.sse.LocalSseDelivery")
     private val libraryLogger = LoggerFactory.getLogger("org.hibernate.SQL")

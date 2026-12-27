@@ -1,7 +1,7 @@
 package com.depromeet.piki.notification.service
 
 import com.depromeet.piki.notification.domain.NotificationType
-import com.depromeet.piki.notification.repository.NotificationTemplateJpaRepository
+import com.depromeet.piki.notification.repository.NotificationTemplateRepository
 import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Component
 
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component
 // 런타임 발송이 아니라 부팅에서 드러낸다(InMemory 의 fail-fast 와 동일 보장).
 @Component
 class DbNotificationTemplateProvider(
-    private val templateRepository: NotificationTemplateJpaRepository,
+    private val templateRepository: NotificationTemplateRepository,
 ) : NotificationTemplateProvider {
     // 불변 Map 을 통째로 교체(@Volatile)한다 — clear()+putAll() 2단계면 그 사이 동시 find() 가 빈 캐시를 읽어
     // "템플릿 미등록" 으로 실패한다(템플릿 수정 직후 발송 트래픽에서 재현). reader 는 항상 옛/새 전체 중 하나만 본다.

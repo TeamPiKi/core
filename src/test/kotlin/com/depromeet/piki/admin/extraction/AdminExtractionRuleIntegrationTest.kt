@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.extraction
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
-import com.depromeet.piki.admin.audit.AdminAuditLogRepository
+import com.depromeet.piki.admin.audit.AdminAuditLogJpaRepository
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.rule.ExtractionRuleJpaRepository
 import com.depromeet.piki.product.rule.ExtractionRulePublisher
@@ -52,7 +52,7 @@ class AdminExtractionRuleIntegrationTest : IntegrationTestSupport() {
     private lateinit var revisionRepository: ExtractionRuleRevisionJpaRepository
 
     @Autowired
-    private lateinit var auditLogRepository: AdminAuditLogRepository
+    private lateinit var auditLogRepository: AdminAuditLogJpaRepository
 
     @Autowired
     private lateinit var redisTemplate: StringRedisTemplate

@@ -2,20 +2,19 @@ package com.depromeet.piki.explore.service
 
 import com.depromeet.piki.explore.domain.ExploreItem
 import com.depromeet.piki.explore.domain.ExplorePickFeed
-import com.depromeet.piki.explore.repository.ExplorePickJpaRepository
+import com.depromeet.piki.explore.repository.ExplorePickRepository
 import com.depromeet.piki.item.domain.ItemSlot
 import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.product.source.SourcePlatformResolver
 import com.depromeet.piki.tournament.domain.Tournament
 import com.depromeet.piki.user.domain.IdentityType
-import org.springframework.data.domain.Limit
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 @Component
 class ExplorePickFeedBuilder(
-    private val explorePickJpaRepository: ExplorePickJpaRepository,
+    private val explorePickRepository: ExplorePickRepository,
     private val itemCardService: ItemCardService,
     private val sourcePlatformResolver: SourcePlatformResolver,
 ) {
@@ -23,7 +22,7 @@ class ExplorePickFeedBuilder(
     @Transactional(readOnly = true)
     fun build(): ExplorePickFeed {
         val rows =
-            explorePickJpaRepository.findExposedLatest(Tournament.FINAL_ROUND_SIZE, IdentityType.MEMBER, Limit.of(SCAN_SIZE))
+            explorePickRepository.findExposedLatest(Tournament.FINAL_ROUND_SIZE, IdentityType.MEMBER, SCAN_SIZE)
         val queries = rows.map { ExploreItem.cardQuery(ItemSlot.tournamentItem(it.candidateId), it.itemId) }
         val cards = itemCardService.cardsOf(queries)
         val picks =

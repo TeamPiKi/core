@@ -1,6 +1,5 @@
 package com.depromeet.piki.admin.announcement
 import com.depromeet.piki.announcement.repository.AnnouncementRepository
-
 import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.notification.fcm.service.UserDeviceService
 import org.springframework.stereotype.Service
@@ -52,7 +51,7 @@ class AnnouncementProgressWriter(
         skippedDelta: Int,
     ) {
         deliveryRepository.saveAll(deliveries)
-        val announcement = announcementRepository.findById(announcementId).orElse(null) ?: return
+        val announcement = announcementRepository.findById(announcementId) ?: return
         announcement.addProgress(successDelta, failureDelta, skippedDelta)
         announcementRepository.save(announcement)
     }
@@ -67,7 +66,7 @@ class AnnouncementProgressWriter(
         skippedDelta: Int,
     ) {
         deliveryRepository.saveAll(deliveries)
-        val announcement = announcementRepository.findById(announcementId).orElse(null) ?: return
+        val announcement = announcementRepository.findById(announcementId) ?: return
         announcement.addProgress(successDelta, failureDelta, skippedDelta)
         announcement.markSent()
         announcementRepository.save(announcement)

@@ -1,7 +1,7 @@
 package com.depromeet.piki.admin.extraction
 
 import com.depromeet.piki.admin.audit.AdminAuditAction
-import com.depromeet.piki.admin.audit.AdminAuditLogRepository
+import com.depromeet.piki.admin.audit.AdminAuditLogJpaRepository
 import com.depromeet.piki.product.service.remote.DbExtractionIdentitySettings
 import com.depromeet.piki.product.service.remote.ExtractionIdentityJpaRepository
 import com.depromeet.piki.support.IntegrationTestSupport
@@ -35,7 +35,7 @@ class AdminExtractionIdentityIntegrationTest : IntegrationTestSupport() {
     private lateinit var settings: DbExtractionIdentitySettings
 
     @Autowired
-    private lateinit var auditLogRepository: AdminAuditLogRepository
+    private lateinit var auditLogRepository: AdminAuditLogJpaRepository
 
     @Test
     fun `저장하면 배포 없이 추출 요청에 실을 값이 바뀌고 감사 로그에 남는다`() {

@@ -2,9 +2,9 @@ package com.depromeet.piki.explore.service
 
 import com.depromeet.piki.explore.domain.ExploreException
 import com.depromeet.piki.explore.domain.ExploreItem
-import com.depromeet.piki.explore.repository.ExplorePickJpaRepository
+import com.depromeet.piki.explore.repository.ExplorePickRepository
 import com.depromeet.piki.explore.repository.ExplorePickRow
-import com.depromeet.piki.explore.repository.ExploreWishJpaRepository
+import com.depromeet.piki.explore.repository.ExploreWishRepository
 import com.depromeet.piki.explore.service.dto.ExploreCandidateResult
 import com.depromeet.piki.explore.service.dto.ExploreOwnerResult
 import com.depromeet.piki.explore.service.dto.ExplorePickCandidatesResult
@@ -23,8 +23,8 @@ import java.util.UUID
 // 위시 상세와 달리 고른 사람이 가려지면 1위 자체를 숨긴다. 1위는 고른 사람의 선택이라 그 사람을 빼고 보여줄 수 없다
 @Service
 class ExplorePickReader(
-    private val explorePickJpaRepository: ExplorePickJpaRepository,
-    private val exploreWishJpaRepository: ExploreWishJpaRepository,
+    private val explorePickRepository: ExplorePickRepository,
+    private val exploreWishRepository: ExploreWishRepository,
     private val userService: UserService,
     private val wishRepository: WishRepository,
     private val exploreOwnerReader: ExploreOwnerReader,
@@ -34,7 +34,7 @@ class ExplorePickReader(
 ) {
     @Transactional(readOnly = true)
     fun getPick(query: GetExplorePickQuery): ExplorePickDetailResult {
-        val row = explorePickJpaRepository.findPick(query.pickId, Tournament.FINAL_ROUND_SIZE) ?: throw ExploreException.pickNotFound()
+        val row = explorePickRepository.findPick(query.pickId, Tournament.FINAL_ROUND_SIZE) ?: throw ExploreException.pickNotFound()
         val picker = pickerOf(query.viewerId, row)
         val candidates = candidatesOf(query.viewerId, row)
         val pick = row.toPick(candidates.first().item)
@@ -43,13 +43,13 @@ class ExplorePickReader(
             picker = picker,
             candidates = candidates,
             savedWishId = candidates.first().savedWishId,
-            savedUserCount = exploreWishJpaRepository.countLiveByItemId(pick.item.itemId).toInt(),
+            savedUserCount = exploreWishRepository.countLiveByItemId(pick.item.itemId).toInt(),
         )
     }
 
     @Transactional(readOnly = true)
     fun getCandidates(query: GetExplorePickQuery): ExplorePickCandidatesResult {
-        val row = explorePickJpaRepository.findPick(query.pickId, Tournament.FINAL_ROUND_SIZE) ?: throw ExploreException.pickNotFound()
+        val row = explorePickRepository.findPick(query.pickId, Tournament.FINAL_ROUND_SIZE) ?: throw ExploreException.pickNotFound()
         pickerOf(query.viewerId, row)
         val candidates = candidatesOf(query.viewerId, row)
         return ExplorePickCandidatesResult(pick = row.toPick(candidates.first().item), candidates = candidates)
@@ -71,7 +71,7 @@ class ExplorePickReader(
         viewerId: UUID?,
         row: ExplorePickRow,
     ): List<ExploreCandidateResult> {
-        val tournamentItems = explorePickJpaRepository.findCandidates(row.tournamentId)
+        val tournamentItems = explorePickRepository.findCandidates(row.tournamentId)
         val queries = tournamentItems.map { ExploreItem.cardQuery(it.slot, requireNotNull(it.itemId)) }
         val cards = itemCardService.cardsOf(queries)
         val shown =

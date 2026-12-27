@@ -4,7 +4,7 @@ import com.depromeet.piki.admin.announcement.FetchedImage
 import com.depromeet.piki.announcement.domain.Announcement
 import com.depromeet.piki.announcement.domain.AnnouncementBodyImages
 import com.depromeet.piki.announcement.domain.AnnouncementImageException
-import com.depromeet.piki.announcement.repository.AnnouncementRepository
+import com.depromeet.piki.announcement.repository.AnnouncementJpaRepository
 import com.depromeet.piki.support.IntegrationTestSupport
 import com.depromeet.piki.support.StubAnnouncementImageFetcher
 import com.depromeet.piki.support.StubImageStorage
@@ -36,7 +36,7 @@ import kotlin.test.assertTrue
 class AnnouncementImageRehostIntegrationTest : IntegrationTestSupport() {
     @Autowired private lateinit var webApplicationContext: WebApplicationContext
 
-    @Autowired private lateinit var announcementRepository: AnnouncementRepository
+    @Autowired private lateinit var announcementJpaRepository: AnnouncementJpaRepository
 
     @Autowired private lateinit var stubFetcher: StubAnnouncementImageFetcher
 
@@ -51,7 +51,7 @@ class AnnouncementImageRehostIntegrationTest : IntegrationTestSupport() {
     private fun pngBytes() =
         ByteArray(12) { intArrayOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0)[it].toByte() }
 
-    private fun draftId(): Long = announcementRepository.save(Announcement("제목", "", "토큰 보유자 전체")).getId()
+    private fun draftId(): Long = announcementJpaRepository.save(Announcement("제목", "", "토큰 보유자 전체")).getId()
 
     @Test
     fun `수정 시 본문의 외부 이미지 URL 이 우리 S3 로 rehost 되고 본문이 치환된다`() {
@@ -69,7 +69,7 @@ class AnnouncementImageRehostIntegrationTest : IntegrationTestSupport() {
                     .with(csrf()),
             ).andExpect(status().is3xxRedirection)
 
-        val saved = announcementRepository.findById(id).get()
+        val saved = announcementJpaRepository.findById(id).get()
         val imageUrl = AnnouncementBodyImages.urls(saved.body).single()
         assertTrue(
             imageUrl.startsWith("${StubImageStorage.BASE_URL}/announcement/$id/"),
@@ -93,7 +93,7 @@ class AnnouncementImageRehostIntegrationTest : IntegrationTestSupport() {
                     .param("pushEnabled", "true")
                     .with(csrf()),
             ).andExpect(status().is3xxRedirection)
-        val ourS3Url = AnnouncementBodyImages.urls(announcementRepository.findById(id).get().body).single()
+        val ourS3Url = AnnouncementBodyImages.urls(announcementJpaRepository.findById(id).get().body).single()
         stubFetcher.requestedUrls.clear()
 
         // 2) 본문이 이미 우리 S3 URL 이면 다시 fetch 하지 않아야 한다
@@ -150,7 +150,7 @@ class AnnouncementImageRehostIntegrationTest : IntegrationTestSupport() {
             .andExpect(flash().attribute("draftBody", "![배너](https://ext.example.com/dead.png)"))
 
         // rehost 실패 시 부분 저장이 없어야 한다 — 초안은 생성 당시(title="제목", body="") 그대로여야 한다.
-        val saved = announcementRepository.findById(id).get()
+        val saved = announcementJpaRepository.findById(id).get()
         assertEquals("제목", saved.title)
         assertEquals("", saved.body)
     }

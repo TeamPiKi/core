@@ -40,6 +40,12 @@ class TournamentRepositoryImpl(
         if (ids.isEmpty()) emptyList()
         else tournamentHistoryJpaRepository.findAllByTournamentIdInAndDeletedAtIsNull(ids)
 
+    override fun findWinnerItems(
+        userId: UUID,
+        itemIds: Collection<Long>,
+        finalRound: Int,
+    ): List<WinnerItemView> = tournamentHistoryJpaRepository.findWinnerItems(userId, itemIds, finalRound)
+
     override fun findVisibleByUserId(
         userId: UUID,
         statuses: List<TournamentStatus>?,

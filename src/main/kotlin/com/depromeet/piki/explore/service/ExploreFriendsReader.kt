@@ -2,7 +2,7 @@ package com.depromeet.piki.explore.service
 
 import com.depromeet.piki.block.repository.UserBlockRepository
 import com.depromeet.piki.explore.domain.ExploreCard
-import com.depromeet.piki.explore.repository.ExploreWishJpaRepository
+import com.depromeet.piki.explore.repository.ExploreWishRepository
 import com.depromeet.piki.explore.service.dto.ExploreFriendResult
 import com.depromeet.piki.explore.service.dto.ExploreFriendWishResult
 import com.depromeet.piki.explore.service.dto.ExploreFriendsResult
@@ -12,7 +12,6 @@ import com.depromeet.piki.item.service.ItemCardService
 import com.depromeet.piki.product.source.SourcePlatformResolver
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.service.UserService
-import org.springframework.data.domain.Limit
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -24,7 +23,7 @@ class ExploreFriendsReader(
     private val userBlockRepository: UserBlockRepository,
     private val userService: UserService,
     private val exploreViewerReader: ExploreViewerReader,
-    private val exploreWishJpaRepository: ExploreWishJpaRepository,
+    private val exploreWishRepository: ExploreWishRepository,
     private val itemCardService: ItemCardService,
     private val sourcePlatformResolver: SourcePlatformResolver,
 ) {
@@ -36,10 +35,10 @@ class ExploreFriendsReader(
 
         val size = query.size.value
         val wishes =
-            exploreWishJpaRepository.findLatestOfOwners(
+            exploreWishRepository.findLatestOfOwners(
                 ownerIds = ownerIds,
                 beforeWishId = query.cursor?.position ?: Long.MAX_VALUE,
-                limit = Limit.of(size + 1),
+                limit = size + 1,
             )
         val page = wishes.take(size)
         val hasNext = wishes.size > size
@@ -75,7 +74,7 @@ class ExploreFriendsReader(
         val visible = userService.findActiveByIds(friendIds).filter { it.isProfilePublic && it.getId() !in blocked }
         if (visible.isEmpty()) return emptyList()
         val latestWishId =
-            exploreWishJpaRepository
+            exploreWishRepository
                 .findLatestWishIdByOwner(visible.map { it.getId() })
                 .associate { it.userId to it.wishId }
         return visible.sortedByDescending { latestWishId[it.getId()] ?: 0L }
