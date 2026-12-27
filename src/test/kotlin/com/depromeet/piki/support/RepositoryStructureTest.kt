@@ -91,7 +91,9 @@ class RepositoryStructureTest {
             classes.filter { it.isInterface && it.isAssignableTo(SpringDataRepository::class.java) }
         }
 
-        private val repositoryBeans: List<JavaClass> by lazy { classes.filter { it.isAnnotatedWith(RepositoryBean::class.java) } }
+        private val repositoryBeans: List<JavaClass> by lazy {
+            classes.filter { it.isAnnotatedWith(RepositoryBean::class.java) || it.simpleName.endsWith("RepositoryImpl") }
+        }
 
         private val JavaClass.shortName: String
             get() = name.removePrefix(BASE_PACKAGE).substringBefore('$')

@@ -6,8 +6,8 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.rule.CommonRuleDomainEntity
 import com.depromeet.piki.product.rule.CommonRuleDomainRepository
-import com.depromeet.piki.product.rule.ExtractionRuleRepository
 import com.depromeet.piki.product.rule.ExtractionRuleJson
+import com.depromeet.piki.product.rule.ExtractionRuleRepository
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbe
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbeResult
 import org.springframework.dao.DataIntegrityViolationException

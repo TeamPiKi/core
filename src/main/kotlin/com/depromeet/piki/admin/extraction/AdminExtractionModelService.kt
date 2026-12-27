@@ -6,8 +6,8 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.domain.ParseInputType
 import com.depromeet.piki.product.service.remote.DbExtractionModelSettings
 import com.depromeet.piki.product.service.remote.ExtractionModelEntity
-import com.depromeet.piki.product.service.remote.ExtractionModelRepository
 import com.depromeet.piki.product.service.remote.ExtractionModelProbe
+import com.depromeet.piki.product.service.remote.ExtractionModelRepository
 import com.depromeet.piki.product.service.remote.ExtractionPolicyPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
