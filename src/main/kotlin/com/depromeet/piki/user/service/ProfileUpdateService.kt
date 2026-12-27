@@ -41,7 +41,7 @@ class ProfileUpdateService(
         requireMemberForProfileImage(userId)
         return imagePresignService.presignProfileUpload(
             PresignProfileUploadCommand(
-                owner = userId,
+                userId = userId,
                 extension = ProfileImageFile.extensionForMimeType(contentType),
                 contentType = contentType,
                 size = UploadSize.of(contentLength),

@@ -8,7 +8,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** 서비스 메서드의 인자 모양을 동결하는 메타 테스트. */
+/**
+ * 서비스 메서드의 인자 모양을 동결하는 메타 테스트.
+ *
+ * `@Service` 만 본다. pending 은 개수만 세므로 같은 서비스 안에서 하나를 묶고 하나를 늘리면 잡지 못한다.
+ */
 class ServiceArgumentTest {
     /** 아직 인자를 묶지 않은 서비스와 그 메서드 수. 묶으면서 줄이고 새로 늘리지 않는다. */
     private val pending =
@@ -69,7 +73,6 @@ class ServiceArgumentTest {
     private fun JavaMethod.takesSeveralValues(): Boolean =
         JavaModifier.PUBLIC in modifiers &&
             JavaModifier.SYNTHETIC !in modifiers &&
-            '$' !in name &&
             rawParameterTypes.count { !it.isFunction() } > 1
 
     private fun JavaClass.isFunction(): Boolean = packageName == "kotlin.jvm.functions"

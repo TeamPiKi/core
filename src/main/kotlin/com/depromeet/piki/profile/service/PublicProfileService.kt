@@ -44,7 +44,7 @@ class PublicProfileService(
     private val sourcePlatformResolver: SourcePlatformResolver,
 ) {
     /**
-     * 프로필 조회. 비로그인도 부를 수 있다([viewerId] 가 null).
+     * 프로필 조회. 비로그인도 부를 수 있다([GetProfileQuery.viewerId] 가 null).
      *
      * 없는 사용자·탈퇴한 사용자는 404 다 — 친구·차단과 같은 판단으로, 탈퇴를 409 로 알리면
      * 그 계정이 있었다는 사실이 드러난다.

@@ -101,7 +101,10 @@ class FolderService(
         val folder = folderRepository.findOwnedForUpdate(command.folderId, command.userId) ?: throw FolderException.notFound()
         when (command.selection) {
             FolderWishSelection.All -> folderWishRepository.deleteAllByFolderId(folder.getId())
-            is FolderWishSelection.Ids -> folderWishRepository.deleteByFolderIdAndWishIds(folder.getId(), contentsOf(folder).takeOut(command.selection.ids.values))
+            is FolderWishSelection.Ids -> {
+                val takingOut = contentsOf(folder).takeOut(command.selection.ids.values)
+                folderWishRepository.deleteByFolderIdAndWishIds(folder.getId(), takingOut)
+            }
         }
         return countOf(folder)
     }

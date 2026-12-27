@@ -25,7 +25,7 @@ class ImagePresignService(
         formats.map { presign(ProductImageKey.newRaw(it.extension), it.contentType, it.size) }
 
     fun presignProfileUpload(command: PresignProfileUploadCommand): PresignedRawUploadResult =
-        presign(ProfileImageKey.newFor(command.owner, command.extension), command.contentType, command.size)
+        presign(ProfileImageKey.newFor(command.userId, command.extension), command.contentType, command.size)
 
     private fun presign(
         key: UploadedImageKey,

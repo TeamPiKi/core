@@ -4,7 +4,7 @@ import com.depromeet.piki.image.domain.UploadSize
 import java.util.UUID
 
 data class PresignProfileUploadCommand(
-    val owner: UUID,
+    val userId: UUID,
     val extension: String,
     val contentType: String,
     val size: UploadSize,
