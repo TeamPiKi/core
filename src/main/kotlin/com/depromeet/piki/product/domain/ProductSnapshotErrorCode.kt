@@ -1,8 +1,6 @@
 package com.depromeet.piki.product.domain
 
 import com.depromeet.piki.common.exception.ErrorCategory
-import com.depromeet.piki.product.service.ExtractionFailureBucket
-import com.depromeet.piki.product.service.ExtractionFailureCode
 
 // ProductSnapshotException 의 code 배정표(#728). 번호는 append-only
 // 소비처가 파서뿐이라 응답 code 로 나가지 않아 ErrorCodeRegistry 에 등록하지 않음

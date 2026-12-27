@@ -1,5 +1,6 @@
 package com.depromeet.piki.admin.announcement
 
+import com.depromeet.piki.admin.announcement.FetchedImage
 import com.depromeet.piki.announcement.domain.Announcement
 import com.depromeet.piki.announcement.domain.AnnouncementBodyImages
 import com.depromeet.piki.announcement.domain.AnnouncementImageException
