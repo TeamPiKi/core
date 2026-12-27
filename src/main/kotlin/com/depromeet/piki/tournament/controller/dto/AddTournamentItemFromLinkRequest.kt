@@ -1,10 +1,12 @@
 package com.depromeet.piki.tournament.controller.dto
 
 import com.depromeet.piki.product.domain.ProductLink
+import com.depromeet.piki.tournament.service.dto.AddTournamentItemFromLinkCommand
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
+import java.util.UUID
 
 data class AddTournamentItemFromLinkRequest(
     @field:NotBlank(message = "링크를 입력해 주세요.")
@@ -15,4 +17,10 @@ data class AddTournamentItemFromLinkRequest(
         requiredMode = RequiredMode.REQUIRED,
     )
     val url: String,
-)
+) {
+    fun toCommand(
+        userId: UUID,
+        tournamentId: Long,
+    ): AddTournamentItemFromLinkCommand =
+        AddTournamentItemFromLinkCommand(userId = userId, tournamentId = tournamentId, url = url)
+}

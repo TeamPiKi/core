@@ -1,7 +1,6 @@
 package com.depromeet.piki.tournament.service
 
 import com.depromeet.piki.common.exception.AlreadyRegisteredException
-import com.depromeet.piki.image.domain.ProductImageKey
 import com.depromeet.piki.item.domain.NormalizedInput
 import com.depromeet.piki.item.domain.ParseInput
 import com.depromeet.piki.item.domain.ParsePurpose
@@ -19,6 +18,11 @@ import com.depromeet.piki.tournament.event.TournamentItemAdded
 import com.depromeet.piki.tournament.repository.TournamentItemRepository
 import com.depromeet.piki.tournament.repository.TournamentRepository
 import com.depromeet.piki.tournament.repository.TournamentUserRepository
+import com.depromeet.piki.tournament.service.dto.ApplyTournamentUserInputCommand
+import com.depromeet.piki.tournament.service.dto.CheckTournamentItemsAddableQuery
+import com.depromeet.piki.tournament.service.dto.ConfirmTournamentImageRegistrationCommand
+import com.depromeet.piki.tournament.service.dto.RegisterTournamentLinkCommand
+import com.depromeet.piki.tournament.service.dto.UpdateTournamentItemCommand
 import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
@@ -39,24 +43,17 @@ class TournamentItemPersistenceService(
 ) {
     // 이미 담긴 링크면 한도를 깎기 전에 409 로 끊는다(#973). 최종 판정은 persistLinkItem 이 트랜잭션 안에서 다시 한다
     @Transactional(readOnly = true)
-    fun rejectIfAlreadyAdded(
-        tournamentId: Long,
-        link: ProductLink,
-    ) {
-        rejectIfAdded(tournamentId, link)
+    fun rejectIfAlreadyAdded(command: RegisterTournamentLinkCommand) {
+        rejectIfAdded(command.tournamentId, command.link)
     }
 
     // 이미 아는 링크여도 아이템 없이 올리고 새로 파싱한다. 성공하면 정체 URL 이 같은 아이템에 붙는다
     @Transactional
-    fun persistLinkItem(
-        userId: UUID,
-        tournamentId: Long,
-        link: ProductLink,
-    ): Long {
-        rejectIfWontFit(userId, tournamentId, 1)
-        rejectIfAdded(tournamentId, link)
-        val tournamentItemId = persistPending(userId, tournamentId, ParseInput.Link(link))
-        eventPublisher.publishEvent(TournamentItemAdded(tournamentId = tournamentId, actorId = userId))
+    fun persistLinkItem(command: RegisterTournamentLinkCommand): Long {
+        rejectIfWontFit(command.userId, command.tournamentId, 1)
+        rejectIfAdded(command.tournamentId, command.link)
+        val tournamentItemId = persistPending(command.userId, command.tournamentId, ParseInput.Link(command.link))
+        eventPublisher.publishEvent(TournamentItemAdded(tournamentId = command.tournamentId, actorId = command.userId))
         return tournamentItemId
     }
 
@@ -98,17 +95,13 @@ class TournamentItemPersistenceService(
     // 토너먼트 행 잠금이 첫 문장이어야 한다. 같은 토너먼트로 오는 confirm 이 여기서 줄을 서므로, 뒤이은 사전 필터가
     // 앞선 confirm 이 커밋한 요청을 정확히 본다. 일반 읽기가 먼저 오면 REPEATABLE READ 스냅샷이 잠금 전에 고정된다.
     @Transactional
-    fun registerImages(
-        imageKeys: List<ProductImageKey>,
-        userId: UUID,
-        tournamentId: Long,
-    ): List<Long> {
-        validateAddable(lockTournament(tournamentId), userId, tournamentId)
-        val newKeys = imageKeys.distinct() - tournamentItemRepository.findRequestedImageKeys(tournamentId, imageKeys)
+    fun registerImages(command: ConfirmTournamentImageRegistrationCommand): List<Long> {
+        validateAddable(lockTournament(command.tournamentId), command.userId, command.tournamentId)
+        val newKeys = command.imageKeys.distinct() - tournamentItemRepository.findRequestedImageKeys(command.tournamentId, command.imageKeys)
         if (newKeys.isEmpty()) return emptyList()
-        if (!hasRoomFor(tournamentId, newKeys.size)) throw TournamentException.tooManyTournamentItems()
-        val persisted = newKeys.map { persistPending(userId, tournamentId, ParseInput.Image(it)) }
-        eventPublisher.publishEvent(TournamentItemAdded(tournamentId = tournamentId, actorId = userId))
+        if (!hasRoomFor(command.tournamentId, newKeys.size)) throw TournamentException.tooManyTournamentItems()
+        val persisted = newKeys.map { persistPending(command.userId, command.tournamentId, ParseInput.Image(it)) }
+        eventPublisher.publishEvent(TournamentItemAdded(tournamentId = command.tournamentId, actorId = command.userId))
         return persisted
     }
 
@@ -124,42 +117,24 @@ class TournamentItemPersistenceService(
 
     // 잠금이 트랜잭션의 첫 문장이어야 한다. 일반 읽기가 먼저 오면 REPEATABLE READ 스냅샷이 잠금 전에 고정돼 그 사이 파싱 성공이 확정한 아이템의 버전을 못 본다
     @Transactional
-    fun applyUserInput(
-        userId: UUID,
-        tournamentId: Long,
-        tournamentItemId: Long,
-        name: String?,
-        price: Int?,
-        originalPrice: Int?,
-        imageUrl: String?,
-        currency: String?,
-    ) {
-        val locked = tournamentItemRepository.findByIdForUpdate(tournamentItemId)
-        val tournament = verifyEditable(userId, tournamentId)
+    fun applyUserInput(command: ApplyTournamentUserInputCommand) {
+        val locked = tournamentItemRepository.findByIdForUpdate(command.tournamentItemId)
+        val tournament = verifyEditable(command.userId, command.tournamentId)
         val tournamentItem = locked ?: throw TournamentException.notFoundTournamentItem()
-        verifyEditor(tournamentItem, tournamentId, userId)
-        val input = UserInput(name = name, price = price, imageUrl = imageUrl, currency = currency, originalPrice = originalPrice)
-        val values = itemCardService.cardOf(tournamentItem.cardQuery(tournament)).userInputValues(input)
-        userInputRecorder.record(RecordUserInputCommand(slot = tournamentItem.slot, itemId = tournamentItem.itemId, values = values, createdBy = userId))
+        verifyEditor(tournamentItem, command.tournamentId, command.userId)
+        val values = itemCardService.cardOf(tournamentItem.cardQuery(tournament)).userInputValues(command.userInput)
+        userInputRecorder.record(RecordUserInputCommand(slot = tournamentItem.slot, itemId = tournamentItem.itemId, values = values, createdBy = command.userId))
     }
 
     // 이미지를 올리기 전에 거절해 S3 에 고아 객체가 남지 않게 한다. 최종 판정은 applyUserInput 이 락 안에서 다시 한다
     @Transactional(readOnly = true)
-    fun validateUserInput(
-        userId: UUID,
-        tournamentId: Long,
-        tournamentItemId: Long,
-        name: String?,
-        price: Int?,
-        originalPrice: Int?,
-        currency: String?,
-    ) {
-        val tournament = verifyEditable(userId, tournamentId)
-        val tournamentItem = tournamentItemRepository.findById(tournamentItemId) ?: throw TournamentException.notFoundTournamentItem()
-        verifyEditor(tournamentItem, tournamentId, userId)
+    fun validateUserInput(command: UpdateTournamentItemCommand) {
+        val tournament = verifyEditable(command.userId, command.tournamentId)
+        val tournamentItem = tournamentItemRepository.findById(command.tournamentItemId) ?: throw TournamentException.notFoundTournamentItem()
+        verifyEditor(tournamentItem, command.tournamentId, command.userId)
         itemCardService
             .cardOf(tournamentItem.cardQuery(tournament))
-            .userInputValues(UserInput.beforeImageUpload(name, price, originalPrice, currency))
+            .userInputValues(UserInput.beforeImageUpload(command.name, command.price, command.originalPrice, command.currency))
     }
 
     private fun verifyEditable(
@@ -184,14 +159,11 @@ class TournamentItemPersistenceService(
     // 이미지 업로드(외부 호출) 전에 권한·상태·복제를 미리 검증해 거부될 요청이 S3 에 orphan raw 를 남기지 않게 한다.
     // 정원은 동시성 때문에 persist 의 FOR UPDATE(rejectIfWontFit)가 최종 판정하므로 여기선 제외한다(다층 방어).
     @Transactional(readOnly = true)
-    fun verifyCanAddItems(
-        userId: UUID,
-        tournamentId: Long,
-    ) {
+    fun verifyCanAddItems(query: CheckTournamentItemsAddableQuery) {
         val tournament =
-            tournamentRepository.findTournamentById(tournamentId)
+            tournamentRepository.findTournamentById(query.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
-        validateAddable(tournament, userId, tournamentId)
+        validateAddable(tournament, query.userId, query.tournamentId)
     }
 
     private fun lockTournament(tournamentId: Long): Tournament =

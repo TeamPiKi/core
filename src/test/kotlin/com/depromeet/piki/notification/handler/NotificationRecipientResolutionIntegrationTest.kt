@@ -1,6 +1,7 @@
 package com.depromeet.piki.notification.handler
 
 import com.depromeet.piki.item.domain.ItemSlot
+import com.depromeet.piki.item.domain.UserInput
 import com.depromeet.piki.item.event.ItemParsingCompleted
 import com.depromeet.piki.item.event.ItemSlotMerged
 import com.depromeet.piki.item.event.ItemParsingFailed
@@ -28,6 +29,8 @@ import com.depromeet.piki.tournament.event.TournamentStarted
 import com.depromeet.piki.tournament.repository.TournamentRepository
 import com.depromeet.piki.tournament.repository.TournamentUserRepository
 import com.depromeet.piki.tournament.service.TournamentItemPersistenceService
+import com.depromeet.piki.tournament.service.dto.ApplyTournamentUserInputCommand
+import com.depromeet.piki.tournament.service.dto.RegisterTournamentLinkCommand
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.repository.UserRepository
@@ -371,7 +374,8 @@ class NotificationRecipientResolutionIntegrationTest : IntegrationTestSupport() 
         itemParsingService.completeLatest(entityManager, ItemSlot.tournamentItem(holderId), landedOn(finalUrl, "주최자 카드의 이름"))
         itemParsingService.failLatest(entityManager, ItemSlot.tournamentItem(mergedId))
 
-        tournamentItemPersistenceService.applyUserInput(adder, tournamentId, mergedId, "직접 입력한 이름", 10_000, null, "https://img.example.com/u.png", "KRW")
+        val userInput = UserInput(name = "직접 입력한 이름", price = 10_000, imageUrl = "https://img.example.com/u.png", currency = "KRW", originalPrice = null)
+        tournamentItemPersistenceService.applyUserInput(ApplyTournamentUserInputCommand(userId = adder, tournamentId = tournamentId, tournamentItemId = mergedId, userInput = userInput))
         val event = lastEvent<ItemSlotMerged>()
 
         assertEquals(setOf(adder), mergedHandler.resolveRecipients(event))
@@ -563,7 +567,7 @@ class NotificationRecipientResolutionIntegrationTest : IntegrationTestSupport() 
         userId: UUID,
         tournamentId: Long,
         url: String,
-    ): Long = tournamentItemPersistenceService.persistLinkItem(userId, tournamentId, ProductLink.parse(url))
+    ): Long = tournamentItemPersistenceService.persistLinkItem(RegisterTournamentLinkCommand(userId, tournamentId, ProductLink.parse(url)))
 
     // 다른 테스트의 아이템과 겹치지 않게 매번 새 URL
     private fun newUrl(): String = "https://shop.example.com/products/${UUID.randomUUID()}"

@@ -10,7 +10,6 @@ import com.depromeet.piki.tournament.domain.Tournament
 import com.depromeet.piki.tournament.domain.TournamentException
 import com.depromeet.piki.tournament.domain.TournamentHistory
 import com.depromeet.piki.tournament.domain.TournamentItem
-import com.depromeet.piki.tournament.domain.TournamentPlayType
 import com.depromeet.piki.tournament.domain.TournamentStatus
 import com.depromeet.piki.tournament.domain.TournamentUser
 import com.depromeet.piki.tournament.event.TournamentCompleted
@@ -23,22 +22,37 @@ import com.depromeet.piki.tournament.event.TournamentStarted
 import com.depromeet.piki.tournament.repository.TournamentItemRepository
 import com.depromeet.piki.tournament.repository.TournamentRepository
 import com.depromeet.piki.tournament.repository.TournamentUserRepository
-import com.depromeet.piki.tournament.service.dto.AddTournamentItemsFromWish
-import com.depromeet.piki.tournament.service.dto.CreateTournament
+import com.depromeet.piki.tournament.service.dto.AddTournamentItemsFromWishCommand
+import com.depromeet.piki.tournament.service.dto.CreateFromPlayCodeCommand
+import com.depromeet.piki.tournament.service.dto.CreateFromPlayLinkCommand
+import com.depromeet.piki.tournament.service.dto.CreatePlayLinkCommand
+import com.depromeet.piki.tournament.service.dto.CreateTournamentCommand
 import com.depromeet.piki.tournament.service.dto.CreateTournamentResult
+import com.depromeet.piki.tournament.service.dto.DeleteTournamentCommand
+import com.depromeet.piki.tournament.service.dto.DeleteTournamentItemCommand
+import com.depromeet.piki.tournament.service.dto.GetGroupResultQuery
+import com.depromeet.piki.tournament.service.dto.GetInvitePreviewByCodeQuery
+import com.depromeet.piki.tournament.service.dto.GetInvitePreviewQuery
+import com.depromeet.piki.tournament.service.dto.GetTournamentItemQuery
+import com.depromeet.piki.tournament.service.dto.GetTournamentQuery
+import com.depromeet.piki.tournament.service.dto.GetTournamentsQuery
 import com.depromeet.piki.tournament.service.dto.GroupItemResult
 import com.depromeet.piki.tournament.service.dto.GroupResult
+import com.depromeet.piki.tournament.service.dto.JoinTournamentCommand
 import com.depromeet.piki.tournament.service.dto.ParticipantSummaryResult
 import com.depromeet.piki.tournament.service.dto.PlayLinkInfoResult
 import com.depromeet.piki.tournament.service.dto.RankedItemResult
-import com.depromeet.piki.tournament.service.dto.RecordMatch
+import com.depromeet.piki.tournament.service.dto.RecordMatchCommand
 import com.depromeet.piki.tournament.service.dto.RecordMatchResult
+import com.depromeet.piki.tournament.service.dto.StartTournamentCommand
 import com.depromeet.piki.tournament.service.dto.StartTournamentItemResult
 import com.depromeet.piki.tournament.service.dto.StartTournamentResult
 import com.depromeet.piki.tournament.service.dto.TournamentDetailResult
 import com.depromeet.piki.tournament.service.dto.TournamentInvitePreviewResult
 import com.depromeet.piki.tournament.service.dto.TournamentItemDetailResult
 import com.depromeet.piki.tournament.service.dto.TournamentSummaryResult
+import com.depromeet.piki.tournament.service.dto.UpdateInviteExpiryCommand
+import com.depromeet.piki.tournament.service.dto.UpdateTournamentNicknameCommand
 import com.depromeet.piki.user.domain.IdentityType
 import com.depromeet.piki.user.domain.User
 import com.depromeet.piki.user.domain.UserException
@@ -77,11 +91,8 @@ class TournamentService(
     }
 
     @Transactional
-    fun create(
-        userId: UUID,
-        command: CreateTournament,
-    ): CreateTournamentResult {
-        requireMember(userId)
+    fun create(command: CreateTournamentCommand): CreateTournamentResult {
+        requireMember(command.userId)
         val inviteCode = generateUniqueInviteCode()
         val inviteExpiresAt =
             LocalDateTime
@@ -101,7 +112,7 @@ class TournamentService(
                 // 토너먼트 닉네임은 생성 시점 프로필 닉네임으로 채운다(#1018) — 이후 프로필 수정과 분리.
                 // 여기는 participantNicknameFor 를 거치지 않는다 — 방금 만든 판이라 다른 참여자가 없어
                 // 겹칠 대상이 없고, 질의 한 번을 아낀다. 뒤따르는 참여(join·joinAsPlayer)가 그 구분을 맡는다.
-                TournamentUser(tournament.getId(), userId, nicknameOf(userId)),
+                TournamentUser(tournament.getId(), command.userId, nicknameOf(command.userId)),
             )
         tournament.assignOwner(tournamentUser.getId())
         return CreateTournamentResult(
@@ -167,20 +178,16 @@ class TournamentService(
     // 요청자가 참여한 토너먼트여야 한다(그 tournamentId 의 TU 소유자). 아니면 접근 불가(403).
     // 주최자·멤버·플레이 링크 참여자 모두 그 토너먼트의 참여 행을 가지므로 같은 tournamentId 로 부른다(#1027).
     @Transactional
-    fun updateNickname(
-        userId: UUID,
-        tournamentId: Long,
-        nickname: String,
-    ) {
+    fun updateNickname(command: UpdateTournamentNicknameCommand) {
         // 클론 id 로 와도 ROOT 로 해소한다(#1027) — 백필 후 클론 shell 엔 참여 행이 없어, 옛 클론 URL 로 닉네임을
         // 바꾸면 ROOT 참여자여도 못 찾는다. 존재하는 토너먼트의 sourceTournamentId 로만 해소해 미존재는 기존대로
         // forbidden(403) 을 유지한다(신규 404 계약을 만들지 않음).
         val effectiveTournamentId =
             tournamentRepository
-                .findTournamentById(tournamentId)
+                .findTournamentById(command.tournamentId)
                 ?.sourceTournamentId
                 ?.also { recordCloneResolved() }
-                ?: tournamentId
+                ?: command.tournamentId
         // 중복 검사 전에 ROOT 행을 잠근다. 게스트 합류(createGuestAndJoin)가 같은 행을 잠그므로, 두 경로가
         // 같은 토너먼트에서 같은 닉네임을 동시에 들고 와도 직렬화된다. 잠금 없이 검사하면 둘 다 "없다" 로
         // 판정해 같은 판에 같은 이름 둘이 남는다 — (tournament_id, nickname) 유니크가 없어 DB 가 못 막는다.
@@ -190,10 +197,10 @@ class TournamentService(
         // 아래 참여 행 조회가 비어 기존대로 403 이 나간다(이 메서드의 기존 계약).
         tournamentRepository.findTournamentByIdForUpdate(effectiveTournamentId)
         val tournamentUser =
-            tournamentUserRepository.findByTournamentIdAndUserId(effectiveTournamentId, userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(effectiveTournamentId, command.userId)
                 ?: throw TournamentException.forbiddenTournament()
-        ensureNicknameAvailable(effectiveTournamentId, nickname, userId)
-        tournamentUser.rename(nickname)
+        ensureNicknameAvailable(effectiveTournamentId, command.nickname, command.userId)
+        tournamentUser.rename(command.nickname)
         tournamentUserRepository.save(tournamentUser)
     }
 
@@ -214,46 +221,39 @@ class TournamentService(
     }
 
     @Transactional
-    fun join(
-        userId: UUID,
-        tournamentId: Long,
-        inviteCode: String?,
-    ) {
+    fun join(command: JoinTournamentCommand) {
         val tournament =
-            tournamentRepository.findTournamentByIdForUpdate(tournamentId)
+            tournamentRepository.findTournamentByIdForUpdate(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
-        tournament.checkJoinable(inviteCode)
+        tournament.checkJoinable(command.inviteCode)
         tournamentUserRepository
-            .findByTournamentIdAndUserId(tournamentId, userId)
+            .findByTournamentIdAndUserId(command.tournamentId, command.userId)
             ?.let { throw TournamentException.alreadyParticipant() }
-        if (tournamentUserRepository.countByTournamentId(tournamentId) >= TOURNAMENT_MAX_PARTICIPANT_COUNT) {
+        if (tournamentUserRepository.countByTournamentId(command.tournamentId) >= TOURNAMENT_MAX_PARTICIPANT_COUNT) {
             throw TournamentException.participantLimitExceeded()
         }
-        tournamentUserRepository.save(TournamentUser(tournamentId, userId, participantNicknameFor(tournamentId, userId)))
+        tournamentUserRepository.save(TournamentUser(command.tournamentId, command.userId, participantNicknameFor(command.tournamentId, command.userId)))
         // 참여가 커밋된 뒤에만 구독자에게 전달되도록 트랜잭션 안에서 발행한다 (롤백 시 미발행).
-        eventPublisher.publishEvent(TournamentJoined(tournamentId = tournamentId, actorId = userId))
+        eventPublisher.publishEvent(TournamentJoined(tournamentId = command.tournamentId, actorId = command.userId))
     }
 
     // 아이템 등록 한도(#339)를 차감하지 않는다 — 위시에 이미 있는 item 을 참조만 하므로 새 파싱·LLM 호출이 없다.
     // 그 item 을 위시에 담을 때 이미 한 번 차감됐다. 차감 여부의 기준은 경로가 아니라 "새 파싱 작업이 큐에
     // 들어가는가" 이고, 이동은 여기 해당하지 않는다(같은 기준으로 새로고침은 파싱이 한 번 더 돌아 차감한다).
     @Transactional
-    fun addItemsFromWish(
-        userId: UUID,
-        command: AddTournamentItemsFromWish,
-    ): List<Long> {
+    fun addItemsFromWish(command: AddTournamentItemsFromWishCommand): List<Long> {
         val tournament =
             tournamentRepository.findTournamentByIdForUpdate(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         tournament.checkItemsAddable(meterRegistry)
-        tournamentUserRepository.findByTournamentIdAndUserId(command.tournamentId, userId)
+        tournamentUserRepository.findByTournamentIdAndUserId(command.tournamentId, command.userId)
             ?: throw TournamentException.forbiddenTournament()
         val existingTournamentItems = tournamentItemRepository.findAllByTournamentId(command.tournamentId)
         val existingItemIds = existingTournamentItems.mapNotNull { it.itemId }.toSet()
         // 요청 내 중복 확인 — wishCount 는 unique itemId 기준이라 먼저 걸러야 정확하다
         val requestedItemIds = command.itemIds.toSet()
         if (requestedItemIds.size != command.itemIds.size) throw TournamentException.duplicateTournamentItem()
-        val wishes = wishRepository.findByItemIdsAndUserId(command.itemIds, userId)
+        val wishes = wishRepository.findByItemIdsAndUserId(command.itemIds, command.userId)
         if (!wishes.mapNotNull { it.itemId }.containsAll(requestedItemIds)) throw TournamentException.itemNotInWishlist()
         if (requestedItemIds.any { it in existingItemIds }) throw TournamentException.duplicateTournamentItem()
         if (existingTournamentItems.size + command.itemIds.size > TOURNAMENT_MAX_ITEM_COUNT) {
@@ -273,30 +273,27 @@ class TournamentService(
         )
         val savedItemIds =
             tournamentItemRepository
-                .saveAll(command.itemIds.map { TournamentItem(tournamentId = command.tournamentId, userId = userId, itemId = it) })
+                .saveAll(command.itemIds.map { TournamentItem(tournamentId = command.tournamentId, userId = command.userId, itemId = it) })
                 .map { it.getId() }
         // 여러 개를 한 번에 추가해도 "아이템이 추가됐다"는 사실은 1건이라 이벤트도 1회만 발행한다.
-        eventPublisher.publishEvent(TournamentItemAdded(tournamentId = command.tournamentId, actorId = userId))
+        eventPublisher.publishEvent(TournamentItemAdded(tournamentId = command.tournamentId, actorId = command.userId))
         return savedItemIds
     }
 
     @Transactional
-    fun start(
-        userId: UUID,
-        tournamentId: Long,
-    ): StartTournamentResult {
+    fun start(command: StartTournamentCommand): StartTournamentResult {
         // 상태 전이(PENDING→IN_PROGRESS) + 이벤트 발행을 하므로 행 락으로 읽는다. 락 없이 읽으면 동시 요청이 둘 다
         // PENDING 검증을 통과해 TournamentStarted 를 중복 발행(참가자에게 시작 알림 중복 도달)할 수 있다.
         // 다른 상태 전이 메서드(join·recordMatch 등)와 동일한 forUpdate 패턴. 클론 id 로 와도 ROOT 로 해소해 락을 잡는다.
         val requested =
-            tournamentRepository.findTournamentByIdForUpdate(tournamentId)
+            tournamentRepository.findTournamentByIdForUpdate(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         val tournament = rootForUpdate(requested)
         val callerTU =
-            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), command.userId)
                 ?: throw TournamentException.forbiddenTournament()
         return if (callerTU.getId() == tournament.ownerTournamentUserId) {
-            startAsOwner(tournament, callerTU, userId, tournament.getId())
+            startAsOwner(tournament, callerTU, command.userId, tournament.getId())
         } else {
             startAsMember(tournament, callerTU)
         }
@@ -381,17 +378,14 @@ class TournamentService(
         )
 
     @Transactional(readOnly = true)
-    fun getTournamentById(
-        tournamentId: Long,
-        userId: UUID,
-    ): TournamentDetailResult {
+    fun getTournamentById(query: GetTournamentQuery): TournamentDetailResult {
         val requested =
-            tournamentRepository.findTournamentById(tournamentId)
+            tournamentRepository.findTournamentById(query.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         // 클론 id 로 와도 ROOT 로 해소한다(#1027) — 모든 참여·플레이가 ROOT 참여 행에 있으므로 요청자 조회도 ROOT 기준.
         val tournament = rootOf(requested)
         val currentUser =
-            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), query.userId)
                 ?: throw TournamentException.forbiddenTournament()
         val isOwner = currentUser.getId() == tournament.ownerTournamentUserId
 
@@ -401,7 +395,7 @@ class TournamentService(
         //  IN_PROGRESS — 본인 판 진행 중. 본인 히스토리로 브래킷을 파생한다.
         //  COMPLETED   — 본인 판 완료. 순위·그룹 결과.
         return when (currentUser.status) {
-            TournamentStatus.PENDING -> buildPending(tournament, isOwner, ownerStarted = !tournament.isPending(), viewerId = userId)
+            TournamentStatus.PENDING -> buildPending(tournament, isOwner, ownerStarted = !tournament.isPending(), viewerId = query.userId)
             TournamentStatus.IN_PROGRESS -> buildInProgress(tournament, currentUser, isOwner)
             TournamentStatus.COMPLETED -> {
                 val histories =
@@ -414,7 +408,7 @@ class TournamentService(
                     histories,
                     computeGroupFlags(tournament),
                     isOwner,
-                    canAddItemForTournament(tournament, userId),
+                    canAddItemForTournament(tournament, query.userId),
                 )
             }
         }
@@ -545,20 +539,16 @@ class TournamentService(
     }
 
     @Transactional(readOnly = true)
-    fun getTournamentItem(
-        userId: UUID,
-        tournamentId: Long,
-        tournamentItemId: Long,
-    ): TournamentItemDetailResult {
+    fun getTournamentItem(query: GetTournamentItemQuery): TournamentItemDetailResult {
         val requested =
-            tournamentRepository.findTournamentById(tournamentId)
+            tournamentRepository.findTournamentById(query.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         // 클론 id 로 와도 ROOT 로 해소한다(#1027). 아이템 행은 항상 ROOT 소속이라 ROOT id 로 스코프 검사한다(#977).
         val tournament = rootOf(requested)
-        tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), userId)
+        tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), query.userId)
             ?: throw TournamentException.forbiddenTournament()
         val tournamentItem =
-            tournamentItemRepository.findById(tournamentItemId)
+            tournamentItemRepository.findById(query.tournamentItemId)
                 ?: throw TournamentException.notFoundTournamentItem()
         if (tournamentItem.tournamentId != tournament.getId()) throw TournamentException.notFoundTournamentItem()
         val card = itemCardService.cardOf(tournamentItem.cardQuery(tournament))
@@ -574,26 +564,20 @@ class TournamentService(
             discountRate = card.display?.discountRate,
             currency = card.display?.currency,
             status = card.status,
-            memo = itemId?.let { wishMemoOf(it, userId) },
+            memo = itemId?.let { wishMemoOf(it, query.userId) },
         )
     }
 
     @Transactional(readOnly = true)
-    fun getTournaments(
-        userId: UUID,
-        statuses: List<TournamentStatus>?,
-        playType: TournamentPlayType?,
-        ownedOnly: Boolean,
-        limit: Int?,
-    ): List<TournamentSummaryResult> {
-        limit?.let { if (it < 1) throw TournamentException.invalidLimit() }
+    fun getTournaments(query: GetTournamentsQuery): List<TournamentSummaryResult> {
+        query.limit?.let { if (it < 1) throw TournamentException.invalidLimit() }
 
         // 가시성 필터·playType·최근순·limit 을 쿼리가 끝낸다. 가시성·상태는 전역 status 가 아니라 내 참여 행 status 로
         // 판정한다(#882·#1027) — 방장이 완료해도 아직 안 끝낸 참여자에게는 진행중으로 보인다.
         // ownedOnly=true(홈)는 참여 갈래를 꺼 "내가 owner 인 것" 만 노출한다. status 와는 AND 로 걸린다.
         // playType 은 파생 상태라 앱에서 거르면 limit 이 먼저 걸려 요구한 개수보다 적게 나온다 (쿼리에서 함께 판정).
         // 참가자·썸네일은 남은 토너먼트에 대해서만 읽는다 (홈 카드 limit=3 이 내 전체 이력을 선로드하지 않게).
-        val limited = tournamentRepository.findVisibleByUserId(userId, statuses, playType, ownedOnly, limit)
+        val limited = tournamentRepository.findVisibleByUserId(query.userId, query.statuses, query.playType, query.ownedOnly, query.limit)
         if (limited.isEmpty()) return emptyList()
 
         val tournamentUsers = tournamentUserRepository.findByTournamentIds(limited.map { it.getId() })
@@ -631,7 +615,7 @@ class TournamentService(
         // 방장이 완료해도 아직 안 끝낸 멤버에겐 IN_PROGRESS, 내가 완료했으면 COMPLETED. 쿼리의 tu.status 필터와 동일 기준.
         val myStatusByTournamentId =
             tournamentUsers
-                .filter { it.userId == userId }
+                .filter { it.userId == query.userId }
                 .associate { it.tournamentId to it.status }
 
         return limited.map { tournament ->
@@ -670,10 +654,7 @@ class TournamentService(
     }
 
     @Transactional
-    fun recordMatch(
-        userId: UUID,
-        command: RecordMatch,
-    ): RecordMatchResult {
+    fun recordMatch(command: RecordMatchCommand): RecordMatchResult {
         val requested =
             tournamentRepository.findTournamentByIdForUpdate(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
@@ -685,7 +666,7 @@ class TournamentService(
         // 가장 흔한 재시도(결승 응답을 못 받고 재전송)만 멱등에서 빠진다.
         // #1027: 멤버·게스트도 자기 ROOT 참여 행으로 플레이하므로 "오너만" 가드는 사라졌다.
         val tournamentUser =
-            tournamentUserRepository.findByTournamentIdAndUserId(rootId, userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(rootId, command.userId)
                 ?: throw TournamentException.forbiddenTournament()
         if (command.selectedTournamentItemId != command.firstTournamentItemId &&
             command.selectedTournamentItemId != command.secondTournamentItemId
@@ -734,7 +715,7 @@ class TournamentService(
                                 histories,
                                 computeGroupFlags(tournament),
                                 tournamentUser.getId() == tournament.ownerTournamentUserId,
-                                canAddItemForTournament(tournament, userId),
+                                canAddItemForTournament(tournament, command.userId),
                             ),
                     )
                 }
@@ -802,9 +783,9 @@ class TournamentService(
         // 완료 알림 발행(#473). 주최자 본인 완료 → 참여자에게 "결과 나왔어요"(ResultReady),
         // 멤버·게스트 완료 → ROOT 주최자에게 "완료했어요"(Completed). 이벤트는 항상 ROOT id 를 싣는다.
         if (isOwner) {
-            eventPublisher.publishEvent(TournamentResultReady(rootTournamentId = rootId, actorId = userId))
+            eventPublisher.publishEvent(TournamentResultReady(rootTournamentId = rootId, actorId = command.userId))
         } else {
-            eventPublisher.publishEvent(TournamentCompleted(rootTournamentId = rootId, actorId = userId))
+            eventPublisher.publishEvent(TournamentCompleted(rootTournamentId = rootId, actorId = command.userId))
         }
 
         return RecordMatchResult(
@@ -815,7 +796,7 @@ class TournamentService(
                     histories + newHistory,
                     computeGroupFlags(tournament),
                     isOwner,
-                    canAddItemForTournament(tournament, userId),
+                    canAddItemForTournament(tournament, command.userId),
                 ),
         )
     }
@@ -895,16 +876,13 @@ class TournamentService(
     }
 
     @Transactional
-    fun deleteTournament(
-        userId: UUID,
-        tournamentId: Long,
-    ) {
+    fun deleteTournament(command: DeleteTournamentCommand) {
         val requested =
-            tournamentRepository.findTournamentByIdForUpdate(tournamentId)
+            tournamentRepository.findTournamentByIdForUpdate(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         val tournament = rootForUpdate(requested)
         val tournamentUser =
-            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), command.userId)
                 ?: throw TournamentException.forbiddenTournament()
         if (tournamentUser.getId() != tournament.ownerTournamentUserId) throw TournamentException.forbiddenTournament()
         // #1027: 삭제 가부는 전역 status 가 아니라 주최자 참여 행 status 로 판정한다(주최자가 자기 판을 어디까지 했나).
@@ -919,48 +897,41 @@ class TournamentService(
             TournamentStatus.COMPLETED -> {
                 // 주최자가 자기 판을 완료한 뒤 삭제: 주최자 TU 만 제거하고 플레이 링크를 무효화한다.
                 // 토너먼트·히스토리·다른 참여자 행은 유지되어 그들이 계속 접근 가능하고 그룹 결과에서도 주최자 내역이 보존된다.
-                tournamentUserRepository.softDeleteByTournamentIdAndUserId(tournament.getId(), userId)
+                tournamentUserRepository.softDeleteByTournamentIdAndUserId(tournament.getId(), command.userId)
                 tournament.expirePlayLink()
             }
         }
     }
 
     @Transactional
-    fun updateInviteExpiry(
-        userId: UUID,
-        tournamentId: Long,
-        newExpiresAt: LocalDateTime,
-    ): LocalDateTime {
+    fun updateInviteExpiry(command: UpdateInviteExpiryCommand): LocalDateTime {
         val now = LocalDateTime.now()
-        require(!newExpiresAt.isAfter(now.plusHours(24))) { "초대 마감 시각은 24시간 이내여야 합니다" }
+        require(!command.newExpiresAt.isAfter(now.plusHours(24))) { "초대 마감 시각은 24시간 이내여야 합니다" }
         val tournament =
-            tournamentRepository.findTournamentByIdForUpdate(tournamentId)
+            tournamentRepository.findTournamentByIdForUpdate(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         val tournamentUser =
-            tournamentUserRepository.findByTournamentIdAndUserId(tournamentId, userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(command.tournamentId, command.userId)
                 ?: throw TournamentException.forbiddenTournament()
         if (tournamentUser.getId() != tournament.ownerTournamentUserId) throw TournamentException.forbiddenTournament()
         if (!tournament.isPending()) throw TournamentException.notPendingTournament()
-        tournament.updateInviteExpiry(newExpiresAt)
-        return newExpiresAt
+        tournament.updateInviteExpiry(command.newExpiresAt)
+        return command.newExpiresAt
     }
 
     // userId 는 optional — preview 는 permitAll 이라 미인증(토큰 없음)이면 null 로 들어온다.
     // 토큰이 있으면 그 유저의 참여 여부(joined)를 계산하고, 없으면 알 수 없으므로 false.
     @Transactional(readOnly = true)
-    fun getInvitePreview(
-        tournamentId: Long,
-        userId: UUID?,
-    ): TournamentInvitePreviewResult {
+    fun getInvitePreview(query: GetInvitePreviewQuery): TournamentInvitePreviewResult {
         val tournament =
-            tournamentRepository.findTournamentById(tournamentId)
+            tournamentRepository.findTournamentById(query.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         tournament.checkJoinable(null)
-        val itemCount = tournamentItemRepository.countByTournamentId(tournamentId)
-        val participantCount = tournamentUserRepository.countByTournamentId(tournamentId)
-        val joined = userId?.let { tournamentUserRepository.existsByTournamentIdAndUserId(tournamentId, it) } ?: false
+        val itemCount = tournamentItemRepository.countByTournamentId(query.tournamentId)
+        val participantCount = tournamentUserRepository.countByTournamentId(query.tournamentId)
+        val joined = query.userId?.let { tournamentUserRepository.existsByTournamentIdAndUserId(query.tournamentId, it) } ?: false
         return TournamentInvitePreviewResult(
-            tournamentId = tournamentId,
+            tournamentId = query.tournamentId,
             tournamentName = tournament.name,
             itemCount = itemCount,
             participantCount = participantCount,
@@ -969,12 +940,9 @@ class TournamentService(
     }
 
     @Transactional(readOnly = true)
-    fun getInvitePreviewByCode(
-        code: String,
-        userId: UUID?,
-    ): TournamentInvitePreviewResult {
+    fun getInvitePreviewByCode(query: GetInvitePreviewByCodeQuery): TournamentInvitePreviewResult {
         val tournament =
-            tournamentRepository.findTournamentByInviteCode(code)
+            tournamentRepository.findTournamentByInviteCode(query.code)
                 ?: throw TournamentException.invalidInviteCode()
         // 코드 하나가 상태에 따라 다른 문을 연다(#1013). 대기실이면 합류, 주최자가 완주했으면 플레이
         // 생성이다. 그래서 미리보기도 상태별로 게이트가 갈린다 - 예전엔 checkJoinable(null) 하나라
@@ -990,7 +958,7 @@ class TournamentService(
         val itemCount = tournamentItemRepository.countByTournamentId(tournament.getId())
         val participantCount = tournamentUserRepository.countByTournamentId(tournament.getId())
         val joined =
-            userId?.let { tournamentUserRepository.existsByTournamentIdAndUserId(tournament.getId(), it) } ?: false
+            query.userId?.let { tournamentUserRepository.existsByTournamentIdAndUserId(tournament.getId(), it) } ?: false
         return TournamentInvitePreviewResult(
             tournamentId = tournament.getId(),
             tournamentName = tournament.name,
@@ -1001,16 +969,13 @@ class TournamentService(
     }
 
     @Transactional
-    fun createPlayLink(
-        userId: UUID,
-        tournamentId: Long,
-    ): LocalDateTime {
+    fun createPlayLink(command: CreatePlayLinkCommand): LocalDateTime {
         val requested =
-            tournamentRepository.findTournamentByIdForUpdate(tournamentId)
+            tournamentRepository.findTournamentByIdForUpdate(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         val tournament = rootForUpdate(requested)
         val tournamentUser =
-            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(tournament.getId(), command.userId)
                 ?: throw TournamentException.forbiddenTournament()
         if (tournamentUser.getId() != tournament.ownerTournamentUserId) throw TournamentException.forbiddenTournament()
         // #1027: "완료" 는 전역 status 가 아니라 주최자 참여 행으로 판정한다 — 주최자가 자기 판을 완주해야 공유 가능.
@@ -1052,24 +1017,21 @@ class TournamentService(
     // #1027: 클론을 만들지 않고 ROOT 에 참여 행을 붙인다(get-or-create). 반환 id 는 항상 ROOT — 이후 start·플레이는
     // 그 ROOT id 로 진행된다. 이미 참여 중이면(멤버·재진입 게스트) 그 ROOT id 를 그대로 돌려 "이어서 진행하기".
     @Transactional
-    fun createFromPlayLink(
-        userId: UUID,
-        sourceTournamentId: Long,
-    ): Long {
+    fun createFromPlayLink(command: CreateFromPlayLinkCommand): Long {
         val requested =
-            tournamentRepository.findTournamentByIdForUpdate(sourceTournamentId)
+            tournamentRepository.findTournamentByIdForUpdate(command.sourceTournamentId)
                 ?: throw TournamentException.notFoundTournament()
         // 방어적: 클론 id 로 와도 ROOT 로 해소한다(플레이링크는 원래 ROOT/source id 를 쓴다).
         val root = rootForUpdate(requested)
 
         // 이미 참여 행이 있으면(초대 멤버·재진입 게스트) 그 ROOT id 로 이어서 진행한다. 링크 만료와 무관하게 돌려준다.
-        tournamentUserRepository.findByTournamentIdAndUserId(root.getId(), userId)?.let { return root.getId() }
+        tournamentUserRepository.findByTournamentIdAndUserId(root.getId(), command.userId)?.let { return root.getId() }
 
         // 신규 참여 생성 경로에서만 플레이링크 유효성을 검증한다.
         root.playLinkExpiresAt ?: throw TournamentException.playLinkNotCreated()
         if (!root.isPlayLinkValid()) throw TournamentException.playLinkExpired()
 
-        return joinAsPlayer(root.getId(), userId)
+        return joinAsPlayer(root.getId(), command.userId)
     }
 
     // 완료된 토너먼트에 **코드로** 입장한다(#1013).
@@ -1082,18 +1044,15 @@ class TournamentService(
     // create 와 달리 회원 게이트를 두지 않는다 - 여기서 만들어지는 것은 참여 행이고, 참여자는
     // 아이템 추가가 막혀 있어 추출·LLM 비용을 만들 수 없다(링크 경로와 같은 판단).
     @Transactional
-    fun createFromPlayCode(
-        userId: UUID,
-        code: String,
-    ): Long {
+    fun createFromPlayCode(command: CreateFromPlayCodeCommand): Long {
         val tournament =
-            tournamentRepository.findTournamentByInviteCode(code)
+            tournamentRepository.findTournamentByInviteCode(command.code)
                 ?: throw TournamentException.invalidInviteCode()
         val root = tournamentRepository.findTournamentByIdForUpdate(tournament.getId())
             ?: throw TournamentException.notFoundTournament()
 
         // 이미 참여 행이 있으면 그대로 이어서 진행한다. 링크 경로와 같은 재진입 동작이다.
-        tournamentUserRepository.findByTournamentIdAndUserId(root.getId(), userId)?.let { return root.getId() }
+        tournamentUserRepository.findByTournamentIdAndUserId(root.getId(), command.userId)?.let { return root.getId() }
 
         // 상태가 게이트를 정한다. 아직 공유할 단계가 아니면 초대 합류 경로(join)를 쓰라는 뜻으로
         // 막는다 - 그쪽은 정원·중복 검사와 발행 이벤트가 다르다.
@@ -1106,7 +1065,7 @@ class TournamentService(
         root.playLinkExpiresAt ?: throw TournamentException.playLinkNotCreated()
         if (!root.isPlayLinkValid()) throw TournamentException.playLinkExpired()
 
-        return joinAsPlayer(root.getId(), userId)
+        return joinAsPlayer(root.getId(), command.userId)
     }
 
     // 주최자가 자기 판을 완주했는지 — 곧 "공유 가능한 상태인지" 다.
@@ -1142,12 +1101,9 @@ class TournamentService(
     }
 
     @Transactional(readOnly = true)
-    fun getGroupResult(
-        userId: UUID,
-        tournamentId: Long,
-    ): GroupResult {
+    fun getGroupResult(query: GetGroupResultQuery): GroupResult {
         val requested =
-            tournamentRepository.findTournamentById(tournamentId)
+            tournamentRepository.findTournamentById(query.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         // 클론 id 로 와도 ROOT 로 해소한다(#1027). 클라이언트는 sourceTournamentId ?? URL_id 로 호출하는데,
         // Phase 3 이후 sourceTournamentId 가 null 이라 URL_id(클론일 수 있음)로 올 수 있어 여기서 흡수한다.
@@ -1156,7 +1112,7 @@ class TournamentService(
 
         // 참여자만 조회 가능(주최자·멤버·게스트 모두 ROOT 참여 행 보유). 삭제한 주최자는 활성 행이 없어 여기서 막힌다.
         val requesterTU =
-            tournamentUserRepository.findByTournamentIdAndUserId(rootId, userId)
+            tournamentUserRepository.findByTournamentIdAndUserId(rootId, query.userId)
                 ?: throw TournamentException.forbiddenTournament()
 
         // Progressive gate: 본인 판이 완료됐고 전체 완료 인원 ≥2 일 때만 조회 가능. 완료자는 completedAt 기준
@@ -1260,46 +1216,42 @@ class TournamentService(
         // 애초에 물음표 값을 내려야, 응답을 직접 뜯어봐도 남이 누구인지 알 수 없다.
         // 판정을 `== MEMBER` 로 두어(부정형이 아니라) identity 종류가 늘어도 기본이 "가린다" 쪽에 남게 한다.
         // users 행 없는 인증 유저(requireMember 가 허용하는 레거시 창)도 회원임을 증명하지 못하므로 마스킹 대상이다.
-        val requesterIsMember = userById[userId]?.identityType == IdentityType.MEMBER
+        val requesterIsMember = userById[query.userId]?.identityType == IdentityType.MEMBER
         if (requesterIsMember) return result
-        return result.maskedFor(userId, defaultProfileImages.masked())
+        return result.maskedFor(query.userId, defaultProfileImages.masked())
     }
 
     @Transactional
-    fun deleteItem(
-        userId: UUID,
-        tournamentId: Long,
-        tournamentItemId: Long,
-    ) {
+    fun deleteItem(command: DeleteTournamentItemCommand) {
         val tournament =
-            tournamentRepository.findTournamentById(tournamentId)
+            tournamentRepository.findTournamentById(command.tournamentId)
                 ?: throw TournamentException.notFoundTournament()
         tournament.checkItemsModifiable(meterRegistry)
         val tournamentItem =
-            tournamentItemRepository.findById(tournamentItemId)
+            tournamentItemRepository.findById(command.tournamentItemId)
                 ?: throw TournamentException.notFoundTournamentItem()
-        if (tournamentItem.tournamentId != tournamentId) throw TournamentException.notFoundTournamentItem()
+        if (tournamentItem.tournamentId != command.tournamentId) throw TournamentException.notFoundTournamentItem()
 
-        val isItemAdder = tournamentItem.userId == userId
+        val isItemAdder = tournamentItem.userId == command.userId
         if (!isItemAdder) {
             val isTournamentOwner =
                 tournamentUserRepository
-                    .findByTournamentIdAndUserId(tournamentId, userId)
+                    .findByTournamentIdAndUserId(command.tournamentId, command.userId)
                     ?.getId() == tournament.ownerTournamentUserId
             if (!isTournamentOwner) throw TournamentException.forbiddenTournament()
         }
 
-        val deleted = tournamentItemRepository.softDeleteIfPending(tournamentItemId, tournamentId)
+        val deleted = tournamentItemRepository.softDeleteIfPending(command.tournamentItemId, command.tournamentId)
         if (deleted == 0) throw TournamentException.notPendingTournament()
 
         // 삭제로 출전 목록이 바뀌었음을 다른 참가자에게 알린다(폴링 대체) — 추가(TournamentItemAdded)와 대칭.
         // tournament_item 은 방금 soft delete 돼 핸들러가 역조회로 못 닿아 보이던 버전을 실어 상품명을 읽게 한다
         eventPublisher.publishEvent(
             TournamentItemDeleted(
-                tournamentId = tournamentId,
-                tournamentItemId = tournamentItemId,
+                tournamentId = command.tournamentId,
+                tournamentItemId = command.tournamentItemId,
                 snapshotId = itemCardService.cardOf(tournamentItem.cardQuery(tournament)).display?.getId(),
-                actorId = userId,
+                actorId = command.userId,
             ),
         )
     }

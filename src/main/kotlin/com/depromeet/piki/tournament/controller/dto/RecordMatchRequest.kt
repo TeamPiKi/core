@@ -1,6 +1,7 @@
 package com.depromeet.piki.tournament.controller.dto
 
-import com.depromeet.piki.tournament.service.dto.RecordMatch
+import com.depromeet.piki.tournament.service.dto.RecordMatchCommand
+import java.util.UUID
 
 data class RecordMatchRequest(
     val currentRound: Int,
@@ -8,8 +9,12 @@ data class RecordMatchRequest(
     val secondTournamentItemId: Long,
     val selectedTournamentItemId: Long,
 ) {
-    fun toRecordMatch(tournamentId: Long): RecordMatch =
-        RecordMatch(
+    fun toCommand(
+        userId: UUID,
+        tournamentId: Long,
+    ): RecordMatchCommand =
+        RecordMatchCommand(
+            userId = userId,
             tournamentId = tournamentId,
             currentRound = currentRound,
             firstTournamentItemId = firstTournamentItemId,

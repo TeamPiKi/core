@@ -1,6 +1,8 @@
 package com.depromeet.piki.tournament.service.dto
 
-data class AddTournamentItemsFromWish(
+import java.util.UUID
+
+data class GetGroupResultQuery(
+    val userId: UUID,
     val tournamentId: Long,
-    val itemIds: List<Long>,
 )

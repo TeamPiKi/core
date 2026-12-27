@@ -21,6 +21,15 @@ import com.depromeet.piki.tournament.domain.TournamentPlayType
 import com.depromeet.piki.tournament.domain.TournamentStatus
 import com.depromeet.piki.tournament.service.TournamentInviteService
 import com.depromeet.piki.tournament.service.TournamentService
+import com.depromeet.piki.tournament.service.dto.CreateFromPlayLinkCommand
+import com.depromeet.piki.tournament.service.dto.CreatePlayLinkCommand
+import com.depromeet.piki.tournament.service.dto.DeleteTournamentCommand
+import com.depromeet.piki.tournament.service.dto.GetGroupResultQuery
+import com.depromeet.piki.tournament.service.dto.GetInvitePreviewByCodeQuery
+import com.depromeet.piki.tournament.service.dto.GetInvitePreviewQuery
+import com.depromeet.piki.tournament.service.dto.GetTournamentQuery
+import com.depromeet.piki.tournament.service.dto.GetTournamentsQuery
+import com.depromeet.piki.tournament.service.dto.StartTournamentCommand
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -52,7 +61,8 @@ class TournamentController(
         @RequestParam(required = false, defaultValue = "false") ownedOnly: Boolean,
         @RequestParam(required = false) limit: Int?,
     ): ApiResponseBody<List<TournamentSummaryResponse>> {
-        val summaries = tournamentService.getTournaments(userId, status, playType, ownedOnly, limit)
+        val query = GetTournamentsQuery(userId = userId, statuses = status, playType = playType, ownedOnly = ownedOnly, limit = limit)
+        val summaries = tournamentService.getTournaments(query)
         return ApiResponseBody.ok(summaries.map(TournamentSummaryResponse::from))
     }
 
@@ -61,7 +71,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable tournamentId: Long,
     ): ApiResponseBody<TournamentDetailResponse> {
-        val detail = tournamentService.getTournamentById(tournamentId, userId)
+        val detail = tournamentService.getTournamentById(GetTournamentQuery(userId = userId, tournamentId = tournamentId))
         return ApiResponseBody.ok(TournamentDetailResponse.from(detail))
     }
 
@@ -71,7 +81,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID?,
         @PathVariable tournamentId: Long,
     ): ApiResponseBody<TournamentInvitePreviewResponse> {
-        val preview = tournamentService.getInvitePreview(tournamentId, userId)
+        val preview = tournamentService.getInvitePreview(GetInvitePreviewQuery(tournamentId = tournamentId, userId = userId))
         return ApiResponseBody.ok(TournamentInvitePreviewResponse.from(preview))
     }
 
@@ -80,7 +90,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID?,
         @RequestParam code: String,
     ): ApiResponseBody<TournamentInvitePreviewResponse> {
-        val preview = tournamentService.getInvitePreviewByCode(code, userId)
+        val preview = tournamentService.getInvitePreviewByCode(GetInvitePreviewByCodeQuery(code = code, userId = userId))
         return ApiResponseBody.ok(TournamentInvitePreviewResponse.from(preview))
     }
 
@@ -97,7 +107,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable tournamentId: Long,
     ): ApiResponseBody<GroupResultResponse> {
-        val result = tournamentService.getGroupResult(userId, tournamentId)
+        val result = tournamentService.getGroupResult(GetGroupResultQuery(userId = userId, tournamentId = tournamentId))
         return ApiResponseBody.ok(GroupResultResponse.from(result))
     }
 
@@ -107,7 +117,7 @@ class TournamentController(
         @PathVariable tournamentId: Long,
         @Valid @RequestBody request: UpdateTournamentNicknameRequest,
     ): ApiResponseBody<Unit> {
-        tournamentService.updateNickname(userId, tournamentId, request.nickname)
+        tournamentService.updateNickname(request.toCommand(userId, tournamentId))
         return ApiResponseBody.ok()
     }
 
@@ -117,7 +127,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: CreateTournamentRequest,
     ): ApiResponseBody<CreateTournamentResponse> {
-        val result = tournamentService.create(userId, request.toCreateTournament())
+        val result = tournamentService.create(request.toCommand(userId))
         return ApiResponseBody.created(CreateTournamentResponse.from(result))
     }
 
@@ -126,7 +136,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable tournamentId: Long,
     ): ApiResponseBody<TournamentStartResponse> {
-        val result = tournamentService.start(userId, tournamentId)
+        val result = tournamentService.start(StartTournamentCommand(userId = userId, tournamentId = tournamentId))
         return ApiResponseBody.ok(TournamentStartResponse.from(result))
     }
 
@@ -136,7 +146,7 @@ class TournamentController(
         @PathVariable tournamentId: Long,
         @Valid @RequestBody request: JoinTournamentRequest,
     ): ApiResponseBody<Unit> {
-        tournamentInviteService.join(userId, tournamentId, request.inviteCode)
+        tournamentInviteService.join(request.toCommand(userId, tournamentId))
         return ApiResponseBody.ok()
     }
 
@@ -146,7 +156,7 @@ class TournamentController(
         @PathVariable tournamentId: Long,
         @Valid @RequestBody request: JoinTournamentAsGuestRequest,
     ): ApiResponseBody<JoinTournamentAsGuestResponse> {
-        val result = tournamentInviteService.joinAsGuest(tournamentId, request.inviteCode, request.nickname)
+        val result = tournamentInviteService.joinAsGuest(request.toCommand(tournamentId))
         return ApiResponseBody.created(JoinTournamentAsGuestResponse.from(result))
     }
 
@@ -156,7 +166,7 @@ class TournamentController(
         @PathVariable tournamentId: Long,
         @Valid @RequestBody request: RecordMatchRequest,
     ): ApiResponseBody<RecordMatchResponse> {
-        val result = tournamentService.recordMatch(userId, request.toRecordMatch(tournamentId))
+        val result = tournamentService.recordMatch(request.toCommand(userId, tournamentId))
         return ApiResponseBody.ok(RecordMatchResponse.from(result))
     }
 
@@ -165,7 +175,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable tournamentId: Long,
     ): ApiResponseBody<LocalDateTime> {
-        val expiresAt = tournamentService.createPlayLink(userId, tournamentId)
+        val expiresAt = tournamentService.createPlayLink(CreatePlayLinkCommand(userId = userId, tournamentId = tournamentId))
         return ApiResponseBody.ok(expiresAt)
     }
 
@@ -175,7 +185,7 @@ class TournamentController(
         @PathVariable sourceTournamentId: Long,
     ): ApiResponseBody<Long> {
         // idempotent get-or-create: 신규 참여·기존 참여 이어하기 모두 200. 항상 "생성"이 아니므로 201 을 쓰지 않는다.
-        val tournamentId = tournamentService.createFromPlayLink(userId, sourceTournamentId)
+        val tournamentId = tournamentService.createFromPlayLink(CreateFromPlayLinkCommand(userId = userId, sourceTournamentId = sourceTournamentId))
         return ApiResponseBody.ok(tournamentId)
     }
 
@@ -186,7 +196,7 @@ class TournamentController(
         @Valid @RequestBody request: CreateFromPlayCodeRequest,
     ): ApiResponseBody<Long> {
         // from-play-link 와 같은 idempotent get-or-create 라 201 이 아니라 200 이다.
-        val tournamentId = tournamentService.createFromPlayCode(userId, request.code)
+        val tournamentId = tournamentService.createFromPlayCode(request.toCommand(userId))
         return ApiResponseBody.ok(tournamentId)
     }
 
@@ -196,7 +206,7 @@ class TournamentController(
         @PathVariable tournamentId: Long,
         @Valid @RequestBody request: UpdateInviteDurationRequest,
     ): ApiResponseBody<LocalDateTime> {
-        val newExpiresAt = tournamentService.updateInviteExpiry(userId, tournamentId, request.newExpiresAt)
+        val newExpiresAt = tournamentService.updateInviteExpiry(request.toCommand(userId, tournamentId))
         return ApiResponseBody.ok(newExpiresAt)
     }
 
@@ -205,7 +215,7 @@ class TournamentController(
         @AuthenticationPrincipal userId: UUID,
         @PathVariable tournamentId: Long,
     ): ApiResponseBody<Unit> {
-        tournamentService.deleteTournament(userId, tournamentId)
+        tournamentService.deleteTournament(DeleteTournamentCommand(userId = userId, tournamentId = tournamentId))
         return ApiResponseBody.ok()
     }
 }

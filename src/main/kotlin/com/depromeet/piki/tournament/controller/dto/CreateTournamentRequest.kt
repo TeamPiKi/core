@@ -2,10 +2,11 @@ package com.depromeet.piki.tournament.controller.dto
 
 import com.depromeet.piki.tournament.service.TOURNAMENT_INVITE_DEFAULT_DURATION_MINUTES
 import com.depromeet.piki.tournament.service.TOURNAMENT_INVITE_MAX_DURATION_MINUTES
-import com.depromeet.piki.tournament.service.dto.CreateTournament
+import com.depromeet.piki.tournament.service.dto.CreateTournamentCommand
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import java.util.UUID
 
 data class CreateTournamentRequest(
     @field:NotBlank(message = NAME_BLANK_MESSAGE)
@@ -14,8 +15,9 @@ data class CreateTournamentRequest(
     @field:Max(value = TOURNAMENT_INVITE_MAX_DURATION_MINUTES, message = INVITE_DURATION_MAX_MESSAGE)
     val inviteDurationMinutes: Long? = null,
 ) {
-    fun toCreateTournament(): CreateTournament =
-        CreateTournament(
+    fun toCommand(userId: UUID): CreateTournamentCommand =
+        CreateTournamentCommand(
+            userId = userId,
             name = name,
             inviteDurationMinutes = inviteDurationMinutes ?: TOURNAMENT_INVITE_DEFAULT_DURATION_MINUTES,
         )
