@@ -6,7 +6,7 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.routing.DbDomainAccessPolicy
 import com.depromeet.piki.product.routing.DomainAccess
 import com.depromeet.piki.product.routing.DomainAccessPolicyEntity
-import com.depromeet.piki.product.routing.DomainAccessPolicyJpaRepository
+import com.depromeet.piki.product.routing.DomainAccessPolicyRepository
 import com.depromeet.piki.product.service.remote.ExtractionPolicyPublisher
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
@@ -23,7 +23,7 @@ import java.time.LocalDateTime
 @Service
 @ConditionalOnAdminEnabled
 class AdminExtractionPolicyService(
-    private val policyRepository: DomainAccessPolicyJpaRepository,
+    private val policyRepository: DomainAccessPolicyRepository,
     private val accessPolicy: DbDomainAccessPolicy,
     private val auditService: AdminAuditService,
     private val policyPublisher: ExtractionPolicyPublisher,
@@ -47,10 +47,8 @@ class AdminExtractionPolicyService(
 
     @Transactional(readOnly = true)
     fun find(rawDomain: String): ExtractionPolicyView =
-        policyRepository
-            .findById(normalize(rawDomain))
-            .orElseThrow { IllegalArgumentException("정책이 없는 도메인입니다: $rawDomain") }
-            .toView()
+        policyRepository.findByDomain(normalize(rawDomain))?.toView()
+            ?: throw IllegalArgumentException("정책이 없는 도메인입니다: $rawDomain")
 
     private fun DomainAccessPolicyEntity.toView() =
         ExtractionPolicyView(
@@ -78,7 +76,7 @@ class AdminExtractionPolicyService(
         val trimmedPermissionRef = permissionRef?.trim()?.ifBlank { null }
         validateLengths(domain, trimmedReason, trimmedPermissionRef)
         validatePermission(access, trimmedPermissionRef)
-        val replaced = policyRepository.existsById(domain)
+        val replaced = policyRepository.existsByDomain(domain)
         try {
             policyRepository.saveAndFlush(
                 DomainAccessPolicyEntity(
@@ -109,7 +107,7 @@ class AdminExtractionPolicyService(
         clientIp: String?,
     ) {
         val domain = normalize(rawDomain)
-        val entity = policyRepository.findById(domain).orElseThrow { IllegalArgumentException("정책이 없는 도메인입니다: $domain") }
+        val entity = policyRepository.findByDomain(domain) ?: throw IllegalArgumentException("정책이 없는 도메인입니다: $domain")
         policyRepository.delete(entity)
         auditService.record(actor, AdminAuditAction.EXTRACTION_POLICY_UPDATE, "$domain → ${entity.access} 삭제", clientIp)
         reloadAfterCommit()

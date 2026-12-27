@@ -4,7 +4,6 @@ import com.depromeet.piki.common.domain.LongBaseEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
-import org.springframework.data.jpa.repository.JpaRepository
 import java.time.LocalDateTime
 
 // 몰별 규칙 없이 공통 규칙으로 읽히는 것을 사람이 확인한 도메인. 추출 경로는 이 표를 읽지 않는다.
@@ -87,8 +86,4 @@ class CommonRuleDomainEntity(
         const val PRODUCT_NAME_MAX_LENGTH = 500
         const val MEMO_MAX_LENGTH = 200
     }
-}
-
-interface CommonRuleDomainJpaRepository : JpaRepository<CommonRuleDomainEntity, Long> {
-    fun findByDomain(domain: String): CommonRuleDomainEntity?
 }

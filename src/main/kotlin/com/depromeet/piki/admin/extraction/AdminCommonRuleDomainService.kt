@@ -5,9 +5,9 @@ import com.depromeet.piki.admin.audit.AdminAuditService
 import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.rule.CommonRuleDomainEntity
-import com.depromeet.piki.product.rule.CommonRuleDomainJpaRepository
-import com.depromeet.piki.product.rule.ExtractionRuleJpaRepository
+import com.depromeet.piki.product.rule.CommonRuleDomainRepository
 import com.depromeet.piki.product.rule.ExtractionRuleJson
+import com.depromeet.piki.product.rule.ExtractionRuleRepository
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbe
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbeResult
 import org.springframework.dao.DataIntegrityViolationException
@@ -21,8 +21,8 @@ import java.util.HexFormat
 @Service
 @ConditionalOnAdminEnabled
 class AdminCommonRuleDomainService(
-    private val repository: CommonRuleDomainJpaRepository,
-    private val ruleRepository: ExtractionRuleJpaRepository,
+    private val repository: CommonRuleDomainRepository,
+    private val ruleRepository: ExtractionRuleRepository,
     private val probe: ExtractionRuleProbe,
     private val auditService: AdminAuditService,
 ) {
@@ -83,7 +83,7 @@ class AdminCommonRuleDomainService(
         actor: String,
         clientIp: String?,
     ) {
-        val entity = repository.findById(id).orElseThrow { IllegalArgumentException("없는 항목입니다.") }
+        val entity = repository.findById(id) ?: throw IllegalArgumentException("없는 항목입니다.")
         repository.delete(entity)
         auditService.record(actor, AdminAuditAction.EXTRACTION_RULE_UPDATE, "공통 규칙 처리 ${entity.domain} 삭제", clientIp)
     }

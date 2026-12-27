@@ -11,8 +11,8 @@ import tools.jackson.databind.node.ObjectNode
 // 값은 DB 만으로 정해진다(같은 DB 면 어느 인스턴스가 만들어도 같은 문자열). 그래서 대조가 문자열 비교 하나로 끝난다.
 @Component
 class ExtractionRuleSnapshot(
-    private val ruleRepository: ExtractionRuleJpaRepository,
-    private val revisionRepository: ExtractionRuleRevisionJpaRepository,
+    private val ruleRepository: ExtractionRuleRepository,
+    private val revisionRepository: ExtractionRuleRevisionRepository,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 

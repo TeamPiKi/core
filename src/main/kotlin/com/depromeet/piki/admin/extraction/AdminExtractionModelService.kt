@@ -6,8 +6,8 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.domain.ParseInputType
 import com.depromeet.piki.product.service.remote.DbExtractionModelSettings
 import com.depromeet.piki.product.service.remote.ExtractionModelEntity
-import com.depromeet.piki.product.service.remote.ExtractionModelJpaRepository
 import com.depromeet.piki.product.service.remote.ExtractionModelProbe
+import com.depromeet.piki.product.service.remote.ExtractionModelRepository
 import com.depromeet.piki.product.service.remote.ExtractionPolicyPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -85,7 +85,7 @@ class AdminExtractionModelService(
 @Service
 @ConditionalOnAdminEnabled
 class ExtractionModelWriter(
-    private val repository: ExtractionModelJpaRepository,
+    private val repository: ExtractionModelRepository,
     private val settings: DbExtractionModelSettings,
     private val auditService: AdminAuditService,
     private val policyPublisher: ExtractionPolicyPublisher,
@@ -99,7 +99,7 @@ class ExtractionModelWriter(
         actor: String,
         clientIp: String?,
     ) {
-        val previous = repository.findById(target.name).map { it.model }.orElse(null)
+        val previous = repository.findByTarget(target.name)?.model
         repository.save(ExtractionModelEntity(target = target.name, model = model))
         auditService.record(
             actor,
@@ -116,7 +116,7 @@ class ExtractionModelWriter(
         actor: String,
         clientIp: String?,
     ) {
-        val entity = repository.findById(target.name).orElseThrow { IllegalArgumentException("지정된 모델이 없습니다.") }
+        val entity = repository.findByTarget(target.name) ?: throw IllegalArgumentException("지정된 모델이 없습니다.")
         repository.delete(entity)
         auditService.record(
             actor,

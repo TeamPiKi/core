@@ -6,7 +6,7 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.product.source.DbSourcePlatformResolver
 import com.depromeet.piki.product.source.SourcePlatformDefaults
 import com.depromeet.piki.product.source.SourcePlatformEntity
-import com.depromeet.piki.product.source.SourcePlatformJpaRepository
+import com.depromeet.piki.product.source.SourcePlatformRepository
 import com.depromeet.piki.product.source.notRegistered
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
@@ -22,7 +22,7 @@ import java.time.LocalDateTime
 @Service
 @ConditionalOnAdminEnabled
 class AdminSourcePlatformService(
-    private val sourcePlatformRepository: SourcePlatformJpaRepository,
+    private val sourcePlatformRepository: SourcePlatformRepository,
     private val sourcePlatformResolver: DbSourcePlatformResolver,
     private val auditService: AdminAuditService,
 ) {
@@ -42,10 +42,8 @@ class AdminSourcePlatformService(
 
     @Transactional(readOnly = true)
     fun find(rawDomain: String): SourcePlatformView =
-        sourcePlatformRepository
-            .findById(normalize(rawDomain))
-            .orElseThrow { IllegalArgumentException("등록된 표시명이 없는 도메인입니다: $rawDomain") }
-            .toView()
+        sourcePlatformRepository.findByDomain(normalize(rawDomain))?.toView()
+            ?: throw IllegalArgumentException("등록된 표시명이 없는 도메인입니다: $rawDomain")
 
     private fun SourcePlatformEntity.toView() = SourcePlatformView(domain = domain, displayName = displayName, hosting = isHosting, registered = true, updatedAt = updatedAt)
 
@@ -63,7 +61,7 @@ class AdminSourcePlatformService(
         val displayName = rawDisplayName.trim()
         require(displayName.isNotBlank()) { "표시명을 입력해 주세요." }
         validateLengths(domain, displayName)
-        val replaced = sourcePlatformRepository.existsById(domain)
+        val replaced = sourcePlatformRepository.existsByDomain(domain)
         try {
             sourcePlatformRepository.saveAndFlush(SourcePlatformEntity(domain = domain, displayName = displayName, isHosting = hosting))
         } catch (e: DataIntegrityViolationException) {
@@ -87,7 +85,7 @@ class AdminSourcePlatformService(
         clientIp: String?,
     ) {
         val domain = normalize(rawDomain)
-        val entity = sourcePlatformRepository.findById(domain).orElseThrow { IllegalArgumentException("등록된 표시명이 없는 도메인입니다: $domain") }
+        val entity = sourcePlatformRepository.findByDomain(domain) ?: throw IllegalArgumentException("등록된 표시명이 없는 도메인입니다: $domain")
         sourcePlatformRepository.delete(entity)
         auditService.record(actor, AdminAuditAction.SOURCE_PLATFORM_UPDATE, "$domain → ${entity.displayName} 삭제", clientIp)
         reloadAfterCommit()

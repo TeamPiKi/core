@@ -7,8 +7,8 @@ import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.rule.ExtractionRuleEntity
-import com.depromeet.piki.product.rule.ExtractionRuleJpaRepository
 import com.depromeet.piki.product.rule.ExtractionRuleJson
+import com.depromeet.piki.product.rule.ExtractionRuleRepository
 import com.depromeet.piki.product.rule.ExtractionRuleSources
 import com.depromeet.piki.product.rule.ExtractionRuleStore
 import com.depromeet.piki.product.rule.SaveExtractionRuleCommand
@@ -68,7 +68,7 @@ enum class AutoApplyRejection(
 @Service
 @ConditionalOnAdminEnabled
 class OriginalPriceSourceAutoApplyService(
-    private val ruleRepository: ExtractionRuleJpaRepository,
+    private val ruleRepository: ExtractionRuleRepository,
     private val store: ExtractionRuleStore,
     private val probe: ExtractionRuleProbe,
     private val quota: OpsBotQuota,
@@ -111,7 +111,7 @@ class OriginalPriceSourceAutoApplyService(
         evidence: List<Evidence>,
         budget: Budget,
     ): AutoApplyOutcome.Applied {
-        val entity = ruleRepository.findById(ruleId).orElse(null) ?: reject(AutoApplyRejection.RULE_NOT_FOUND, "#$ruleId")
+        val entity = ruleRepository.findById(ruleId) ?: reject(AutoApplyRejection.RULE_NOT_FOUND, "#$ruleId")
         val checkedRuleJson = entity.ruleJson
         val current = input { ExtractionRuleJson.parse(checkedRuleJson) }
         if (!entity.enabled) reject(AutoApplyRejection.RULE_DISABLED, "#$ruleId")

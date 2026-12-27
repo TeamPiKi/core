@@ -18,7 +18,7 @@ interface ExtractionModelSettings {
 // (DbDomainAccessPolicy 와 같은 패턴).
 @Component
 class DbExtractionModelSettings(
-    private val repository: ExtractionModelJpaRepository,
+    private val repository: ExtractionModelRepository,
 ) : ExtractionModelSettings {
     private val log = LoggerFactory.getLogger(javaClass)
 

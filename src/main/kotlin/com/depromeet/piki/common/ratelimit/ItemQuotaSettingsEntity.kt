@@ -4,7 +4,6 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import org.springframework.data.jpa.repository.JpaRepository
 import java.time.LocalDateTime
 
 // 아이템 등록 한도의 백오피스 오버라이드 행(#934). **서비스 전체에 최대 하나만 존재한다** — 축별로 갈리는
@@ -47,5 +46,3 @@ class ItemQuotaSettingsEntity(
         const val SINGLE_ROW_ID: Byte = 1
     }
 }
-
-interface ItemQuotaSettingsJpaRepository : JpaRepository<ItemQuotaSettingsEntity, Byte>

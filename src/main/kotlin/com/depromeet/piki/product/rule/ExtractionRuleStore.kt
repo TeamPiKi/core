@@ -87,8 +87,8 @@ class NormalizedExtractionRule(
 // 저장·삭제와 그 이력 한 줄을 한 트랜잭션으로 묶는다. 같은 빈 안의 호출은 프록시를 거치지 않아 별도 빈이다.
 @Component
 class ExtractionRuleWriter(
-    private val ruleRepository: ExtractionRuleJpaRepository,
-    private val revisionRepository: ExtractionRuleRevisionJpaRepository,
+    private val ruleRepository: ExtractionRuleRepository,
+    private val revisionRepository: ExtractionRuleRevisionRepository,
     private val entityManager: EntityManager,
 ) {
     @Transactional

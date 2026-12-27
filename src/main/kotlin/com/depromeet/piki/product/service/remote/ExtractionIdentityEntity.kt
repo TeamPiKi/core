@@ -4,7 +4,6 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import org.springframework.data.jpa.repository.JpaRepository
 import java.time.LocalDateTime
 
 // 대상 몰에 밝히는 신원의 백오피스 지정 행. 서비스 전체에 최대 하나이고 행이 없으면 extractor·renderer 의 기본 신원이다.
@@ -31,5 +30,3 @@ class ExtractionIdentityEntity(
         const val SINGLE_ROW_ID: Byte = 1
     }
 }
-
-interface ExtractionIdentityJpaRepository : JpaRepository<ExtractionIdentityEntity, Byte>

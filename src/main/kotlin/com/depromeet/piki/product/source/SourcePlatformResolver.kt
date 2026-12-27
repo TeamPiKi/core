@@ -20,7 +20,7 @@ interface SourcePlatformResolver {
 // ProductLink.matchesAnyDomain 단일 술어가 진다.
 @Component
 class DbSourcePlatformResolver(
-    private val sourcePlatformRepository: SourcePlatformJpaRepository,
+    private val sourcePlatformRepository: SourcePlatformRepository,
 ) : SourcePlatformResolver {
     // 불변 List 를 통째로 교체(@Volatile)한다 — reader(응답 조립 스레드)는 항상 옛/새 전체 중 하나만 본다.
     // 도메인 길이 내림차순 정렬 — 부모/서브도메인 등록이 겹치는 host 는 더 구체적인(긴) 도메인의 표시명이 이긴다.

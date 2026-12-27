@@ -6,7 +6,7 @@ import com.depromeet.piki.common.config.ConditionalOnAdminEnabled
 import com.depromeet.piki.common.ratelimit.DbItemQuotaSettings
 import com.depromeet.piki.common.ratelimit.ItemQuotaProperties
 import com.depromeet.piki.common.ratelimit.ItemQuotaSettingsEntity
-import com.depromeet.piki.common.ratelimit.ItemQuotaSettingsJpaRepository
+import com.depromeet.piki.common.ratelimit.ItemQuotaSettingsRepository
 import com.depromeet.piki.common.ratelimit.ItemQuotaSnapshot
 import com.depromeet.piki.common.ratelimit.ItemQuotaUsage
 import com.depromeet.piki.common.ratelimit.ItemQuotaUsageReader
@@ -86,7 +86,7 @@ class AdminItemQuotaService(
 @Service
 @ConditionalOnAdminEnabled
 class ItemQuotaSettingsWriter(
-    private val repository: ItemQuotaSettingsJpaRepository,
+    private val repository: ItemQuotaSettingsRepository,
     private val settings: DbItemQuotaSettings,
     private val properties: ItemQuotaProperties,
     private val auditService: AdminAuditService,
@@ -112,7 +112,7 @@ class ItemQuotaSettingsWriter(
         actor: String,
         clientIp: String?,
     ) {
-        repository.deleteById(ItemQuotaSettingsEntity.SINGLE_ROW_ID)
+        repository.delete()
         record(previous, ItemQuotaSnapshot.of(properties), actor, clientIp)
         reloadAfterCommit()
     }

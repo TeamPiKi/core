@@ -7,14 +7,14 @@ import com.depromeet.piki.common.exception.BaseException
 import com.depromeet.piki.contracts.extraction.v1.ExtractionRule
 import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.product.rule.ExtractionRuleEntity
-import com.depromeet.piki.product.rule.ExtractionRuleJpaRepository
 import com.depromeet.piki.product.rule.ExtractionRuleJson
+import com.depromeet.piki.product.rule.ExtractionRuleRepository
 import com.depromeet.piki.product.rule.ExtractionRuleRevisionEntity
-import com.depromeet.piki.product.rule.ExtractionRuleRevisionJpaRepository
+import com.depromeet.piki.product.rule.ExtractionRuleRevisionRepository
 import com.depromeet.piki.product.rule.ExtractionRuleSourceRepository
 import com.depromeet.piki.product.rule.ExtractionRuleSources
-import com.depromeet.piki.product.rule.RuleSourceUsage
 import com.depromeet.piki.product.rule.ExtractionRuleStore
+import com.depromeet.piki.product.rule.RuleSourceUsage
 import com.depromeet.piki.product.rule.SaveExtractionRuleCommand
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbe
 import com.depromeet.piki.product.service.remote.ExtractionRuleProbeResult
@@ -32,8 +32,8 @@ import java.util.HexFormat
 @Service
 @ConditionalOnAdminEnabled
 class AdminExtractionRuleService(
-    private val ruleRepository: ExtractionRuleJpaRepository,
-    private val revisionRepository: ExtractionRuleRevisionJpaRepository,
+    private val ruleRepository: ExtractionRuleRepository,
+    private val revisionRepository: ExtractionRuleRevisionRepository,
     private val store: ExtractionRuleStore,
     private val probe: ExtractionRuleProbe,
     private val auditService: AdminAuditService,
@@ -42,7 +42,7 @@ class AdminExtractionRuleService(
     fun list(): List<ExtractionRuleView> = ruleRepository.findAll().sortedBy { it.getId() }.map { ExtractionRuleView.from(it) }
 
     fun find(id: Long): ExtractionRuleDetail {
-        val rule = ruleRepository.findById(id).orElseThrow { IllegalArgumentException(MESSAGE_MISSING) }
+        val rule = ruleRepository.findById(id) ?: throw IllegalArgumentException(MESSAGE_MISSING)
         val revisions = revisionRepository.findTop20ByExtractionRuleIdOrderByIdDesc(id)
         return ExtractionRuleDetail(
             rule = ExtractionRuleView.from(rule),
