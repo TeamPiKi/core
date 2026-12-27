@@ -2,9 +2,6 @@ package com.depromeet.piki.tournament.service
 
 import com.depromeet.piki.common.ratelimit.ItemQuotaGuard
 import com.depromeet.piki.common.storage.ImageStorage
-import com.depromeet.piki.image.domain.ProductImage
-import com.depromeet.piki.image.domain.ProductImageKey
-import com.depromeet.piki.image.domain.UploadFormat
 import com.depromeet.piki.image.service.ImagePresignService
 import com.depromeet.piki.image.service.dto.PresignedRawUploadResult
 import com.depromeet.piki.item.domain.ItemErrorCode
@@ -14,9 +11,14 @@ import com.depromeet.piki.product.domain.ProductLink
 import com.depromeet.piki.tournament.domain.TournamentException
 import com.depromeet.piki.tournament.repository.TournamentRepository
 import com.depromeet.piki.tournament.repository.TournamentUserRepository
-import com.depromeet.piki.tournament.service.dto.AddTournamentItemsFromWish
+import com.depromeet.piki.tournament.service.dto.AddTournamentItemFromLinkCommand
+import com.depromeet.piki.tournament.service.dto.AddTournamentItemsFromWishCommand
+import com.depromeet.piki.tournament.service.dto.CheckTournamentItemsAddableQuery
+import com.depromeet.piki.tournament.service.dto.PresignTournamentImageUploadsCommand
+import com.depromeet.piki.tournament.service.dto.RegisterTournamentImagesCommand
+import com.depromeet.piki.tournament.service.dto.RegisterTournamentLinkCommand
+import com.depromeet.piki.tournament.service.dto.UpdateTournamentItemCommand
 import org.springframework.stereotype.Service
-import org.springframework.web.multipart.MultipartFile
 import java.util.UUID
 
 @Service
@@ -31,10 +33,8 @@ class TournamentItemService(
     private val itemRegistrar: ItemRegistrar,
 ) {
     // 파싱 중이던 후보가 같은 상품으로 먼저 확정되면 유니크가 거부한다. 다시 실행하면 그 후보가 보여 409 다
-    fun addItemsFromWish(
-        userId: UUID,
-        command: AddTournamentItemsFromWish,
-    ): List<Long> = UniqueConflictRetry.once("tournament=${command.tournamentId}") { tournamentService.addItemsFromWish(userId, command) }
+    fun addItemsFromWish(command: AddTournamentItemsFromWishCommand): List<Long> =
+        UniqueConflictRetry.once("tournament=${command.tournamentId}") { tournamentService.addItemsFromWish(command) }
 
     // 등록 한도는 회원인 토너먼트 오너 몫에서 깎는다(#339). 요청자 기준이면 무한 발급되는 게스트로 갈아타며 한도를 리셋할 수 있다
     private fun ownerIdOf(tournamentId: Long): UUID {
@@ -48,64 +48,40 @@ class TournamentItemService(
         return owner.userId
     }
 
-    fun addItemFromLink(
-        userId: UUID,
-        tournamentId: Long,
-        url: String,
-    ): Long {
+    fun addItemFromLink(command: AddTournamentItemFromLinkCommand): Long {
         // persist 안에서 정원까지 포함해 최종 판정을 다시 하므로 여기 검증은 사전 확인이다.
-        tournamentItemPersistenceService.verifyCanAddItems(userId, tournamentId)
-        val link = ProductLink.parse(url)
-        tournamentItemPersistenceService.rejectIfAlreadyAdded(tournamentId, link)
-        itemRegistrar.accept(link, ownerIdOf(tournamentId))
-        return tournamentItemPersistenceService.persistLinkItem(userId, tournamentId, link)
+        tournamentItemPersistenceService.verifyCanAddItems(CheckTournamentItemsAddableQuery(userId = command.userId, tournamentId = command.tournamentId))
+        val link = ProductLink.parse(command.url)
+        val register = RegisterTournamentLinkCommand(userId = command.userId, tournamentId = command.tournamentId, link = link)
+        tournamentItemPersistenceService.rejectIfAlreadyAdded(register)
+        itemRegistrar.accept(link, ownerIdOf(command.tournamentId))
+        return tournamentItemPersistenceService.persistLinkItem(register)
     }
 
     // 발급 단계에선 tournament_item 을 만들지 않아 정원 최종 판정은 confirm 으로 미룬다.
-    fun presignImageUploads(
-        userId: UUID,
-        tournamentId: Long,
-        formats: List<UploadFormat>,
-    ): List<PresignedRawUploadResult> {
-        if (formats.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw TournamentException.invalidImageCount()
-        tournamentItemPersistenceService.verifyCanAddItems(userId, tournamentId)
-        itemQuotaGuard.consume(ownerIdOf(tournamentId), formats.size, ItemErrorCode.QUOTA_EXCEEDED)
-        return imagePresignService.presignProductUploads(formats)
+    fun presignImageUploads(command: PresignTournamentImageUploadsCommand): List<PresignedRawUploadResult> {
+        if (command.uploadFormats.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw TournamentException.invalidImageCount()
+        tournamentItemPersistenceService.verifyCanAddItems(CheckTournamentItemsAddableQuery(userId = command.userId, tournamentId = command.tournamentId))
+        itemQuotaGuard.consume(ownerIdOf(command.tournamentId), command.uploadFormats.size, ItemErrorCode.QUOTA_EXCEEDED)
+        return imagePresignService.presignProductUploads(command.uploadFormats)
     }
 
-    fun confirmImageRegistration(
-        userId: UUID,
-        tournamentId: Long,
-        imageKeys: List<ProductImageKey>,
-    ): List<Long> {
-        if (imageKeys.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw TournamentException.invalidImageCount()
-        tournamentItemPersistenceService.verifyCanAddItems(userId, tournamentId)
-        imagePresignService.verifyUploaded(imageKeys)
-        return tournamentItemPersistenceService.registerImages(imageKeys, userId, tournamentId)
+    fun confirmImageRegistration(command: RegisterTournamentImagesCommand): List<Long> {
+        if (command.imageKeys.size !in MIN_IMAGE_COUNT..MAX_IMAGE_COUNT) throw TournamentException.invalidImageCount()
+        tournamentItemPersistenceService.verifyCanAddItems(CheckTournamentItemsAddableQuery(userId = command.userId, tournamentId = command.tournamentId))
+        imagePresignService.verifyUploaded(command.imageKeys)
+        return tournamentItemPersistenceService.registerImages(command)
     }
 
     // S3 업로드가 트랜잭션 안에 들어가지 않게 영속화만 applyUserInput 에 맡긴다
-    fun updateItem(
-        userId: UUID,
-        tournamentId: Long,
-        tournamentItemId: Long,
-        name: String?,
-        price: Int?,
-        originalPrice: Int?,
-        currency: String?,
-        image: MultipartFile?,
-    ) {
-        val productImage = image?.let { ProductImage.of(it.bytes, it.contentType) }
-        productImage?.let {
-            tournamentItemPersistenceService
-                .validateUserInput(userId, tournamentId, tournamentItemId, name, price, originalPrice, currency)
-        }
+    fun updateItem(command: UpdateTournamentItemCommand) {
+        command.image?.let { tournamentItemPersistenceService.validateUserInput(command) }
         val imageUrl =
-            productImage?.let {
+            command.image?.let {
                 imageStorage.upload(it.bytes, "tournament-items/${UUID.randomUUID()}.${it.extension}", it.mimeType)
             }
-        UniqueConflictRetry.once("tournamentItem=$tournamentItemId") {
-            tournamentItemPersistenceService.applyUserInput(userId, tournamentId, tournamentItemId, name, price, originalPrice, imageUrl, currency)
+        UniqueConflictRetry.once("tournamentItem=${command.tournamentItemId}") {
+            tournamentItemPersistenceService.applyUserInput(command.toApplyUserInput(imageUrl))
         }
     }
 

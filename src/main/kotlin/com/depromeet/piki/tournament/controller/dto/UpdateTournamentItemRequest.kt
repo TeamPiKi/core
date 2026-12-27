@@ -1,9 +1,12 @@
 package com.depromeet.piki.tournament.controller.dto
 
+import com.depromeet.piki.image.domain.ProductImage
+import com.depromeet.piki.tournament.service.dto.UpdateTournamentItemCommand
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.Size
 import org.springframework.web.multipart.MultipartFile
+import java.util.UUID
 
 @Schema(description = "토너먼트 아이템 수정 요청 — 들어온 필드만 갱신한다")
 data class UpdateTournamentItemRequest(
@@ -21,4 +24,20 @@ data class UpdateTournamentItemRequest(
     val currency: String? = null,
     @field:Schema(description = "수정할 상품 이미지", nullable = true)
     val image: MultipartFile? = null,
-)
+) {
+    fun toCommand(
+        userId: UUID,
+        tournamentId: Long,
+        tournamentItemId: Long,
+    ): UpdateTournamentItemCommand =
+        UpdateTournamentItemCommand(
+            userId = userId,
+            tournamentId = tournamentId,
+            tournamentItemId = tournamentItemId,
+            name = name,
+            price = price,
+            originalPrice = originalPrice,
+            currency = currency,
+            image = image?.let { ProductImage.of(it.bytes, it.contentType) },
+        )
+}

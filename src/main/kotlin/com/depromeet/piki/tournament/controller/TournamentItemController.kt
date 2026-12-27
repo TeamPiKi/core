@@ -13,6 +13,10 @@ import com.depromeet.piki.tournament.controller.dto.TournamentItemDetailResponse
 import com.depromeet.piki.tournament.controller.dto.UpdateTournamentItemRequest
 import com.depromeet.piki.tournament.service.TournamentItemService
 import com.depromeet.piki.tournament.service.TournamentService
+import com.depromeet.piki.tournament.service.dto.DeleteTournamentItemCommand
+import com.depromeet.piki.tournament.service.dto.GetTournamentItemQuery
+import com.depromeet.piki.tournament.service.dto.PresignTournamentImageUploadsCommand
+import com.depromeet.piki.tournament.service.dto.RegisterTournamentImagesCommand
 import jakarta.validation.Valid
 import org.springframework.http.MediaType
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -39,7 +43,7 @@ class TournamentItemController(
         @PathVariable tournamentId: Long,
         @PathVariable tournamentItemId: Long,
     ): ApiResponseBody<TournamentItemDetailResponse> {
-        val detail = tournamentService.getTournamentItem(userId, tournamentId, tournamentItemId)
+        val detail = tournamentService.getTournamentItem(GetTournamentItemQuery(userId = userId, tournamentId = tournamentId, tournamentItemId = tournamentItemId))
         return ApiResponseBody.ok(TournamentItemDetailResponse.from(detail))
     }
 
@@ -49,7 +53,7 @@ class TournamentItemController(
         @PathVariable tournamentId: Long,
         @Valid @RequestBody request: AddTournamentItemsRequest,
     ): ApiResponseBody<AddTournamentItemsFromWishResponse> {
-        val tournamentItemIds = tournamentItemService.addItemsFromWish(userId, request.toAddTournamentItemsFromWish(tournamentId))
+        val tournamentItemIds = tournamentItemService.addItemsFromWish(request.toCommand(userId, tournamentId))
         return ApiResponseBody.ok(AddTournamentItemsFromWishResponse(tournamentItemIds))
     }
 
@@ -59,7 +63,7 @@ class TournamentItemController(
         @PathVariable tournamentId: Long,
         @Valid @RequestBody request: AddTournamentItemFromLinkRequest,
     ): ApiResponseBody<AddTournamentItemFromLinkResponse> {
-        val tournamentItemId = tournamentItemService.addItemFromLink(userId, tournamentId, request.url)
+        val tournamentItemId = tournamentItemService.addItemFromLink(request.toCommand(userId, tournamentId))
         return ApiResponseBody.ok(AddTournamentItemFromLinkResponse(tournamentItemId))
     }
 
@@ -70,7 +74,8 @@ class TournamentItemController(
         @PathVariable tournamentId: Long,
         @RequestBody request: PresignedImageUploadRequest,
     ): ApiResponseBody<PresignedImageUploadResponse> {
-        val uploads = tournamentItemService.presignImageUploads(userId, tournamentId, request.toUploadFormats())
+        val command = PresignTournamentImageUploadsCommand(userId = userId, tournamentId = tournamentId, uploadFormats = request.toUploadFormats())
+        val uploads = tournamentItemService.presignImageUploads(command)
         return ApiResponseBody.ok(PresignedImageUploadResponse.from(uploads))
     }
 
@@ -81,7 +86,8 @@ class TournamentItemController(
         @PathVariable tournamentId: Long,
         @RequestBody request: ConfirmImageUploadRequest,
     ): ApiResponseBody<AddTournamentItemsFromImagesResponse> {
-        val tournamentItemIds = tournamentItemService.confirmImageRegistration(userId, tournamentId, request.toImageKeys())
+        val command = RegisterTournamentImagesCommand(userId = userId, tournamentId = tournamentId, imageKeys = request.toImageKeys())
+        val tournamentItemIds = tournamentItemService.confirmImageRegistration(command)
         return ApiResponseBody.ok(AddTournamentItemsFromImagesResponse(tournamentItemIds))
     }
 
@@ -92,16 +98,7 @@ class TournamentItemController(
         @PathVariable tournamentItemId: Long,
         @Valid @ModelAttribute request: UpdateTournamentItemRequest,
     ): ApiResponseBody<Unit> {
-        tournamentItemService.updateItem(
-            userId,
-            tournamentId,
-            tournamentItemId,
-            request.name,
-            request.price,
-            request.originalPrice,
-            request.currency,
-            request.image,
-        )
+        tournamentItemService.updateItem(request.toCommand(userId, tournamentId, tournamentItemId))
         return ApiResponseBody.ok()
     }
 
@@ -111,7 +108,7 @@ class TournamentItemController(
         @PathVariable tournamentId: Long,
         @PathVariable tournamentItemId: Long,
     ): ApiResponseBody<Unit> {
-        tournamentService.deleteItem(userId, tournamentId, tournamentItemId)
+        tournamentService.deleteItem(DeleteTournamentItemCommand(userId = userId, tournamentId = tournamentId, tournamentItemId = tournamentItemId))
         return ApiResponseBody.ok()
     }
 }

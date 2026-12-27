@@ -35,11 +35,6 @@ class ServiceArgumentTest {
             "admin.quota.ItemQuotaSettingsWriter" to 2,
             "admin.sourceplatform.AdminSourcePlatformService" to 2,
             "admin.template.AdminTemplateService" to 2,
-            "tournament.service.TournamentInviteService" to 2,
-            "tournament.service.TournamentItemPersistenceService" to 6,
-            "tournament.service.TournamentItemService" to 5,
-            "tournament.service.TournamentService" to 18,
-            "tournament.service.TournamentSocialPersistenceService" to 2,
         )
 
     @Test

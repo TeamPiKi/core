@@ -1,8 +1,10 @@
 package com.depromeet.piki.tournament.controller.dto
 
+import com.depromeet.piki.tournament.service.dto.CreateFromPlayCodeCommand
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
+import java.util.UUID
 
 @Schema(description = "완료된 토너먼트에 코드로 입장 (#1013)")
 data class CreateFromPlayCodeRequest(
@@ -15,4 +17,7 @@ data class CreateFromPlayCodeRequest(
     @field:Pattern(regexp = "[A-Z]{3}\\d{3}", message = JoinTournamentAsGuestRequest.INVITE_CODE_PATTERN_MESSAGE)
     @field:Schema(description = "6자리 코드 (영문 대문자 3 + 숫자 3)", example = "ABC123")
     val code: String,
-)
+) {
+    fun toCommand(userId: UUID): CreateFromPlayCodeCommand =
+        CreateFromPlayCodeCommand(userId = userId, code = code)
+}

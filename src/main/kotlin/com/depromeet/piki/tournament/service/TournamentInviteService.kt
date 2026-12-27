@@ -1,9 +1,11 @@
 package com.depromeet.piki.tournament.service
 
 import com.depromeet.piki.auth.service.AuthService
+import com.depromeet.piki.tournament.service.dto.CompensateGuestJoinCommand
+import com.depromeet.piki.tournament.service.dto.JoinTournamentAsGuestCommand
 import com.depromeet.piki.tournament.service.dto.JoinTournamentAsGuestResult
+import com.depromeet.piki.tournament.service.dto.JoinTournamentCommand
 import org.springframework.stereotype.Service
-import java.util.UUID
 
 @Service
 class TournamentInviteService(
@@ -11,28 +13,20 @@ class TournamentInviteService(
     private val persistenceService: TournamentSocialPersistenceService,
     private val authService: AuthService,
 ) {
-    fun join(
-        userId: UUID,
-        tournamentId: Long,
-        inviteCode: String?,
-    ) = tournamentService.join(userId, tournamentId, inviteCode)
+    fun join(command: JoinTournamentCommand) = tournamentService.join(command)
 
-    fun joinAsGuest(
-        tournamentId: Long,
-        inviteCode: String?,
-        nickname: String,
-    ): JoinTournamentAsGuestResult {
-        val user = persistenceService.createGuestAndJoin(tournamentId, inviteCode, nickname)
+    fun joinAsGuest(command: JoinTournamentAsGuestCommand): JoinTournamentAsGuestResult {
+        val user = persistenceService.createGuestAndJoin(command)
         val tokenPair = try {
             authService.createTokensForUser(user)
         } catch (e: Exception) {
-            persistenceService.compensateGuestJoin(tournamentId, user.id)
+            persistenceService.compensateGuestJoin(CompensateGuestJoinCommand(tournamentId = command.tournamentId, userId = user.id))
             throw e
         }
         return JoinTournamentAsGuestResult(
             tokenPair = tokenPair,
             user = user,
-            tournamentId = tournamentId,
+            tournamentId = command.tournamentId,
         )
     }
 }
